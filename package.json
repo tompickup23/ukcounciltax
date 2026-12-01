@@ -48,7 +48,7 @@
     "pagefind": "^1.6.0",
     "read-excel-file": "^9.3.14",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.11",
+    "vitest": "^5.1.2",
     "wrangler": "4.156.1"
   }
 }

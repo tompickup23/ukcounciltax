@@ -15,6 +15,8 @@
  *     in the band table, or a council page count that does not match it
  *   * a council page with no MHCLG source line or no parish precept caveat
  *   * any built file carrying the held registry reorganisation text
+ *   * a link to a sister site whose address is not in its saved sitemap, or any
+ *     link to Asylum Stats or UK Public Contracts
  *   * the F1 gates in scripts/lib/foundation.mjs: a record line with no Sources
  *     entry, two desk bands, an unresolved group row with an amount, a page over
  *     its weight ceiling, or one full citation repeated past its ceiling
@@ -95,6 +97,10 @@ let pages = 0;
 let profiles = 0;
 let paymentLinks = 0, paymentAbsent = 0;
 let networkPopulation = 0, networkElection = 0, parishPagesChecked = 0;
+const SISTER_SNAPSHOTS = readdirSync('data/ecosystem').filter(f => f.endsWith('-sitemap.json')).map(f => JSON.parse(readFileSync(join('data/ecosystem', f), 'utf8')));
+const SISTER_ORIGINS = new Set(SISTER_SNAPSHOTS.map(s => s.origin));
+const SISTER_URLS = new Set(SISTER_SNAPSHOTS.flatMap(s => s.urls));
+let sisterLinksChecked = 0;
 const linksChecked = JSON.parse(readFileSync('data/council-links.json', 'utf8')).source.checkedOn;
 const linksExpiry = Date.parse(`${linksChecked}T00:00:00Z`) + 91 * 86400000;
 if (Date.now() >= linksExpiry) throw new Error('A3 stop: council payment links are stale. Rerun UK Places local links and import the reviewed data commit here.');
@@ -114,6 +120,17 @@ for (const path of files(DIST)) {
   if (!path.endsWith(".html")) continue;
   pages += 1;
   if (text.includes('asylumstats.co.uk')) failures.push(`Asylum Stats domain on ${rel(path)}`);
+  if (text.includes('ukpubliccontracts.co.uk')) failures.push(`UK Public Contracts domain on ${rel(path)}`);
+  // Every link to a sister site must be an address in its saved sitemap (data/ecosystem/).
+  for (const m of text.matchAll(/<a\b[^>]*?\shref="(https:\/\/[^"]+)"/gi)) {
+    const href = m[1].replace(/&amp;/g, '&');
+    const url = new URL(href);
+    if (!SISTER_ORIGINS.has(url.origin)) continue;
+    // A data file cited as a source (/data/registry/places.json) is not a page; sitemaps list pages only.
+    if (/\.[a-z0-9]+$/i.test(url.pathname)) continue;
+    sisterLinksChecked++;
+    if (!SISTER_URLS.has(href)) failures.push(`sister link not in a saved sitemap: ${href} on ${rel(path)}`);
+  }
   if (/^\/tools\/budget\/[^/]+\/index\.html$/.test(rel(path))) {
     const slug=rel(path).split('/')[3];
     if (text.includes('data-network-strip')) failures.push(`budget route contains a network strip: ${slug}`);
@@ -572,4 +589,5 @@ if (failures.length) {
   console.error(`dist check: ${failures.length} failures\n${failures.map((f) => `  ${f}`).join("\n")}`);
   process.exit(1);
 }
+console.log(`dist check: ${sisterLinksChecked} sister site links, each in a saved sitemap`);
 console.log(`dist check: ${pages} pages, ${locs.length} sitemap URLs, all passed`);

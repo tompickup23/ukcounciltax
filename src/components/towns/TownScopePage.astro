@@ -21,6 +21,7 @@ import {
 import {tidy} from '../../lib/towns-pages';
 import {townOgPath, townOgAlt} from '../../lib/towns-og';
 import {rowHref, scopeParts} from '../../lib/towns-parts';
+import {constituencyLinks} from '../../lib/registry';
 
 interface Props {scope: TownScope}
 const {scope} = Astro.props;
@@ -40,6 +41,9 @@ const lede = scope.kind === 'constituency'
 const regionName = scope.kind === 'region' ? scope.name : null;
 const parts = scopeParts(scope);
 const values = summary.ranked.map(r => r.town.fullBandDPence);
+// The same constituency on sister sites, by UK Places slug, only where the saved sitemap has the page.
+const seatLinks = scope.kind === 'constituency' ? constituencyLinks(scope.slug) : [];
+const seatLabel = {ukelections: 'the seat and its results', ukdemographics: 'population and census'};
 ---
 <BaseLayout title={text.title} description={text.description} path={scope.path}
   structuredData={scopeStructuredData(scope, summary, text.description, town => { const href = rowHref(scope, town); return href.startsWith('#') ? `${scope.path}${href}` : href; })}
@@ -60,6 +64,7 @@ const values = summary.ranked.map(r => r.town.fullBandDPence);
   <TownsPageSources rows={scope.rows} lookups={scope.rows.some(t => t.constituencies.length > 0)} />
   <section class="section towns-related" aria-labelledby="related-heading" data-pagefind-ignore>
     <h2 id="related-heading">More parish and unparished areas</h2>
+    {seatLinks.length > 0 && <><h3>The {scope.name} constituency elsewhere</h3><ul class="link-list" data-seat-links>{seatLinks.map(l => <li><a href={l.url}>{scope.name}: {seatLabel[l.site]} on {l.name}</a></li>)}</ul></>}
     {scope.kind !== 'region' && <p>{regions.length === 1 ? 'Region' : 'Regions'}: {regions.map((r, i) => <>{i > 0 && ', '}<a href={townRegionPath(r)}>{r}</a></>)}.</p>}
     {scope.kind !== 'county' && counties.length > 0 && <><h3>{scope.kind === 'region' ? `Counties in ${regionName === 'London' || regionName === 'Yorkshire and the Humber' ? '' : 'the '}${scope.name}` : 'Counties'}</h3><ul class="link-list">{counties.map(c => <li><a href={townCountyPath(c)}>{c}</a></li>)}</ul></>}
     <h3>Parish precepts by council</h3>

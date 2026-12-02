@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {contextLinks, sisterLinks, type Council} from './registry';
+import {contextLinks, demographicsPages, sisterLinks, type Council} from './registry';
 const population = JSON.parse(readFileSync(join(process.cwd(), 'data/national/population.json'), 'utf8')) as {
   source: {publisher: string; title: string; fileUrl: string; published: string};
   areas: Record<string, {allAges: number}>;
@@ -23,6 +23,8 @@ export function networkLinks(council: Council, name: string) {
       : site === 'UK Demographics' ? residents === undefined ? `${name}'s population on UK Demographics` : `${name} had ${residents.toLocaleString('en-GB')} residents at mid-2025: the area's population on UK Demographics`
       : site === 'UK Elections' ? election ? `${name}'s next scheduled council election is in ${election.nextYear}: seats and results on UK Elections` : `${name}'s seats and results on UK Elections`
       : `${name} on AI DOGE`;
-    return [{site, url: link.url, label, residents, election}];
+    // November 2026 pages beside the UK Demographics place link, where the saved sitemap has them.
+    const more = site === 'UK Demographics' ? demographicsPages(council).map(page => ({url: page.url, label: `${page.name} for ${name}`})) : [];
+    return [{site, url: link.url, label, residents, election, more}];
   });
 }

@@ -9,8 +9,8 @@
  * home page was last checked and returned 200. A site that stops answering is
  * removed, not left in with an old date.
  *
- * Home pages only: council deep links to UK Food Hygiene wait on D7's per-slug
- * coverage check, so registry.ts still drops them.
+ * Home pages only. D7 of 19 November 2026 (docs/DECISIONS-2026-11-19.md) took
+ * footers for UK Food Hygiene, not council deep links, so registry.ts drops them.
  */
 export interface SisterSiteLink {
   /** Key in the Estate Kit token registry, or null for a site the kit does not list. */

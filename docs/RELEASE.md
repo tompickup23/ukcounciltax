@@ -809,3 +809,15 @@ Both Playwright servers moved below port 32768 (24321 and 28788, from 44321 and 
 `npm run check:pr-body` reads a pull request description with the parser the hosted number diff and design check use, and fails on a heading without its fenced block or an allowed glob written as a URL path.
 
 Limit: the time the split saves is not stated here because it was not measured before this note was written; read it from the first hosted run of the pull request.
+
+## Sister snapshots and page level sister links, 2 December 2026
+
+No figure changes: `node scripts/diff-numbers.mjs` against a build of main `cadba0e` reports 0 pages differing, 0 added and 0 removed.
+
+The saved sister sitemaps under `data/ecosystem/`, dated 5 October 2026, were refreshed on 2 December 2026 by `node scripts/refresh-ecosystem.mjs`: one GET per sitemap file on the estate's own domains, each file recorded in the snapshot's `files` list with URL, access time, HTTP status, sha256 and address count. Addresses before and after: UK Councils 325 to 328; UK Places 1,029 to 1,030; UK Elections 3,982 to 1,144 (ward pages under `/seats/<council>/<ward>/` are no longer in its sitemap; every council and constituency address this site links is still there); UK Demographics 998 to 1,661; AI DOGE 8,709 to 8,712; Asylum Stats 483 to 483 (kept for the dist check only, never linked); UK School Holiday Dates 0 (403 on 5 October) to 19,684 from `sitemap-index.xml`; UK Food Hygiene new, 2,513.
+
+Links added: UK Demographics population pyramid and population change pages beside the UK Demographics card on 296 English council pages and the list on 22 Welsh council pages (318 each); UK Elections `/seats/parliament/<slug>/` and UK Demographics `/constituencies/<slug>/` on all 541 towns league constituency pages, by UK Places slug, each matched by address in the saved sitemap. Scottish and Northern Irish councils have no UK Demographics place page, so none is linked.
+
+Gates: `npm run build` stops when any snapshot is older than 90 days, carries a fetch error or has no addresses (`scripts/check-ecosystem.mjs`), so the build fails from 3 March 2027 unless the snapshots are refreshed first. `npm run test:dist` fails on a link to a sister site whose address is not in its saved sitemap (data files cited as sources excepted) and on any link to Asylum Stats or UK Public Contracts.
+
+UK Food Hygiene council links stay held by D7 of 19 November 2026 (`docs/DECISIONS-2026-11-19.md`, section 1: footers only); the old "private project" comment in `src/lib/registry.ts` now cites D7.

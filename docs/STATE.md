@@ -1,4 +1,6 @@
-# State | UK Council Tax | 20 November 2026
+# State | UK Council Tax | 2 December 2026
+
+- **2 December:** main is `cadba0e` (PR 114 merged). Open: the sister links pull request (estate streamlining wave 1, job 4): sister sitemap snapshots refreshed, UK Demographics pyramid and change links on council pages, constituency links on the towns league, a 90 day snapshot age gate in `npm run build`. Dependabot PRs 115 to 118 are open. The lines below are from 20 November and not rechecked.
 
 - **Live:** main `a8cf6ee` (PR 113, W5: the header, phone drawer and footer at D8 option B, with D7's footer links), merged and published on 19 November. Palette B (Estate Kit 0.6.5) on every page since PR 104.
 - **Open:** PR 114, the Tier 2 sweep part one, which carries this file. Built in Codex, reviewed by Claude on 20 November (no data rule breach; the review fixes are on the branch). It merges on Tom's yes.

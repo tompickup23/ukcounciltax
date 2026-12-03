@@ -7,10 +7,10 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import {nationEditions,nationPath,devolvedSource,devolvedChangePercent,nationNeighbours,latestEditions} from '../../lib/devolved';
 import {moneyPence} from '../../lib/tax-view';
 import {precedingYear,yearLabel} from '../../lib/council-tax';
-import {councilByGss,sisterLinks,contextLinks} from '../../lib/registry';
+import {councilByGss,sisterLinks,contextLinks,demographicsPages} from '../../lib/registry';
 export function getStaticPaths(){return latestEditions().flatMap(e=>e.records.map(row=>({params:{nation:e.nation.toLowerCase(),slug:row.slug},props:{nation:e.nation,row}})));}
 const {nation,row}=Astro.props;const editions=nationEditions(nation);const current=editions.at(-1)!;const isScotland=nation==='Scotland';
-const bands=Object.keys(row.bandsPence); const council=councilByGss(row.gss);const links=council?[...contextLinks(council),...sisterLinks(council)]:[];
+const bands=Object.keys(row.bandsPence); const council=councilByGss(row.gss);const links=council?[...contextLinks(council),...sisterLinks(council)].flatMap(l=>l.name==='UK Demographics'?[l,...demographicsPages(council).map(p=>({name:`UK Demographics, ${p.name.toLowerCase()}`,url:p.url}))]:[l]):[];
 const format=(n:number)=>isScotland?moneyPence(n):formatMoney(n,{unit:'pence',style:'whole'});
 const neighbours=nationNeighbours(nation,row.slug);
 const past=editions.at(-2)?.records.find(r=>r.gss===row.gss);

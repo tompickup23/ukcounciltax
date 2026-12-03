@@ -17,6 +17,8 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
+import RecordLine from '../components/RecordLine.astro';
+import PageSources from '../components/PageSources.astro';
 import {CURRENT_YEAR, NEXT_YEAR, NEXT_YEAR_PATH, increasesYearPath, yearLabel} from '../lib/council-tax';
 import {RELEASES, SETTING_DEADLINE, releaseSentence, settingDeadline} from '../lib/next-year';
 import {longDate} from '../lib/sources';
@@ -43,16 +45,16 @@ const england=release('England'), scotland=release('Scotland'), wales=release('W
 <section class="section" id="england" aria-labelledby="england-heading">
 <h2 id="england-heading">England</h2>
 <p>Each billing authority sets its council tax for the year. Under the Local Government Finance Act 1992, council tax for {next} {settingDeadline(NEXT_YEAR)}.</p>
-<blockquote class="card"><p>{SETTING_DEADLINE.text}</p><p class="source-line">Source: <a href={SETTING_DEADLINE.url}>{SETTING_DEADLINE.title}</a>, {SETTING_DEADLINE.section}, legislation.gov.uk, accessed {accessed(SETTING_DEADLINE.accessed)}.</p></blockquote>
+<blockquote class="card"><p>{SETTING_DEADLINE.text}</p><RecordLine entry="deadline" sources={[{publisher: 'legislation.gov.uk', title: SETTING_DEADLINE.title, short: 'Council tax setting deadline', url: SETTING_DEADLINE.url}]} /></blockquote>
 <p>{releaseSentence(england)} {england.detail}</p>
-{england.page && <p class="source-line">Source: <a href={england.page.url}>{england.publisher}, {england.page.title}</a>, accessed {accessed(england.page.accessed)}.</p>}
+{england.page && <RecordLine entry="england" sources={[{publisher: england.publisher, title: england.page.title, short: 'Release calendar', url: england.page.url}]} />}
 </section>
 
 <section class="section" id="scotland" aria-labelledby="scotland-heading">
 <h2 id="scotland-heading">Scotland</h2>
 {scotland.page ? (<>
 <p>The Scottish Government lists the publication <strong>{scotland.publication}</strong>. {releaseSentence(scotland)} {scotland.detail}</p>
-<p class="source-line">Source: <a href={scotland.page.url}>{scotland.publisher}, {scotland.page.title}</a>, accessed {accessed(scotland.page.accessed)}.</p>
+<RecordLine entry="scotland" sources={[{publisher: scotland.publisher, title: scotland.page.title, short: 'Release calendar', url: scotland.page.url}]} />
 </>) : <p>{releaseSentence(scotland)}{scotland.detail && ` ${scotland.detail}`}</p>}
 {scotland.file && <details><summary>File provenance</summary><p>{scotland.file.title}. SHA-256 <code>{scotland.file.sha256}</code>.</p></details>}
 </section>
@@ -61,7 +63,7 @@ const england=release('England'), scotland=release('Scotland'), wales=release('W
 <h2 id="wales-heading">Wales</h2>
 {wales.page ? (<>
 <p>{releaseSentence(wales)} {wales.detail}</p>
-<p class="source-line">Source: <a href={wales.page.url}>{wales.publisher}, {wales.page.title}</a>, accessed {accessed(wales.page.accessed)}.</p>
+<RecordLine entry="wales" sources={[{publisher: wales.publisher, title: wales.page.title, short: 'Release calendar', url: wales.page.url}]} />
 </>) : <p>{releaseSentence(wales)}{wales.detail && ` ${wales.detail}`}</p>}
 </section>
 
@@ -76,6 +78,15 @@ const england=release('England'), scotland=release('Scotland'), wales=release('W
 </ul>
 <p>Until then, see <a href={increasesYearPath(CURRENT_YEAR)}>council tax increases in {label}</a> or <a href="/councils/">find your council</a>.</p>
 </section>
+<PageSources entries={[
+  {key: 'deadline', label: 'England setting deadline', sources: []},
+  ...[england, scotland, wales].filter(r => r.page).map(r => ({key: r.nation.toLowerCase(), label: `${r.nation} publication`, sources: []})),
+]}>
+<p slot="deadline">Source: <a href={SETTING_DEADLINE.url}>{SETTING_DEADLINE.title}</a>, {SETTING_DEADLINE.section}, legislation.gov.uk, accessed {accessed(SETTING_DEADLINE.accessed)}.</p>
+{england.page && <p slot="england">Source: <a href={england.page.url}>{england.publisher}, {england.page.title}</a>, accessed {accessed(england.page.accessed)}.</p>}
+{scotland.page && <p slot="scotland">Source: <a href={scotland.page.url}>{scotland.publisher}, {scotland.page.title}</a>, accessed {accessed(scotland.page.accessed)}.</p>}
+{wales.page && <p slot="wales">Source: <a href={wales.page.url}>{wales.publisher}, {wales.page.title}</a>, accessed {accessed(wales.page.accessed)}.</p>}
+</PageSources>
 </BaseLayout>}
 
 <style>

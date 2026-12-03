@@ -57,9 +57,22 @@ for(const p of changed.filter(p=>allowed.has(p))){
  const rowsEqual=JSON.stringify(rows(ad))===JSON.stringify(rows(bd));
  const body=d=>{const root=d.querySelector('main').cloneNode(true);root.querySelectorAll('script,style,template,svg').forEach(n=>n.remove());return normal(root.textContent)};
  const af=figures(body(ad)),bf=figures(body(bd));const added=difference(bf,af),lost=difference(af,bf);
- const result={path:p,distinctFiguresBefore:af.size,distinctFiguresAfter:bf.size,added,lost,svgTextUnchanged:svgEqual,tableRowsUnchanged:rowsEqual,oldCitationLines:citations.length,uniqueOldCitationLines:new Set(citations.map(c=>c.text)).size,missingCitations,missingLinks};
+ // The browser reads only these fields. Keep every band and year, including
+ // missing values, and the table's completeness and caption metadata unchanged.
+ let browserDataUnchanged=true;
+ for(const selector of ['[data-table-data]','[data-increase-data]']){
+  const oldData=ad.querySelector(selector),newData=bd.querySelector(selector);
+  if(!oldData&&!newData)continue;
+  if(!oldData||!newData){browserDataUnchanged=false;continue;}
+  const oldJson=JSON.parse(oldData.textContent),newJson=JSON.parse(newData.textContent);
+  const fields=rows=>rows.map(({slug,name,classCode,years})=>({slug,name,classCode,years}));
+  const project=json=>Array.isArray(json)?fields(json):{rows:fields(json.rows),complete:json.complete,caption:json.caption};
+  if(JSON.stringify(project(oldJson))!==JSON.stringify(project(newJson)))browserDataUnchanged=false;
+ }
+
+ const result={path:p,distinctFiguresBefore:af.size,distinctFiguresAfter:bf.size,added,lost,svgTextUnchanged:svgEqual,tableRowsUnchanged:rowsEqual,browserDataUnchanged,oldCitationLines:citations.length,uniqueOldCitationLines:new Set(citations.map(c=>c.text)).size,missingCitations,missingLinks};
  console.log(JSON.stringify(result,null,2));
- if(added.length||lost.length||!svgEqual||!rowsEqual||missingCitations.length||missingLinks.length)failures.push(`Preservation failed: ${p}`);
+ if(added.length||lost.length||!svgEqual||!rowsEqual||!browserDataUnchanged||missingCitations.length||missingLinks.length)failures.push(`Preservation failed: ${p}`);
  a.window.close();b.window.close();
 }
 console.log(JSON.stringify({failures},null,2));process.exitCode=failures.length?1:0;

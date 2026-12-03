@@ -75,11 +75,11 @@ const { rows } = Astro.props;
   finder.dataset.ready = '';
 </script>
 
-<style>
+<style is:global>
   /* Reserve the box before the module runs, using the existing pre-paint JS marker. */
   .increase-finder { display: none; }
-  :global(html.js) .increase-finder { display: block; visibility: hidden; }
-  :global(html.js) .increase-finder[data-ready] { visibility: visible; }
+  html.js .increase-finder { display: block; visibility: hidden; }
+  html.js .increase-finder[data-ready] { visibility: visible; }
   .increase-finder p { margin: 0.5rem 0 0; }
   .increase-finder input { width: 100%; min-width: 0; min-height: 48px; }
   .increase-matches { list-style: none; margin: 0.75rem 0; padding: 0; }
@@ -90,5 +90,5 @@ const { rows } = Astro.props;
   }
   .increase-matches button:hover { background: var(--accent-wash); }
   .increase-matches small { color: var(--text-muted); }
-  @media print { :global(html.js) .increase-finder { display: none; } }
+  @media print { html.js .increase-finder { display: none; } }
 </style>

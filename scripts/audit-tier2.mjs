@@ -55,7 +55,20 @@ for(const p of changed.filter(p=>allowed.has(p))){
  const svgEqual=JSON.stringify(svg(ad))===JSON.stringify(svg(bd));
  const rows=d=>[...d.querySelectorAll('main tr')].map(n=>JSON.stringify([normal(n.textContent),[...n.querySelectorAll('a')].map(a=>a.getAttribute('href'))])).sort();
  const rowsEqual=JSON.stringify(rows(ad))===JSON.stringify(rows(bd));
- const body=d=>{const root=d.querySelector('main').cloneNode(true);root.querySelectorAll('script,style,template,svg').forEach(n=>n.remove());return normal(root.textContent)};
+ const editorial=d=>{
+  const root=d.querySelector('main').cloneNode(true);
+  root.querySelectorAll('script,style,template,[data-page-sources],.source-line').forEach(n=>n.remove());
+  return normal(root.textContent);
+ };
+ const editorialTextUnchanged=editorial(ad)===editorial(bd);
+ const body=d=>{
+  const root=d.querySelector('main').cloneNode(true);
+  root.querySelectorAll('script,style,template,svg').forEach(n=>n.remove());
+  // Keep block boundaries: textContent alone joins the last date in a source
+  // to the year in the next caption and invents a decimal that was never shown.
+  root.querySelectorAll('address,article,aside,blockquote,br,caption,dd,div,dl,dt,fieldset,figcaption,figure,footer,form,h1,h2,h3,h4,h5,h6,header,hr,li,main,nav,ol,p,pre,section,table,tbody,td,th,thead,tr,ul').forEach(n=>{n.before('\n');n.after('\n');});
+  return root.textContent;
+ };
  const af=figures(body(ad)),bf=figures(body(bd));const added=difference(bf,af),lost=difference(af,bf);
  // The browser reads only these fields. Keep every band and year, including
  // missing values, and the table's completeness and caption metadata unchanged.
@@ -70,9 +83,9 @@ for(const p of changed.filter(p=>allowed.has(p))){
   if(JSON.stringify(project(oldJson))!==JSON.stringify(project(newJson)))browserDataUnchanged=false;
  }
 
- const result={path:p,distinctFiguresBefore:af.size,distinctFiguresAfter:bf.size,added,lost,svgTextUnchanged:svgEqual,tableRowsUnchanged:rowsEqual,browserDataUnchanged,oldCitationLines:citations.length,uniqueOldCitationLines:new Set(citations.map(c=>c.text)).size,missingCitations,missingLinks};
+ const result={path:p,distinctFiguresBefore:af.size,distinctFiguresAfter:bf.size,added,lost,svgTextUnchanged:svgEqual,tableRowsUnchanged:rowsEqual,editorialTextUnchanged,browserDataUnchanged,oldCitationLines:citations.length,uniqueOldCitationLines:new Set(citations.map(c=>c.text)).size,missingCitations,missingLinks};
  console.log(JSON.stringify(result,null,2));
- if(added.length||lost.length||!svgEqual||!rowsEqual||!browserDataUnchanged||missingCitations.length||missingLinks.length)failures.push(`Preservation failed: ${p}`);
+ if(added.length||lost.length||!svgEqual||!rowsEqual||!editorialTextUnchanged||!browserDataUnchanged||missingCitations.length||missingLinks.length)failures.push(`Preservation failed: ${p}`);
  a.window.close();b.window.close();
 }
 console.log(JSON.stringify({failures},null,2));process.exitCode=failures.length?1:0;

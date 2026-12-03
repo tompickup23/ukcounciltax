@@ -1,4 +1,4 @@
-# Current plan | UK Council Tax and UK Councils | 18 November 2026, decisions of 19 November and W5 added
+# Current plan | UK Council Tax and UK Councils | 3 December 2026, the estate work and a session queue added
 
 Revised in Claude Code on Monday 16 November 2026 at Tom's request ("focus on the restyle", "the colour theme is ugly"), from GitHub (`gh`, both repositories and estate-kit), the live site read in Chrome at 1440 px, the design check captures of PR 101, `src/styles/global.css`, Estate Kit 0.6.4 `generated/skins/ukcounciltax.css` and `docs/DESIGN-AUDIT-2026-11-15.md`. Nothing here authorises a merge, deployment or deletion.
 
@@ -6,13 +6,15 @@ Revised again on 17 November (after W8 went live, from the step timings of hoste
 
 **This file is replaced, not appended to.** A session that changes the plan rewrites the part that changed, in its own pull request, as it does with `docs/STATE.md`. `docs/PLAN-2026-11-13-ASSESSMENT-AND-NEXT.md` is closed and kept as the record.
 
+Revised on Thursday 3 December 2026 at Tom's request ("look at the status v plan", "improve plan", "plan codex sessions"), from GitHub (`gh`, UK Council Tax, UK Councils, UK Places, UK Elections and estate-kit), `origin/main` of this repository, and in the Reports repository at `origin/main`: `Website_Audits/estate_streamlining_plan_2026-12-02.md`, its wave 2 briefs and session log, the survey files beside them, `Website_Audits/ideas.csv` and `Website_Audits/roadmap.csv`. It changed sections 1, 3, 4, 5, 6 and 7 and added section 8. The registers are stale on Reports main by that plan's own account, so each row cited from them is to be checked before work starts on it.
+
 ## 1. Where things stand
 
 | Site | Main and live | Open |
 |---|---|---|
-| UK Council Tax | `ab2b0aa` (PR 112, league tables), 18 November. Merged that day: PR 105 (release gate), 107 (W4 part two), 111 (W9 council page), 110 (front doors), 109 (compare), 112 (league tables) | PR 108, documents only: the header and marks round, with the decisions of 19 November (D8 option B, D3 pair 2). The pull request that carries this revision |
-| UK Councils | `60b0153` (PR 71, upkeep tooling), 18 November. Merged that day: PR 64 (seats and control), 65 and 66 (refresh), 67 (audit crosswalk), 68 (section 114 register), 69 (control line wording), 70 (audit status lines), 71 | None |
-| Estate Kit | `v0.6.5` tagged (PR 30, palette B for UK Council Tax) | PR 27 (site header part), PR 28 (scrub report, draft) |
+| UK Council Tax | `2ddcd67` (PR 119, sister snapshots and the pyramid, change and constituency links), released 3 December (run 47013834455). Since 18 November: PR 108 (decisions), 113 (W5), 114 (Tier 2 part one), 119 | Dependabot PRs 115 to 118 only. Tier 2 part two was never started: on 3 December there was no branch, worktree or pull request for it |
+| UK Councils | `b5c6a29` (PR 79, pyramid and change links, with PR 81's Surrey Heath fix inside it), 3 December. PR 73 (North Yorkshire's audit row) merged 20 November | PR 80 (kit 0.6.1 to 0.6.5), PR 74 (draft, contact address), Dependabot PRs 75 to 78 |
+| Estate Kit | `v0.6.5` tagged; main carries an untagged 0.7.0 line | PR 35 (family footer), PR 36 (one link generator, stacked on 35), PR 27 (site header part), PR 28 (scrub report, draft) |
 
 Restyle so far on UK Council Tax: W0 to W4, F1, W8, the front doors, W9 (English council pages), compare (W7) and the league tables are live. The site vendors kit 0.6.5.
 
@@ -38,13 +40,15 @@ Restyle so far on UK Council Tax: W0 to W4, F1, W8, the front doors, W9 (English
 | Done, 18 November | Release gate in parallel jobs (PR 105, `238e78f`): `site` builds once, `unit`, three browser shards and the CSP run go beside it, `publish` deploys the same tree only when all pass. Test server ports 24321 and 28788. `npm run check:pr-body` | UKCT | Claude | Live. Timings in section 2 |
 | Done, 18 November | "Refresh data" restores the pinned RA workbooks (PR 65, `6bc9b06`), and a test holds every workflow that runs the unit tests to it. The backlog was merged as PR 66 (`c5de1bf`). GitHub Actions may now open pull requests on UK Councils, so the weekly job opens its own | UKC | Claude | Live. Each Monday: read the refresh pull request. Owed, small: a description checker for UK Councils like `npm run check:pr-body` here |
 | Done, 16 November | C1, the palette: B, green and cream, chosen from the colour round sheets | UKCT | Tom | Decided. K2 and W8 follow (section 4) |
-| 1 to 5 December | Council links rerun (prompt 6 of 15 November). Every build fails from 4 January 2027 without it | Both | Codex | Prompt written |
+| Before 10 February 2027, planned 1 to 5 February | Council links rerun, with the sister snapshot refresh in the same week. `src/lib/council-links.ts` stops every build 91 days after the check date, and the file on main is checked 11 November 2026, so the stop is 10 February 2027. The 4 January date this row carried was reckoned from the 5 October export, which the registry refresh has since replaced. The sister snapshots of 2 December stop the build from 3 March 2027 (PR 119). A rerun in the first week of February carries both into early May, past levels day | Both, UK Places first | Codex | Prompt 6 of 15 November stands. A second refresh is owed in late April, before the reversal |
 | Done, 19 November | D3, the two marks: pair 2, the share of a pound for UK Council Tax and the locator for UK Councils | Both | Tom | Decided. M1 follows W5; Tom judges the roundel question before M1 is final |
-| Early December, after the links rerun | Shepway slug to `folkestone-and-hythe`: five URLs, redirects on three sites | Three sites | Codex, one PR per site, Tom's yes each | Decided |
+| After UK Places PRs 57 and 58 merge | Shepway slug to `folkestone-and-hythe`: five URLs, redirects on three sites. It follows the two open UK Places registry pull requests because all three edit the registry (rule 10) | Three sites | Codex, one PR per site, Tom's yes each | Decided |
 | 15 December | Remaining dossier scope decisions (section 5) | UKC | Tom | Defaults apply from 16 December |
 | On hold | PSAA permission request: written permission to publish a per council table derived from its audit opinion data. Without it audit status reaches only the profiles on an MHCLG list (79 of 296 by the crosswalk) | UKC | Tom | Held by Tom on 18 November ("I don't want to send any permission requests yet"). Nothing is drafted or sent until he says so. The audit pages say PSAA data is not shown because its reuse terms have not been cleared |
 | Mid January 2027 | Dossier builds from the three decided sources: all three live on 18 November. Seats and control (PR 64): 294 party tables, 129 control lines, 167 control lines held. Section 114 notices (PR 68): 11 inspected originals on 8 profiles. Audit status (PRs 67 and 70): MHCLG list lines on 79 profiles, a true absence reason on the other 217 | UKC | Done | Open: whether to show North Yorkshire's row (decision H2); the PSAA request is on hold; the rest of the dossier is the row below |
 | Mid January 2027 | The rest of the dossier, ranked by profiles reached (`DOSSIER-GATE.md`, measured 15 and 16 November): election schedule, built on 174 of 296, so 122 to gain; published payments on 234; service links on 272; school holidays on 287 | UKC | Codex | Election schedule first. The links rerun lifts the service links row |
+| On or after 15 December | Whole site audit of both sites (roadmap R339 and R334), and again before the 2027/28 bill season | Both | Claude | In `roadmap.csv` since 3 November; not in this plan before 3 December |
+| On or after 31 December | First read of the sister links from PR 119: Search Console and referrals for the 28 days after 3 December against 5 November to 2 December (estate plan principle 6) | UKCT | A Claude session with Chrome, or Tom | New on 3 December. It can share the first E1 read |
 | When the report lands | C6b: referendum principles 2027/28 for the set pages and release records | UKCT | Claude | C6 staging is live since PR 88 |
 | First week of March 2027 | Burnley scenario game refresh, after the February budget papers | UKCT | Codex | Prompt owed once the budget council date is published |
 | First half of March 2027 | Levels day rehearsal: the runbook in `docs/D5-BUDGET-SEASON-2027.md` run end to end on staged data, on a preview, with the release checks | UKCT | Claude with Tom | Proposed 18 November; Tom's yes |
@@ -72,18 +76,36 @@ The colour round (C0, PR 103), Estate Kit 0.6.5 (K2, tagged `v0.6.5`) and the sw
 | 4 | W5 header, drawer and footer, alone | Claude (Opus), Tom's yes | Live, PR 113, merged as `a8cf6ee` on 19 November at D8 option B with D7's footer links |
 | 5 | W7 compare as bars (NV11): a worked example pair first, paired bars with table twins | Claude (Opus), Tom's yes | Live, PR 109, 18 November, on Tom's yes |
 | 5a | League tables: the `/council-tax/ranked/` family and the towns league as designed tables, region tables in parts | Claude (Opus), fast track | Live, PR 112, 18 November. Not done: the change to which places lead the towns headline pair, which needs its own PR and Tom's yes |
-| 6 | Tier 2 sweep, two PRs, mechanical: record lines and one Sources block, the chart pair, the title rule and page weight on the national page, band pages, increases, changes, precepts, Wales, 2027/28 and your area. No redesign | Codex, Claude reviews, Tom's yes | Part one, PR 114: band, changes and precepts citations; removes the band and changes repeat allowances. Part two follows for the national page, increases, Wales, 2027/28 and your area. W9 is the worked example. Each PR waits for Tom to merge |
+| 6 | Tier 2 sweep, two PRs, mechanical: record lines and one Sources block, the chart pair, the title rule and page weight on the national page, band pages, increases, changes, precepts, Wales, 2027/28 and your area. No redesign | Codex, Claude reviews, Tom's yes | Part one live (PR 114, `cadba0e`, 20 November). Part two not started on 3 December: session 1 in the queue below. `WEIGHT_ALLOWANCES` in `scripts/lib/foundation.mjs` still holds `/increases/` at 1,170,000 bytes and `/council-tax/` at 772,000 against the 512,000 byte ceiling |
 | UKC | U1 kit token route, then the UK Councils palette by the same round (one short session, the method exists by then), then U3 network band | Claude, Tom's yes | The UK Councils lane is free for these once the dossier pull requests merge |
 
 Target: the must list live by the end of February, leaving three weeks before the freeze.
 
 **Should land, if the must list is on time by the end of January:** M1 marks, pair 2, after W5 merges (PR 113 leaves the marks and favicon unchanged).
 
+### Session queue from 3 December
+
+One UK Council Tax page session at a time, and no session edits a file an open pull request edits (rule 10). Each row is one pull request.
+
+| # | Session | Who | Starts when | Done when |
+|---|---|---|---|---|
+| 1 | Tier 2 part two: `/increases/` and `/council-tax/` under the weight ceiling, or their caps ratcheted down to the measured size; record lines and one Sources block on those two and on Wales, 2027/28 and your area; the chart pair and the title rule | Codex, Claude reviews, Tom's yes | Now | Hosted checks green and a Handoff comment |
+| 2 | Dependency PRs 115 to 118: two actions bumps, the npm group, vitest 4 to 5 | Claude, Tom's yes | When no release is running, and not beside session 1's final gates | Each merged, or closed with a reason |
+| 3 | Band D page: the headline block (roadmap R337; the same block is recorded as built on UK Councils, R321) and the height brought under the 12,000 px design threshold (14,725 px on 20 November) | Codex from the UK Councils block, Claude reviews, Tom's yes | After session 1 merges | As session 1 |
+| 4 | Registry refresh from UK Places, then the Shepway slug | Codex, one PR per site, Tom's yes each | UK Places PRs 57 and 58 merged and deployed | The registry copy byte identical to UK Councils' |
+| 5 | Switch to the kit link generator (estate brief B): `scripts/refresh-ecosystem.mjs` and `scripts/check-ecosystem.mjs` give way to `estate-kit-links` | Codex or Opus | Kit PR 36 merged and tagged; decisions A1 and T1 taken | The rendered sister links before and after are equal, or each difference is explained |
+| 6 | Help and position pass: ideas I039 and I052 (section 8) | Codex, Claude reviews | January, after session 3, on Tom's yes to I1 | As session 1 |
+| 7 | February refresh: the council links rerun and the sister snapshots | Codex | 1 to 5 February 2027 | Both check dates in February on all three sites |
+| 8 | Levels day rehearsal (section 3), with the "everything that moved" page staged if I1 allows it | Claude with Tom | First half of March | The runbook run end to end on a preview |
+
+M1 (marks) and C6b (referendum principles) stay as their rows above; neither is a Codex session.
+
+
 **Proposed on 18 November, each needs Tom's yes before it is planned:** a public coverage page on UK Councils (one table of what the site holds for each council and why anything is absent, from the gate report); a one line summary at the top of a UK Councils profile (control, and the next scheduled election) where both parts are built; a weekly check in the UK Councils refresh job that compares the live composition table's hash with the pin and opens an issue when it differs, changing no data.
 
 **After the reversal:** W10 share cards on both sites; U4 the `/councils/` map lead; U5 the dossier page layout; D14 option b.
 
-Sessions left on the restyle: W5 built (PR 113, waiting on Tom's yes) and the Tier 2 sweep (two PRs, brief to be written from W9's diff) in the must list; 3 on UK Councils; marks after W5 (D3 decided, pair 2); 4 parked. Tom is to judge the look of the hub, compare and the league tables on the live site; a second pass on any of them is a new row.
+Sessions left on the restyle: Tier 2 part two and the Band D page in the must list (sessions 1 and 3 below); 3 on UK Councils; marks after Tom's roundel judgement (D3 decided, pair 2); 4 parked. Tom is still to judge the look of the hub, compare and the league tables on the live site; a second pass on any of them is a new row.
 
 ## 5. Decisions, one register
 
@@ -96,6 +118,10 @@ Open, with my recommendation, a date and what happens on silence:
 | Ref | Decision | Recommendation | Decide by | Default |
 |---|---|---|---|---|
 | R1 | Fast track when a reviewer's data rule finding has been fixed | Allow the merge once the same reviewer confirms the fix in the pull request and the PR is still layout only | Before the next such PR | Each such PR waits for Tom |
+| A1 | One age limit for sister link snapshots across the estate. Kit PR 36 defaults to 60 days; this site stops its build at 90, UK Places at 45, UK Elections at 60 | 60 days, stopping the build here, with the refresh dates in section 3 | Before session 5 | Session 5 does not start; this site keeps 90 days |
+| T1 | The tier rule for AI DOGE and Asylum Stats (estate plan decision 1). This site's council pages carry AI DOGE sister cards through `src/lib/network.ts`, and the kit generator applies the rule in one place | Tom's ruling; none offered here because it is an estate decision | Before session 5 | Session 5 does not start |
+| D7 | UK Food Hygiene links on council pages, held on 19 November to footers only | Stay held until the family footer (kit PR 35) is ruled on, then decide both together | With T1 | Stays held |
+| I1 | The ideas pass in section 8: I039, I052 and I601 | Yes to I039 and I601; I052 on the council page only | Before session 6 | None is built |
 
 ## 6. Prompts
 
@@ -103,7 +129,8 @@ Open, with my recommendation, a date and what happens on silence:
 2. W4 part two and W9: written, `docs/PROMPTS-2026-11-16-W4-W9.md`.
 3. Dossier builds A, B, C: written, `docs/PROMPTS-2026-11-16-DOSSIER-BUILDS.md`.
 4. From 18 November build work goes to Opus 5.5 sessions on high effort started and managed from a Claude session, in place of Codex prompts (Tom, 18 November). Each brief names the files the other sessions own, and tells the session to leave the browser suites to the hosted checks and to take the build lock, because the Mac has 8 GB of memory. Dossier prompts B and C stage 1 ran in Codex earlier that day (UK Councils PRs 68 and 67).
-5. Owed: the Tier 2 sweep brief, written when W9 merges, from W9's diff; the election schedule build, whose source is the UK Elections repository and so needs Tom's word first.
+5. Owed: the election schedule build, whose source is the UK Elections repository and so needs Tom's word first; the Band D page brief, written from session 1's diff.
+6. Session 1 (Tier 2 part two): written on 3 December and given to Tom in chat for Codex. It resumes worktree `/Users/tompickup/wt/uct-tier2-b`, branch `feat/tier2-sweep-b`, which carries this revision as its first commit.
 
 ## 7. Working rules
 
@@ -120,5 +147,31 @@ New from this revision:
 7. **Codex work never depends on the chat.** The six session rules in section 8 of `~/.codex/AGENTS.md` apply to every Codex task: work by absolute path; resume from an existing worktree, branch and pull request; never stop to ask, take the stated default and record it; commit, push and open the draft pull request early with a Progress comment after each step; finish with a Handoff comment. A Codex task is done when its hosted checks pass, not when it stops. Open questions are answered inside the next prompt.
 8. **Review of a data pull request.** The reviewer recomputes the joins and counts with a script that does not use the pull request's own loader, compares every pinned row with the publisher's live page, checks identity on a sample of the publisher's own pages, and reads the built pages for the absence reasons. Each absence reason must be true for the profile it prints on: one reason per cause, each with a test.
 9. **Decisions are batched.** Anything waiting on Tom's yes goes to him as one list a day with a recommendation on each line, not as one question per session.
+10. **One writer per repository, one pull request per job** (estate plan principle 1). Before a session starts it reads `gh pr list` and edits no file an open pull request edits. Where it must, it stacks on that branch and says so.
+11. **A shared part is built once, in the kit.** Where the kit plans a part (the link generator, feeds, IndexNow, CSP, source blocks), this site does not write a second local copy. It offers its working copy as the donor: the estate briefs name `scripts/lib/link-graph.mjs` and the number diff gate here as donors (brief G).
+12. **Worktrees that build live under `/Users/tompickup/wt/`.** `astro build` fails inside `.claude/worktrees/` on UK Places and UK Councils (estate session log, 3 December), and Playwright has its own trap there on this site (W5).
+13. **A link job names its measure.** The pull request states the Search Console filter and the referral line it expects to move, with the 28 days before as the baseline.
 
 Dates and figures in this file are restated from the documents named at the top; check GitHub before relying on a state line.
+
+## 8. What the estate work of 2 and 3 December changes here
+
+From `Website_Audits/estate_streamlining_plan_2026-12-02.md`, its wave 2 briefs and session log in the Reports repository.
+
+1. **The queue for Tom's review is the bottleneck, not the building.** The estate count was 115 open pull requests on Reports on 2 December. Here it means fewer, family sized pull requests that finish at green checks with a Handoff comment, and one decision list a day (rules 3 and 9). This site had no open pull request of its own on 3 December, so the page lane is free.
+2. **Links are generated and checked, never typed.** PR 119 did this for the site with its own generator and a 90 day stop. Wave 1 left four generators with three age limits across the estate; kit PR 36 replaces them, and session 5 makes the switch once it is tagged.
+3. **The family footer (kit PR 35) will change this site's footer.** That is navigation, so it is Tom's yes, and `scripts/lib/chrome-nav.mjs` holds the footer's sister links equal to the table. It waits on T1.
+4. **One copy of each dataset (Reports PR 1010, open).** The mid-2025 population file here and the one on UK Demographics are two ONS products for one date and agree on all 318 shared codes, by that note. The Reports models hold council tax from 2015/16; this site holds three editions. A longer series here (idea I526, roadmap R052) waits on that contract and on Tom.
+5. **The registry.** This site keeps a byte identical copy of the UK Councils registry, which comes from UK Places. UK Places PRs 57 and 58 change the spine, so session 4 follows them.
+
+**Ideas that fit before the freeze**, from `Website_Audits/ideas.csv` at Reports `origin/main` (331 rows). Each is new content and needs I1.
+
+| Idea | What it is here | Cost and limit |
+|---|---|---|
+| I039, help you are entitled to | A short block on council and band pages naming discounts, exemptions and Council Tax Reduction, linking to the official page | Small. Links only: entitlement estimates are refused (roadmap R542) |
+| I052, your place on one ordered line | The council's Band D on the line of its class, neighbours named, from the league strip already built | Small. Same class, year and basis only |
+| I601 and I530, everything that moved on the day | For levels day: one page listing every council's change between editions, then the edition's archive | Medium. Staged with C6; rehearsed in session 8 |
+| I459, where the real decision landed | After levels day the budget game shows what the council set for 2027/28 | After April. Nothing a player chose is kept |
+| I533, the latest official figure said plainly | Titles and descriptions say which year the latest official figure is for and when the next is due | Small. Rides with a page session |
+
+Set aside for now: I365 (a council tax receipt), I604 (one table, three choices) and I526 (long series with the breaks left in) are after the reversal or wait on the dataset contract.

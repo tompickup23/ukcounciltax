@@ -2,12 +2,14 @@
 import RankedBars from '../vendor/estate-kit/src/components/RankedBars.astro';
 import ChartActions from './kit/ChartActions.astro';
 import SourceLine from './SourceLine.astro';
+import RecordLine from './RecordLine.astro';
+import type {SourceRef} from '../lib/sources';
 import {CURRENT_YEAR, yearLabel} from '../lib/council-tax';
 import {increaseChartOptions, type IncreaseChartName} from '../lib/kit-charts';
 import {councilTaxSource} from '../lib/sources';
 
-interface Props {chart: IncreaseChartName; label: string; table: string}
-const {chart, label, table} = Astro.props;
+interface Props {chart: IncreaseChartName; label: string; table: string; record?: {entry: string; source: SourceRef}}
+const {chart, label, table, record} = Astro.props;
 // At 375px these two complete drawings exceed the 2,500px limit; the county drawing stays open.
 const collapsed = chart !== 'increases-county';
 const Wrapper = collapsed ? 'details' : 'div';
@@ -18,7 +20,7 @@ const target = `${chart}-drawing`;
   <div class="fact" data-fact id={target} data-pagefind-ignore>
     <RankedBars {...increaseChartOptions(chart)} id={`${chart}-table`} />
     <ChartActions chart={chart} target={target}>
-      <SourceLine slot="source" source={councilTaxSource(CURRENT_YEAR, table)} />
+      {record ? <RecordLine slot="source" entry={record.entry} sources={[record.source]} /> : <SourceLine slot="source" source={councilTaxSource(CURRENT_YEAR, table)} />}
     </ChartActions>
   </div>
 </Wrapper>

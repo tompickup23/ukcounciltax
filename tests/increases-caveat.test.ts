@@ -43,8 +43,9 @@ describe("the parish caveat on /increases/", () => {
       yearsWithArea.map((y) => `Average area Band D, England, ${y.replace("-", "/")}`).sort(),
     );
     for (const fact of facts) {
-      expect(fact.inner.trimEnd(), `${fact.label}: source line last in the fact`).toMatch(/<p class="source-line"[^>]*>[^]*<\/p>$/);
-      expect(fact.inner.match(/<p class="source-line"/g)?.length, fact.label).toBe(1);
+      expect(fact.inner.trimEnd(), `${fact.label}: source line last in the fact`).toMatch(/<p class="source-line record-line"[^>]*>[^]*<\/p>$/);
+      expect(fact.inner.match(/<p class="source-line record-line"/g)?.length, fact.label).toBe(1);
+      expect(fact.inner, `${fact.label}: full reference link`).toContain('class="record-full" href="#source-');
       // Scoped styles may add a data-astro-cid attribute to the paragraph.
       expect(fact.after.trimStart(), `${fact.label}: caveat directly after`).toMatch(BUILT_CAVEAT);
     }

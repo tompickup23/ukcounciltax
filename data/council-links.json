@@ -2,9 +2,25 @@
   "source": {
     "name": "GOV.UK Local Links Manager",
     "url": "https://local-links-manager.publishing.service.gov.uk/data/links_to_services_provided_by_local_authorities.csv",
-    "exportDate": "2026-11-11",
+    "lastModified": "Wed, 02 Dec 2026 03:00:05 GMT",
+    "retrievedOn": "2026-12-03",
+    "retrievedAt": "2026-12-03T02:08:22.348Z",
+    "sha256": "a0af1605d9af64823a709ee48c334780b44fedd1ea60838ec6f220dbe5a8f000",
     "licence": "Open Government Licence v3.0",
-    "checkedOn": "2026-11-11",
+    "columns": [
+      "Authority Name",
+      "GSS",
+      "Description",
+      "LGSL",
+      "LGIL",
+      "URL",
+      "Title",
+      "Supported by GOV.UK"
+    ],
+    "rowNumbering": "CSV record number, with the header as row 1",
+    "totalRows": 45438,
+    "exportDate": "2026-12-02",
+    "checkedOn": "2026-12-03",
     "checkedBy": "UK Places",
     "service": {
       "title": "Pay your Council Tax",
@@ -13,8 +29,8 @@
     },
     "via": {
       "file": "src/data/local-links.json",
-      "commit": "2bea52dbe74c7a689a500b3b73ff63dcefb900b6",
-      "sha256": "085eb3b0511aca0f3fad79a9aa3f0decd5a7b5529240229ceed7731b3fb0b617"
+      "commit": "861f7100ddfdb38c9cc94fc40cf8050e8f760663",
+      "sha256": "2f5fe752864582404eb68d017c01912165aa109df891284753ab2b64b3fd4152"
     }
   },
   "links": {
@@ -24,8 +40,14 @@
     "E06000003": {
       "councilTax": "https://www.redcar-cleveland.gov.uk/paycounciltax"
     },
+    "E06000004": {
+      "councilTax": "https://www.stockton.gov.uk/how-to-pay-your-Council-Tax-bill"
+    },
     "E06000005": {
       "councilTax": "https://www.darlington.gov.uk/council-tax/"
+    },
+    "E06000006": {
+      "councilTax": "https://www.halton.gov.uk/council-tax-and-benefits"
     },
     "E06000007": {
       "councilTax": "https://www.warrington.gov.uk/directdebit"
@@ -111,6 +133,9 @@
     "E06000036": {
       "councilTax": "https://www.bracknell-forest.gov.uk/council-tax/pay-your-council-tax"
     },
+    "E06000037": {
+      "councilTax": "https://www.westberks.gov.uk/pay-council-tax"
+    },
     "E06000038": {
       "councilTax": "https://www.reading.gov.uk/council-tax/pay-your-council-tax/"
     },
@@ -156,9 +181,6 @@
     "E06000053": {
       "councilTax": "https://www.scilly.gov.uk/make-a-payment"
     },
-    "E06000054": {
-      "councilTax": "https://www.wiltshire.gov.uk/article/7067/Paying-your-council-tax"
-    },
     "E06000055": {
       "councilTax": "https://www.bedford.gov.uk/council-tax/manage-and-pay-your-council-tax/how-pay-your-council-tax"
     },
@@ -189,9 +211,6 @@
     "E07000009": {
       "councilTax": "https://eastcambs.gov.uk/council-tax-benefits-and-business-rates/council-tax/pay-your-council-tax/"
     },
-    "E07000010": {
-      "councilTax": "https://www.fenland.gov.uk/counciltax"
-    },
     "E07000011": {
       "councilTax": "https://www.huntingdonshire.gov.uk/contact-us/make-a-payment/"
     },
@@ -215,9 +234,6 @@
     },
     "E07000037": {
       "councilTax": "https://www.highpeak.gov.uk/payments"
-    },
-    "E07000038": {
-      "councilTax": "https://www.ne-derbyshire.gov.uk/council-tax/how-to-pay"
     },
     "E07000039": {
       "councilTax": "https://www.southderbyshire.gov.uk/our-services/council-tax/ways-to-pay"
@@ -246,14 +262,8 @@
     "E07000047": {
       "councilTax": "https://www.westdevon.gov.uk/council-tax/"
     },
-    "E07000061": {
-      "councilTax": "https://www.lewes-eastbourne.gov.uk/pay-your-council-tax"
-    },
     "E07000062": {
       "councilTax": "https://www.hastings.gov.uk/council-tax/pay/"
-    },
-    "E07000063": {
-      "councilTax": "https://www.lewes-eastbourne.gov.uk/pay-your-council-tax"
     },
     "E07000064": {
       "councilTax": "https://www.rother.gov.uk/council-tax/pay-business-rates/"
@@ -326,9 +336,6 @@
     },
     "E07000090": {
       "councilTax": "https://www.havant.gov.uk/pay"
-    },
-    "E07000091": {
-      "councilTax": "https://www.newforest.gov.uk/paycounciltax"
     },
     "E07000092": {
       "councilTax": "https://www.rushmoor.gov.uk/council-tax/paying-your-council-tax/how-to-pay-your-council-tax/"
@@ -441,14 +448,17 @@
     "E07000135": {
       "councilTax": "https://www.oadby-wigston.gov.uk/pages/how_to_pay_council_tax"
     },
-    "E07000136": {
-      "councilTax": "https://www.boston.gov.uk/PayYourCouncilTax"
+    "E07000137": {
+      "councilTax": "https://www.e-lindsey.gov.uk/payyourcounciltax"
     },
     "E07000138": {
       "councilTax": "https://www.lincoln.gov.uk/online/pay-council-tax-online"
     },
     "E07000139": {
       "councilTax": "https://www.n-kesteven.gov.uk/council-tax/pay-your-council-tax"
+    },
+    "E07000140": {
+      "councilTax": "https://www.sholland.gov.uk/article/5423/Ways-to-pay-us"
     },
     "E07000141": {
       "councilTax": "https://www.southkesteven.gov.uk/council-tax-benefits/pay-my-council-tax"
@@ -461,6 +471,9 @@
     },
     "E07000144": {
       "councilTax": "https://www.southnorfolkandbroadland.gov.uk/council-tax/pay-council-tax"
+    },
+    "E07000145": {
+      "councilTax": "https://www.great-yarmouth.gov.uk/article/2561/How-do-I-pay-my-Council-Tax"
     },
     "E07000146": {
       "councilTax": "https://www.west-norfolk.gov.uk/info/20115/how_to_pay_your_Council_Tax"
@@ -545,9 +558,6 @@
     },
     "E07000208": {
       "councilTax": "https://www.epsom-ewell.gov.uk/residents/council-tax/paying-you-council-tax"
-    },
-    "E07000209": {
-      "councilTax": "https://www.guildford.gov.uk/article/25772/Pay-your-council-tax-by-direct-debit"
     },
     "E07000210": {
       "councilTax": "https://www.molevalley.gov.uk/council-tax/paying-your-council-tax/"
@@ -713,9 +723,6 @@
     },
     "E08000036": {
       "councilTax": "https://www.wakefield.gov.uk/council-tax/how-to-pay-your-council-tax"
-    },
-    "E08000037": {
-      "councilTax": "https://www.gateshead.gov.uk/article/2760/Pay-your-Council-Tax"
     },
     "E08000038": {
       "councilTax": "https://www.barnsley.gov.uk/services/council-tax/how-to-pay-your-council-tax/"
@@ -930,9 +937,6 @@
     "W06000010": {
       "councilTax": "https://www.carmarthenshire.gov.wales/council-services/council-tax/"
     },
-    "W06000011": {
-      "councilTax": "https://www.swansea.gov.uk/paycounciltax?lang=en"
-    },
     "W06000012": {
       "councilTax": "https://www.npt.gov.uk/council-tax/pay-your-council-tax/"
     },
@@ -945,14 +949,11 @@
     "W06000016": {
       "councilTax": "https://www.rctcbc.gov.uk/EN/Resident/CouncilTax/CouncilTaxPayyourCouncilTax.aspx"
     },
-    "W06000018": {
-      "councilTax": "https://www.caerphilly.gov.uk/services/council-tax/pay-your-bill"
-    },
     "W06000019": {
       "councilTax": "https://www.blaenau-gwent.gov.uk/resident/council-tax/pay-your-council-tax/"
     },
     "W06000020": {
-      "councilTax": "https://www.torfaen.gov.uk/en/CouncilTaxAndBenefits/CouncilTax/Counciltax-generalinformation/Council-Tax.aspx"
+      "councilTax": "https://www.torfaen.gov.uk/en/council-tax-benefits-and-money"
     },
     "W06000021": {
       "councilTax": "https://www.monmouthshire.gov.uk/home/report-pay-or-request/pay-for-it/"

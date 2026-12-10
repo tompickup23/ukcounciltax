@@ -79,7 +79,8 @@ const references = sections.flatMap(s => [
   ...(s.principles ? [{key: `${s.year}-principles`, source: {publisher: 'MHCLG', title: s.principles.title, url: s.principles.url, table: `section ${s.principles.section}`, date: s.published}}] : []),
 ]);
 const uniqueReferences = [...new Map(references.map(ref => [ref.key, ref])).values()];
-const editions: SourceRef = {publisher: 'MHCLG', title: 'Council tax source editions', short: 'Council tax source editions', url: '/data/'};
+// The whole-area table is calculated from every edition, so the record line points at this site's sources catalogue, not at one MHCLG document.
+const editions: SourceRef = {publisher: 'UK Council Tax', title: 'Sources catalogue', short: `Sources catalogue, MHCLG editions ${first} to ${label}`, url: '/data/'};
 ---
 <BaseLayout title={`Council tax increases in England by council, ${first} to ${label}`} description={`Council tax increases in England by council, ${first} to ${label}: whole-area changes by band, each council's own share, and when ${next} figures publish.`} path="/increases/" ogImage={hubCardPath("rises")}>
 <Breadcrumbs items={[{label: 'Increases'}]} />

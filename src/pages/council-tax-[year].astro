@@ -47,7 +47,7 @@ const england=release('England'), scotland=release('Scotland'), wales=release('W
 <p>Each billing authority sets its council tax for the year. Under the Local Government Finance Act 1992, council tax for {next} {settingDeadline(NEXT_YEAR)}.</p>
 <blockquote class="card"><p>{SETTING_DEADLINE.text}</p><RecordLine entry="deadline" sources={[{publisher: 'legislation.gov.uk', title: SETTING_DEADLINE.title, short: 'Council tax setting deadline', url: SETTING_DEADLINE.url}]} /></blockquote>
 <p>{releaseSentence(england)} {england.detail}</p>
-{england.page && <RecordLine entry="england" sources={[{publisher: england.publisher, title: england.page.title, short: 'Release calendar', url: england.page.url}]} />}
+{england.page && <RecordLine entry="england" sources={[{publisher: england.publisher, title: england.page.title, short: `Council tax levels ${next}`, url: england.page.url}]} />}
 </section>
 
 <section class="section" id="scotland" aria-labelledby="scotland-heading">

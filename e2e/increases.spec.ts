@@ -154,7 +154,8 @@ for (const theme of ['light', 'dark'] as const) {
           gss: row.getAttribute('data-ek-row')!.split('.').at(-1), title: row.querySelector('title')!.textContent,
         })));
         expect(bars).toEqual(expected.map(row => ({gss: row.gss, title: `${row.name}: ${row.change}`})));
-        expect(await drawing.locator('.source-line').innerText()).toBe(await group.locator(':scope > [data-fact] > .source-line').innerText());
+        // Tier 2 pairs the drawing with its existing table; both keep the same record line.
+        expect(await drawing.locator('.source-line').innerText()).toBe(await group.locator(':scope > .chart-pair > [data-fact] > .source-line').innerText());
         const twin = drawing.locator('details.ek-twin');
         await twin.locator('summary').click();
         await expect(twin.locator('tbody tr')).toHaveCount(expected.length);

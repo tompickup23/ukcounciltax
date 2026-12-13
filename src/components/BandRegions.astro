@@ -1,0 +1,34 @@
+---
+/**
+ * The regional tables of a band page, side by side where the width allows
+ * (session 3, the 12,000 px design threshold at 1440). Layout only: every
+ * section, row, figure and link stays in the static HTML in its source order,
+ * and the tables read the same without JavaScript. At wide widths the sections
+ * flow into two balanced columns, each kept whole; below that they stack as
+ * before. A component of its own so the band and region route file carries no
+ * scoped style, and the region pages it also serves keep their markup.
+ */
+---
+<div class="band-regions" data-band-regions><slot /></div>
+
+<style>
+  @media (min-width: 70rem) {
+    .band-regions {
+      columns: 2;
+      column-gap: var(--space-xl);
+    }
+    .band-regions > :global(.section) {
+      break-inside: avoid;
+      margin-top: 0;
+      padding-top: var(--space-md);
+    }
+    .band-regions > :global(.section h2) {
+      font-size: clamp(1.15rem, 1rem + 0.6vw, 1.4rem);
+      margin-top: 0;
+    }
+  }
+  .band-regions :global(table.compact-tax th),
+  .band-regions :global(table.compact-tax td) {
+    padding-block: 0.35rem;
+  }
+</style>

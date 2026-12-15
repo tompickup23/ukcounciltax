@@ -14,6 +14,9 @@ import { hubCardPath } from "../../lib/og";
 import SourceLine from "../../components/SourceLine.astro";
 import PageSources from "../../components/PageSources.astro";
 import BandNeighbours from "../../components/BandNeighbours.astro";
+import BandHeadline from "../../components/BandHeadline.astro";
+import BandRegions from "../../components/BandRegions.astro";
+import { bandExtremes } from "../../lib/band-headline";
 import { BAND_PROPORTIONS, LAST_REVIEWED, fullBandEdition, neighbourBands, proportionText } from "../../lib/band-neighbours";
 import {
   BANDS,
@@ -21,6 +24,8 @@ import {
   PREVIOUS_YEAR,
   loadYear,
   pounds,
+  tenInstalments,
+  wholePounds,
   yearLabel,
   type Band,
 } from "../../lib/council-tax";
@@ -55,6 +60,12 @@ const bandSource = councilTaxSource(CURRENT_YEAR, data.source.bandTable);
 const bandRecord = {...bandSource, short: `Council tax levels ${year}, ${tableName(data.source.bandTable)}`};
 const changeRecord = {...changeSource(PREVIOUS_YEAR, CURRENT_YEAR), short: `Council tax levels ${year}, ${tableName(data.source.bandTable)}, and ${previous}, ${tableName(loadYear(PREVIOUS_YEAR).source.bandTable)}`};
 const inRegion = (region: string) => pages.filter((p) => p.tax.region === region);
+// The England average MHCLG publishes is for area Band D only (the area Band D table in the year file).
+const area = data.england.areaBandD;
+const averageRecord = area
+  ? {...councilTaxSource(CURRENT_YEAR, area.table), short: `Council tax levels ${year}, ${tableName(area.table)}`}
+  : null;
+const bandAverage = props.kind === "band" && props.band === "D" && typeof area?.england.pounds === "number" ? area.england.pounds : null;
 
 const sides = props.kind === "band" ? neighbourBands(props.band) : null;
 const neighbourSummary =
@@ -70,9 +81,14 @@ let crumb: string;
 let path: string;
 if (props.kind === "band") {
   const count = pages.length;
-  title = `Council tax Band ${props.band} ${year} for every council in England`;
+  title = `Council tax Band ${props.band} monthly cost ${year} for every council in England`;
   heading = `Council tax Band ${props.band} in England, ${year}`;
-  description = `How much Band ${props.band} council tax is in ${year} for all ${count} councils in England, a year and a month, and the change on ${previous}, from MHCLG.`;
+  if (typeof bandAverage === "number") {
+    description = `England Band ${props.band} average ${wholePounds(bandAverage)} a year in ${year} (${pounds(tenInstalments(bandAverage))} a month over ten), and all ${count} councils by region. From MHCLG.`;
+  } else {
+    const { lowest, highest } = bandExtremes(pages.map((p) => ({ name: p.tax.name, pounds: p.tax.bands[props.band] })));
+    description = `Band ${props.band} from ${pounds(lowest.pounds)} a year (${pounds(tenInstalments(lowest.pounds))} a month over ten) to ${pounds(highest.pounds)} in ${year}, all ${count} councils by region. From MHCLG.`;
+  }
   crumb = `Band ${props.band}`;
   path = bandPath(props.band);
 } else {
@@ -103,6 +119,7 @@ if (props.kind === "band") {
 
   {props.kind === "band" && (
     <>
+      {averageRecord && <BandHeadline band={props.band} average={bandAverage} bandRecord={bandRecord} averageRecord={averageRecord} />}
       <nav aria-label="Other bands">
         <ul class="pill-nav">
           {BANDS.map((band) => (
@@ -119,6 +136,7 @@ if (props.kind === "band") {
         Not sure which band your home is in? See <a href="/help/#what-council-tax-band-am-i">What council tax band am I?</a> on the help page.
       </p>
       <TaxTableControls id="band-table-controls" caption={`English Band ${props.band} charges by region`} classes={[...new Map(taxRows().map(row => [row.classCode, row.classLabel])).entries()]} band={props.band} fixedBand shared />
+      <BandRegions>
       {REGIONS.map((region) => (
         <section class="section" id={slugify(region)} aria-labelledby={`${slugify(region)}-heading`}>
           <h2 id={`${slugify(region)}-heading`}>How much is Band {props.band} in {region}?</h2>
@@ -139,6 +157,7 @@ if (props.kind === "band") {
           <BandNeighbours band={props.band} nation="Scotland" />
         </section>
       )}
+      </BandRegions>
       <section class="section" id="band-proportions" aria-labelledby="band-proportions-heading">
         <h2 id="band-proportions-heading">How bands relate to Band D</h2>
         <p>
@@ -211,6 +230,7 @@ if (props.kind === "band") {
   </nav>
 {props.kind === "band" && <PageSources entries={[
     {key: 'bands', label: 'Published band charges', sources: [bandSource]},
+    ...(averageRecord ? [{key: 'england-average', label: 'England average area Band D', method: 'The ten and twelve instalment equivalents on the Band D page divide the published annual average by 10 and by 12 and round to the penny', sources: [averageRecord]}] : []),
     {key: 'change', label: 'Annual changes', method: changeRecord.method, sources: [changeRecord]},
   ]} />}
 </BaseLayout>

@@ -7,6 +7,8 @@ import { hubCardPath } from "../../lib/og";
 import Fact from "../../components/Fact.astro";
 import BandDLine from "../../components/BandDLine.astro";
 import SourceLine from "../../components/SourceLine.astro";
+import RecordLine from "../../components/RecordLine.astro";
+import PageSources from "../../components/PageSources.astro";
 import {
   BANDS,
   CURRENT_YEAR,
@@ -19,7 +21,7 @@ import {
   yearLabel,
 } from "../../lib/council-tax";
 import { REGIONS, bandPath, councilPages, regionPath } from "../../lib/paths";
-import { councilTaxSource } from "../../lib/sources";
+import { changeSource, councilTaxSource, tableName } from "../../lib/sources";
 
 const data = loadYear(CURRENT_YEAR);
 const year = yearLabel(CURRENT_YEAR);
@@ -27,6 +29,10 @@ const previous = yearLabel(PREVIOUS_YEAR);
 const area = data.england.areaBandD;
 const history = data.england.history;
 const pages = councilPages();
+const bandSource = councilTaxSource(CURRENT_YEAR, data.source.bandTable);
+const changeRef = changeSource(PREVIOUS_YEAR, CURRENT_YEAR);
+const record = (table: string) => ({...councilTaxSource(CURRENT_YEAR, table), short: `Council tax levels ${year}, ${tableName(table)}`});
+const changeRecord = {...changeRef, short: `Council tax levels ${year}, ${tableName(data.source.bandTable)}, and ${previous}, ${tableName(loadYear(PREVIOUS_YEAR).source.bandTable)}`};
 
 ---
 <BaseLayout
@@ -53,7 +59,8 @@ const pages = councilPages();
           label={`Average area Band D, England, ${year}`}
           figure={wholePounds(area.england.pounds)}
           change={`up ${percent(area.england.changePct)} on ${previous}`}
-          source={councilTaxSource(CURRENT_YEAR, area.table)}
+          source={record(area.table)}
+          record="average"
         >
           <p class="caveat">Includes the adult social care and average parish precepts.</p>
         </Fact>
@@ -71,7 +78,7 @@ const pages = councilPages();
               ))}
             </tbody>
           </table>
-          <SourceLine source={councilTaxSource(CURRENT_YEAR, area.table)} />
+          <RecordLine entry="average" sources={[record(area.table)]} />
         </div>
       </div>
     </section>
@@ -80,17 +87,21 @@ const pages = councilPages();
   {history && history.rows.length > 1 && (
     <section class="section" aria-labelledby="history-heading">
       <h2 id="history-heading">How has average council tax in England changed?</h2>
-      <div class="fact" data-fact>
+      <div class="fact chart-pair" data-fact>
+        <div>
         <BandDLine
           id="england-band-d-line"
           series={history.rows.map((r) => ({ year: r.year, value: r.pounds }))}
           format={(v) => wholePounds(v)}
           title={`Average Band D council tax in England, ${yearLabel(history.rows[0].year)} to ${year}`}
           basis="Average area Band D in England, including adult social care and average parish precepts"
-          source={councilTaxSource(CURRENT_YEAR, history.table)}
           caveat="Includes adult social care and average parish precepts, so the Band D bill in any one parish or unparished area can differ from this average."
           table={false}
-        />
+        >
+          <RecordLine entry="history" sources={[record(history.table)]} />
+        </BandDLine>
+        </div>
+        <div>
         <details class="history-drawer">
           <summary>Show the table ({history.rows.length} years)</summary>
           <table class="data">
@@ -108,7 +119,8 @@ const pages = councilPages();
           </table>
         </details>
         <p class="caveat">Cash figures as published each year, not adjusted for inflation.</p>
-        <SourceLine source={councilTaxSource(CURRENT_YEAR, history.table)} />
+        <RecordLine entry="history" sources={[record(history.table)]} />
+        </div>
       </div>
     </section>
   )}
@@ -124,11 +136,11 @@ const pages = councilPages();
     </ul>
   </section>
 
-  <EnglandMap />
+  <EnglandMap record={{entry: "bands", source: record(data.source.bandTable)}} />
   <section class="section" aria-labelledby="table-heading">
     <h2 id="table-heading" tabindex="-1">Compare published council tax charges</h2>
     <p class="muted">Choose a band, filter by council name, or select one council type to sort by charge. <a href="/compare/">Compare two councils side by side</a>.</p>
-    <TaxTable id="england-charges" caption="England" />
+    <TaxTable id="england-charges" caption="England" compactData record={{entry: "bands", source: record(data.source.bandTable)}} changeRecord={{entry: "change", source: changeRecord}} />
   </section>
   <section class="section" aria-labelledby="also-heading">
     <h2 id="also-heading">Also on this site</h2>
@@ -142,8 +154,19 @@ const pages = councilPages();
       <li><a href={NEXT_YEAR_PATH}>Council tax {yearLabel(NEXT_YEAR)}</a></li>
     </ul>
   </section>
+  <PageSources entries={[
+    ...(area ? [{key: 'average', label: 'Average area Band D', sources: []}] : []),
+    ...(history && history.rows.length > 1 ? [{key: 'history', label: 'Average Band D history', sources: []}] : []),
+    {key: 'bands', label: 'Published band charges and map', sources: []},
+    {key: 'change', label: 'Annual changes', sources: []},
+  ]}>
+    {area && <SourceLine slot="average" source={councilTaxSource(CURRENT_YEAR, area.table)} />}
+    {history && history.rows.length > 1 && <SourceLine slot="history" source={councilTaxSource(CURRENT_YEAR, history.table)} />}
+    <SourceLine slot="bands" source={bandSource} />
+    <SourceLine slot="change" source={changeRef} />
+  </PageSources>
 </BaseLayout>
-<style>
+<style is:global>
   .average-lead { display: grid; gap: var(--space-lg); align-items: start; }
   .average-types { width: 100%; }
   @media (min-width: 800px) { .average-lead { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } }

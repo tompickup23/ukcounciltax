@@ -20,8 +20,8 @@ export const WEIGHT_CAP = 500 * 1024;
  * Remove a row when its page PR brings the page under 500 KB.
  */
 export const WEIGHT_ALLOWANCES = [
-  { pattern: /^\/increases\/index\.html$/, cap: 1_170_000, until: "Tier 2 increases page" },
-  { pattern: /^\/council-tax\/index\.html$/, cap: 772_000, until: "Tier 2 national page" },
+  { pattern: /^\/increases\/index\.html$/, cap: 840_942, until: "Static rows, complete SVG charts and band filter data remain" },
+  { pattern: /^\/council-tax\/index\.html$/, cap: 737_570, until: "Static map geometry, complete rows and band filter data remain" },
   { pattern: /^\/tools\/budget\/[^/]+\/index\.html$/, cap: 537_000, until: "W4 part two: reveal reuses the drawer charts" },
 ];
 

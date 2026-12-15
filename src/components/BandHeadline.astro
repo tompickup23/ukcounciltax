@@ -1,0 +1,97 @@
+---
+/**
+ * The answer block above the regional tables on every band page, ported from
+ * UK Councils (src/components/BandHeadline.astro at origin/main) and copied,
+ * not imported: what the band is (from the ratio note MHCLG publishes with the
+ * band table, as held in the data), the England average for that band where
+ * MHCLG publishes one, its ten and twelve instalment equivalents with the
+ * calculation stated, a plain note and no figure where no average is
+ * published, and the GOV.UK band checker. MHCLG publishes an England average
+ * for Band D only (the area Band D table held in the year file), so seven of
+ * the eight pages carry the note. No average is derived for any band.
+ *
+ * It is the page's one desk band (F1). Both record lines point at entries in
+ * the page's one Sources block: "bands" (the band table) and
+ * "england-average" (the area Band D table), which the page passes to
+ * PageSources.
+ */
+import DeskBand from "./DeskBand.astro";
+import RecordLine from "./RecordLine.astro";
+import { CURRENT_YEAR, pounds, tenInstalments, twelveInstalments, wholePounds, yearLabel, type Band } from "../lib/council-tax";
+import { bandMeaning } from "../lib/band-headline";
+import { bandPath } from "../lib/paths";
+import { OFFICIAL_BAND_CHECK } from "../lib/site";
+import type { SourceRef } from "../lib/sources";
+
+interface Props {
+  band: Band;
+  /** The England average for this band as MHCLG publishes it, or null where it publishes none. */
+  average: number | null;
+  /** The band table record (the "bands" Sources entry). */
+  bandRecord: SourceRef;
+  /** The England average table record (the "england-average" Sources entry). */
+  averageRecord: SourceRef;
+}
+
+const { band, average, bandRecord, averageRecord } = Astro.props;
+const year = yearLabel(CURRENT_YEAR);
+const meaning = bandMeaning(band);
+const method = "Calculated from the published England average";
+const annual = typeof average === "number" ? wholePounds(average) : null;
+---
+<DeskBand id="band-headline-heading" eyebrow={`Band ${band} at a glance | ${year}`} title={`What Band ${band} is`} lede={meaning} class="band-headline" data-band-headline>
+  <div slot="copy" class="band-headline-meaning">
+    <RecordLine entry="bands" sources={[bandRecord]} />
+  </div>
+  {typeof average === "number" ? (
+    <div class="band-headline-figures" data-band-average>
+      <div class="desk-card band-headline-main" data-fact>
+        <span class="desk-kicker">England average, area Band {band}, {year}</span>
+        <span class="band-headline-figure" data-figure>{annual}</span>
+        <span class="band-headline-note">A year, including the adult social care and average parish precepts.</span>
+        <RecordLine entry="england-average" sources={[averageRecord]} />
+      </div>
+      <div class="band-headline-pair" role="group" aria-label={`Monthly equivalents of the England Band ${band} average`}>
+        <div class="desk-card" data-fact data-instalments="10">
+          <span class="desk-kicker">Over ten instalments</span>
+          <span class="band-headline-figure band-headline-figure--small" data-figure>{pounds(tenInstalments(average))}</span>
+          <span class="band-headline-note">{annual} divided by 10, rounded to the penny. Ten monthly instalments is the usual way council tax is paid.</span>
+          <RecordLine entry="england-average" method={method} sources={[averageRecord]} />
+        </div>
+        <div class="desk-card" data-fact data-instalments="12">
+          <span class="desk-kicker">Over twelve instalments</span>
+          <span class="band-headline-figure band-headline-figure--small" data-figure>{pounds(twelveInstalments(average))}</span>
+          <span class="band-headline-note">{annual} divided by 12, rounded to the penny. A budgeting equivalent, not a council's schedule.</span>
+          <RecordLine entry="england-average" method={method} sources={[averageRecord]} />
+        </div>
+      </div>
+    </div>
+  ) : (
+    <div class="desk-card band-headline-absent" data-band-average-absent>
+      <span class="desk-kicker">England average, Band {band}</span>
+      <p>
+        MHCLG does not publish an England average for Band {band}, so none is shown here and none is worked out.
+        The England average it publishes is for Band D only, on the <a href={bandPath("D")}>Band D page</a>.
+        Band {band} for every council in England is in the tables below.
+      </p>
+      <RecordLine entry="england-average" sources={[averageRecord]} />
+    </div>
+  )}
+  <div slot="foot" class="band-headline-foot">
+    <a class="band-headline-check" href={OFFICIAL_BAND_CHECK}>Find your home's band on GOV.UK</a>
+  </div>
+</DeskBand>
+
+<style>
+  .band-headline-meaning :global(.record-line) { margin: var(--space-sm) 0 0; }
+  .band-headline-figures { display: grid; gap: var(--space-sm); min-width: 0; }
+  .band-headline-pair { display: grid; gap: var(--space-sm); }
+  @media (min-width: 40rem) { .band-headline-pair { grid-template-columns: 1fr 1fr; } }
+  .band-headline-figure { display: block; font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .band-headline-figure--small { font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.75rem); }
+  .band-headline-note { display: block; font-size: var(--text-sm); color: var(--desk-soft); }
+  .desk-card :global(.record-line) { margin: var(--space-xs) 0 0; font-size: var(--text-xs); }
+  .band-headline-absent p { margin: 0; color: var(--desk-soft); }
+  .band-headline-absent a, .band-headline-check { color: var(--desk-ink); }
+  .band-headline-check { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+</style>

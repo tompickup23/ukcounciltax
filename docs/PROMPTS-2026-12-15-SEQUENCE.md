@@ -13,6 +13,18 @@ This file supersedes the order in `docs/PROMPTS-2026-12-03-SESSIONS.md` and in U
 - UK Council Tax council payment links are checked 11 November and stop the build on 10 February 2027; PR 122 moves that to 4 March once repinned.
 - Worktrees: tidied on 15 December. Left: `~/wt/uct-council-links-2026-12` (PR 122), `~/wt/ukc-local-links-2026-12` (UKC PR 83), `~/wt/uke-next-elections-2026-12` (UKE PR 240), `~/ukcouncils-pound` (Public Pound draft), `~/wt/uct-prompts-2026-12` (this file).
 
+## Done in Claude Code on 15 December 2026, later the same day
+
+Tom asked for the gaps to be closed ("close the UKCT and UKC gaps you've just said"). Sessions E, R and 4a, and U1, were done in Claude Code, not Codex. Codex starts at session A.
+
+- E: UK Elections PR 240 merged with main (by-election freshness tests were main's own); merged and deployed as `62c9b99`. UK Places 57, 58 and 59 merged and deployed; UK Places main `90e75b9`.
+- R: UK Council Tax PR 122 repinned to UK Places `90e75b9` and merged. UK Councils PR 83 repinned and merged. The elections repin is UK Councils PR 87: 199 printed schedules (174 before), with each record's own read date from the UK Elections provenance file.
+- 4a: UK Councils PR 88 and UK Council Tax PR 124. One field changes: Surrey Heath's UK Elections link becomes null. Both files have SHA256 `f02e5a42...`. Hull and Lincoln keep their links.
+- U1: UK Councils PR 86 merged and deployed.
+- Recorded for UK Places, not acted on: its link collector drops links that answer HTTP 403. All five dropped in the 59 run (Wiltshire, Fenland, New Forest, Boston, Lewes) are bot blocks on pages GOV.UK lists as supported. Main dropped 43 such links in November and this run drops 51. Whether to keep a 403 link the GOV.UK export lists is a method question for a UK Places session.
+
+So in the order below, rows 1, 3 and 4 are done. C3's gate (UK Councils PR 83 merged) is met. C4's gate is met once PR 87 merges.
+
 ## Order
 
 | # | Session | Repositories | Gate | Why this place |

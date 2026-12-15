@@ -10,6 +10,6 @@ const data = JSON.parse(raw);
 const links = Object.fromEntries(Object.entries(data.places).filter(([gss, place]) => /^[ESW]/.test(gss) && place.links.councilTax).map(([gss, place]) => [gss, {councilTax: place.links.councilTax}]));
 if (Object.keys(links).length !== 311) throw new Error('A3 stop: expected 311 council tax links');
 const service = data.services.find(service => service.id === 'councilTax');
-const source = {...data.source, checkedOn: data.checkedOn, checkedBy: 'UK Places', service: {title: service.title, lgsl: service.lgsl, lgil: service.lgil}, via: {file: 'src/data/local-links.json', commit: '861f7100ddfdb38c9cc94fc40cf8050e8f760663', sha256}};
+const source = {...data.source, checkedOn: data.checkedOn, checkedBy: 'UK Places', service: {title: service.title, lgsl: service.lgsl, lgil: service.lgil}, via: {file: 'src/data/local-links.json', commit: '90e75b99b785b746e5d0b38e1dc3fe7a0e50cd52', sha256}};
 writeFileSync(join(process.cwd(), 'data/council-links.json'), JSON.stringify({source, links}, null, 2) + '\n');
 console.log(`Imported ${Object.keys(links).length} pinned council tax links`);

@@ -821,3 +821,11 @@ Links added: UK Demographics population pyramid and population change pages besi
 Gates: `npm run build` stops when any snapshot is older than 90 days, carries a fetch error or has no addresses (`scripts/check-ecosystem.mjs`), so the build fails from 3 March 2027 unless the snapshots are refreshed first. `npm run test:dist` fails on a link to a sister site whose address is not in its saved sitemap (data files cited as sources excepted) and on any link to Asylum Stats or UK Public Contracts.
 
 UK Food Hygiene council links stay held by D7 of 19 November 2026 (`docs/DECISIONS-2026-11-19.md`, section 1: footers only); the old "private project" comment in `src/lib/registry.ts` now cites D7.
+
+## Registry refresh from UK Places, 15 December 2026
+
+`data/registry/councils.json` was imported through `scripts/sync-registry.mjs` from the UK Councils export on its branch `data/registry-refresh-2026-12` (UK Councils PR 88). UK Councils rebuilt that export with `scripts/build-registry.mjs` from the live UK Places registry after UK Places PRs 57, 58 and 59 merged (UK Places main `90e75b9`). No value was edited by hand.
+
+The only changed council field is `councils.E07000214.sisters.ukelections`. For Surrey Heath, `https://ukelections.co.uk/seats/surrey/` (the Surrey county seats page, matched by name only) becomes null. The export's `generated` date, its source sitemap counts and its UK Elections count (146 to 145) change with it. All 361 records, every name, slug, county, class and the 14 held reorganisation objects are unchanged.
+
+Both registry files are byte identical with SHA256 `f02e5a42fcf9a2216b1acf68561c60d1f9e930b7e4e86fc9981427744725c132` (previously `92aaf1637f58501fdf1bee272d72923e2b49249f428fe53259175ba6727d4f1d`). The one rendered change is that `/councils/surrey-heath/` no longer links the Surrey county seats page on UK Elections. No figure changes.

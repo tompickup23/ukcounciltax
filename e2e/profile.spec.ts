@@ -43,11 +43,20 @@ test('the static band chart marks D without JavaScript', async ({browser,baseURL
 });
 
 test('ranking own shares stay readable on phones', async ({page}) => {
+  // Replaces the old table's phone line ("Own share: 116=, £246.87"): the league part (kit 0.9.0)
+  // keeps the own share column at 375 px, with its place and figure, and the page never scrolls sideways.
   await page.setViewportSize({width:375,height:812});
   for (const slug of ['shire-districts','unitary-authorities','london-boroughs']) {
     await page.goto(`/council-tax/ranked/${slug}/`);
-    const region = page.locator('.league-wrap').first();
-    expect(await region.evaluate(node => node.scrollWidth === node.clientWidth)).toBe(true);
-    if (slug === 'shire-districts') await expect(page.locator('tbody tr').filter({has:page.getByRole('link',{name:'Havant',exact:true})})).toContainText(ownShareCell('Havant', 'shire-districts'));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expect(page.locator('section.lt .lt-scroll').first()).toBeVisible();
+    if (slug === 'shire-districts') {
+      const row = page.locator('tr#council-havant');
+      const cell = ownShareCell('Havant', 'shire-districts');
+      const [, place, figure] = cell.match(/^Own share: (\d+)=?, £(.+)$/)!;
+      await expect(row.locator('td.lt-v[data-i="1"] .lt-num')).toBeVisible();
+      await expect(row.locator('td.lt-v[data-i="1"] .lt-num')).toHaveText(figure);
+      await expect(row.locator('.lt-r[data-i="1"]')).toHaveAttribute('data-rk', place);
+    }
   }
 });

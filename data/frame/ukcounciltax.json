@@ -45,7 +45,7 @@
         ] }
     ]
   },
-  "footer": { "variant": "full", "sign": "name" },
+  "footer": { "variant": "compact", "sign": "name" },
   "proposedWords": [
     "header.tagline: \"Independent data from official sources\" (the site's SITE_TAGLINE is \"Your bill. Its history. Your next decision.\"; the prototype's foot line words are new)",
     "header.sections[bill].description: \"What a bill is made of, and what to do about it\"",

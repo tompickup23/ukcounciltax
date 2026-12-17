@@ -68,7 +68,9 @@ export function increaseChartOptions(name: IncreaseChartName): RankedBarsOptions
     basis: `Published percentage change in the council's own Band D share, England, ${year}. Excludes parish precepts and other bodies' shares`,
     title: `Own share percentage change, ${year}`,
     // Kit 0.6.3: the 164 district rows take one measured line each (name, bar and value).
-    ...(group.id === "district" ? {density: "compact" as const} : {}),
+    // Kit 0.9.1 draws only the first 24 rows of a long compact phone drawing; NV14 holds every
+    // council in both drawings with scripts off, so the district chart keeps all its rows.
+    ...(group.id === "district" ? {density: "compact" as const, phoneRows: "all" as const} : {}),
   };
 }
 const isClassChart = (name: string): name is ClassChartName => name.startsWith("ranked-");

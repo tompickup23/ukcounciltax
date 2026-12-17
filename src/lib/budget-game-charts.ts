@@ -53,7 +53,8 @@ function labelsAboveBarsIn(out: Drawing): Drawing {
   const scale = (end-left)/(end-base);
   const shift = bars.length*28;
   let index = 0;
-  const svg = out.svg.replace(/<g class="ek-bar">([\s\S]*?)<\/g>/g, (_, body: string) => {
+  const svg = out.svg.replace(/<g class="ek-bar">([\s\S]*?)<\/g>/g, (_, group: string) => {
+    const body = oneLineLabel(group);
     let textIndex = 0;
     const row = body.replace(/<path\b[^>]+\/>/, path => path
       .replace('data-ek-bar=""', `data-ek-bar="" transform="translate(${n2(left-base*scale)} 0) scale(${scale} 1)"`)
@@ -70,6 +71,20 @@ function labelsAboveBarsIn(out: Drawing): Drawing {
   });
   const height = out.height+shift;
   return {...out,height,svg:svg.replace(/viewBox="[^"]+"/,`viewBox="0 0 ${out.width} ${height}"`).replace(/height="[^"]+"/,`height="${height}"`).replace(/(<rect x="0" y="0" width="[^"]+" height=")[^"]+("[^>]*>)/,`$1${height}$2`)};
+}
+/**
+ * Kit 0.9.1 wraps a long category label over two or three lines (and cuts a third with an
+ * ellipsis), sized for the label column. Above the bar the label has the drawing's full width, so
+ * its lines become one again, whole, from the bar's title, at the height of their middle.
+ */
+function oneLineLabel(body: string): string {
+  const lines = [...body.matchAll(/<text\b[^>]*text-anchor="end"[^>]*>[^<]*<\/text>/g)].map(match => match[0]);
+  if (lines.length < 2) return body;
+  const whole = /<title>([\s\S]*?)<\/title>/.exec(body)?.[1].replace(/: [^:]*$/, '');
+  if (!whole) throw new Error('labelsAboveBars: a wrapped label with no bar title');
+  const y = lines.map(line => Number(/ y="([^"]+)"/.exec(line)![1])).reduce((a, b) => a + b, 0) / lines.length;
+  const one = lines[0].replace(/ y="[^"]+"/, ` y="${n2(y)}"`).replace(/>[^<]*<\/text>$/, `>${whole}</text>`);
+  return lines.reduce((row, line, i) => row.replace(line, i === 0 ? one : ''), body);
 }
 export function gameChart(round: GameRound, id: string, theme?: Theme) {
   // The kit requires a table locator. Remove only a duplicated locator from the

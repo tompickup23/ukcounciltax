@@ -62,25 +62,10 @@ export function stripOptions(scope: TownScope): PositionStripOptions {
 
 export const stripKeys = (scope: TownScope) => [focusKey(scope), seriesKey(scope)];
 
-/**
- * The strip as the page draws it (kit 0.8.0): the phone and desk pair. Where the kit refuses the
- * phone drawing because a long area name runs past its 343 unit edge (on 17 December 2026 one
- * strip of 64: Bath and North East Somerset's unparished area), the page draws the desk drawing
- * alone at its own size in a box that scrolls sideways, so no text prints under 13 px on a phone.
- * `wide` says which. The figures, words and table are the same either way.
- */
-export function stripOutput(scope: TownScope): {out: ChartOutput; wide: boolean} {
-  const options = stripOptions(scope);
-  try {
-    return {out: positionStrip(options), wide: false};
-  } catch (error) {
-    if (!/text outside the canvas/.test((error as Error).message)) throw error;
-    const out = positionStrip({...options, drawing: 'desk'});
-    const svg = out.svg.replace('class="ek-chart"', 'class="ek-chart ek-chart-wide" data-ek-drawing="desk"');
-    return {out: {...out, svg: `<div class="ek-scroll" tabindex="0" role="region" aria-label="${escAttr(out.title ?? out.alt)}, scrolls sideways">${svg}</div>`}, wide: true};
-  }
+/** The strip as the page draws it: the kit's phone and desk pair (kit 0.9.1 wraps or cuts a long area name on the phone). */
+export function stripOutput(scope: TownScope): ChartOutput {
+  return positionStrip(stripOptions(scope));
 }
-const escAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 const FONT_DIR = join(process.cwd(), 'src', 'vendor', 'estate-kit', 'fonts');
 /** One strip as a light PNG at twice its drawn width, source line included. */

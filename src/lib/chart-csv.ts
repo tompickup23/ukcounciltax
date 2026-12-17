@@ -23,7 +23,7 @@ function charts(): { name: string; out: ChartOutput }[] {
     { name: "england-area-band-d", out: areaMap(englandMapOptions()) },
     ...increaseChartNames().map((name) => ({ name, out: rankedBars(increaseChartOptions(name)) })),
     ...classChartNames().map((name) => ({ name, out: positionStrip(classChartOptions(name)) })),
-    ...stripScopes().map((scope) => ({ name: `spread-${stripName(scope)}`, out: stripOutput(scope).out })),
+    ...stripScopes().map((scope) => ({ name: `spread-${stripName(scope)}`, out: stripOutput(scope) })),
   ];
 }
 

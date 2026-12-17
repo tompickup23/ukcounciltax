@@ -69,7 +69,8 @@ describe('England area Band D map', () => {
   });
 
   it('exports a palette PNG at twice the drawing size', () => {
-    const out = areaMap(englandMapOptions());
+    // The PNG is the desk drawing set by resvg (kit 0.9.1 keeps raw advances there), not the browser pair.
+    const out = areaMap({...englandMapOptions(), mode: {kind: 'hex', theme: 'light', site: 'ukcounciltax'}, drawing: 'desk'});
     const png = chartPng('england-area-band-d', 'light');
     expect(png.readUInt32BE(16)).toBe(out.width * 2);
     expect(png.readUInt32BE(20)).toBe(Math.round(out.height * 2));

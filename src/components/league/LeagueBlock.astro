@@ -1,0 +1,25 @@
+---
+/**
+ * One ranked Band D league from the Estate Kit's league part (kit 0.9.0), for one scope page.
+ * Tom's decisions of 17 December 2026: names are links in the text colour, no fold, sort marks
+ * on every heading, the pinned place shared through estate:place. Share images are linked only
+ * in the BUILD_OG=1 pass, which is the pass that writes them, like the site's other share images.
+ */
+import "../../vendor/estate-kit/src/components/league.css";
+import { leaguePageHtml, type LeaguePage } from "../../vendor/estate-kit/dist/src/league/index.js";
+import { classLeaguePages, type LeagueClass } from "../../lib/league-data";
+import { buildOg } from "../../lib/og";
+
+interface Props { cls: LeagueClass; page: LeaguePage; level?: 2 | 3 }
+const { cls, page, level = 2 } = Astro.props;
+const league = classLeaguePages(cls)!;
+const shown: LeaguePage = buildOg ? page : { ...page, images: [] };
+const html = leaguePageHtml(league.data, shown, { level, cut: 10 });
+---
+<div class="league-block" data-pagefind-ignore>
+  <Fragment set:html={html} />
+</div>
+<script>
+  import { enhanceLeagues } from "../../vendor/estate-kit/src/components/league.client.ts";
+  enhanceLeagues(document);
+</script>

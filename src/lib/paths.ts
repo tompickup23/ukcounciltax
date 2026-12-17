@@ -6,6 +6,7 @@ import { BANDS, CURRENT_YEAR, loadYear, type Authority, type Band } from "./coun
 import { loadRegistry, type Council } from "./registry";
 import { townPaths } from "./towns-pages";
 import { townPartPaths } from "./towns-parts";
+import { leagueScopePaths } from "./league-data";
 
 /**
  * Every programmatic page and the data behind it, in one place, so the pages'
@@ -96,6 +97,7 @@ export function programmaticPaths(): string[] {
     ...devolvedPaths(),
     ...budgetSetPages().map(pilot => budgetSetPath(pilot.slug)),
     ...rankingPaths(),
+    ...leagueScopePaths().map(({path}) => path),
     ...townPaths(),
     ...townPartPaths(),
     ...parishPages().map(parishPath),

@@ -310,8 +310,11 @@ if (seenUnique.size !== 69) failures.push(`expected 69 listed self canonical pag
 // C6 adds two from 2027-28: the levels day page and precept day.
 // The town league table adds 642: the hub, 9 regions, 91 counties and 541 constituencies.
 // The league tables (18 November 2026) split seven long region tables into parts: 11 more pages.
+// Kit 0.9.0's league part (17 December 2026) adds 335 ranked Band D scope pages: 18 regions within
+// the three billing types outside London, and either side of each of the 317 ranked councils.
 const TOWN_PARTS = 11;
-if (pages !== 1749 + LEVELS_EXTRA + TOWN_PARTS) failures.push(`expected ${1749 + LEVELS_EXTRA + TOWN_PARTS} HTML pages, found ${pages}`);
+const LEAGUE_SCOPES = 335;
+if (pages !== 1749 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES) failures.push(`expected ${1749 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES} HTML pages, found ${pages}`);
 if (parishPagesChecked !== 214) failures.push(`A3 stop: ${parishPagesChecked} parish pages, expected 214`);
 if (networkPopulation !== 294 || networkElection !== 71) failures.push(`A3 stop: network figure counts ${networkPopulation} and ${networkElection}, expected 294 and 71`);
 if (paymentLinks !== 263 || paymentAbsent !== 33) failures.push(`A3 stop: payment coverage ${paymentLinks} linked and ${paymentAbsent} absent, expected 263 and 33`);
@@ -405,7 +408,7 @@ const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 if (locs.length === 0) failures.push("sitemap.xml lists no URL");
 const sitemapEntries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
 const today = new Date().toISOString().slice(0, 10);
-if (sitemapEntries.length !== 1748 + LEVELS_EXTRA + TOWN_PARTS || locs.length !== 1748 + LEVELS_EXTRA + TOWN_PARTS) failures.push(`expected all ${1748 + LEVELS_EXTRA + TOWN_PARTS} sitemap entries, found ${sitemapEntries.length}`);
+if (sitemapEntries.length !== 1748 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES || locs.length !== 1748 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES) failures.push(`expected all ${1748 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES} sitemap entries, found ${sitemapEntries.length}`);
 for (const entry of sitemapEntries) {
   const dates = [...entry.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map(match => match[1]);
   if (dates.length !== 1 || !/^\d{4}-\d{2}-\d{2}$/.test(dates[0]) || Number.isNaN(Date.parse(dates[0])) || dates[0] > today) failures.push(`invalid or future sitemap lastmod: ${entry}`);

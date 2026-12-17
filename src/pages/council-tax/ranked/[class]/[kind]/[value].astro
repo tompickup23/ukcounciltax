@@ -1,0 +1,39 @@
+---
+/**
+ * One scope of a ranked Band D league (kit 0.9.0, the league part): the councils of one type in
+ * one region, or the councils either side of one council in its type. Ranks within a region are
+ * among that region's councils of the same type; either side keeps each council's rank in the
+ * whole type. Built from the same league as the type's page (src/lib/league-data.ts).
+ */
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../../../components/Breadcrumbs.astro';
+import PageSources from '../../../../../components/PageSources.astro';
+import LeagueBlock from '../../../../../components/league/LeagueBlock.astro';
+import {CURRENT_YEAR, yearLabel} from '../../../../../lib/council-tax';
+import {leagueScopePages, type LeagueClass} from '../../../../../lib/league-data';
+import {rankingMethod} from '../../../../../lib/ranking-page';
+import {sentenceCase} from '../../../../../lib/rankings';
+import {rankingPath} from '../../../../../lib/paths';
+import {councilTaxSource, tableName, type SourceRef} from '../../../../../lib/sources';
+import {buildOg} from '../../../../../lib/og';
+import type {LeaguePage} from '../../../../../vendor/estate-kit/dist/src/league/index.js';
+
+export function getStaticPaths() {
+  return leagueScopePages().map(({cls, page}) => {
+    const [kind, value] = page.path.slice(rankingPath(cls.slug).length).replace(/\/$/, '').split('/');
+    return {params: {class: cls.slug, kind, value}, props: {cls, page}};
+  });
+}
+const {cls, page} = Astro.props as {cls: LeagueClass; page: LeaguePage};
+const year = yearLabel(CURRENT_YEAR);
+const table = cls.slug === 'county-councils' ? 'Table_8b' : 'Table_9';
+const ref: SourceRef = {...councilTaxSource(CURRENT_YEAR, table, rankingMethod), short: `Council tax levels ${year}, ${tableName(table)}`};
+const label = page.scope.kind === 'near' ? `Either side of ${page.scope.name}` : page.scope.name;
+---
+<BaseLayout title={page.title} description={page.description} path={page.path} ogImage={buildOg && page.og ? page.og.href : undefined} ogImageAlt={buildOg && page.og ? page.og.card.alt : undefined}>
+  <Breadcrumbs items={[{label:'Council tax',href:'/council-tax/'},{label:'Ranked',href:'/council-tax/ranked/'},{label:sentenceCase(cls.label),href:rankingPath(cls.slug)},{label}]} />
+  <h1 class="league-page-title">{page.title}</h1>
+  <LeagueBlock cls={cls} page={page} level={2} />
+  <PageSources entries={[{key: 'ranking', label: page.title, method: rankingMethod, sources: [ref]}]} />
+  <p><a href={rankingPath(cls.slug)}>All {cls.label} ranked by Band D</a>.</p>
+</BaseLayout>

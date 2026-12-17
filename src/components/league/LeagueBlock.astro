@@ -17,8 +17,8 @@ const shown: LeaguePage = buildOg ? page : { ...page, images: [] };
 // Kit 0.9.0 fault: the table's scroll region takes the same name as the league's section
 // (both aria-labelledby the heading), which axe reports as a duplicate landmark. Name it apart.
 const html = leaguePageHtml(league.data, shown, { level, cut: 10 })
-  .replace(/(<div class="lt-scroll" role="region") aria-labelledby="[^"]+"/, `$1 aria-label="${page.title.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}, the table"`);
-if (!html.includes('aria-label="') || /class="lt-scroll" role="region" aria-labelledby/.test(html)) throw new Error("LeagueBlock: the kit's scroll region markup changed; recheck the landmark name");
+  .replace(/(<div class="ek-lt-scroll" role="region") aria-labelledby="[^"]+"/, `$1 aria-label="${page.title.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}, the table"`);
+if (!html.includes('aria-label="') || /class="ek-lt-scroll" role="region" aria-labelledby/.test(html)) throw new Error("LeagueBlock: the kit's scroll region markup changed; recheck the landmark name");
 ---
 <div class="league-block" data-pagefind-ignore>
   <Fragment set:html={html} />

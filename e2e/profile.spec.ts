@@ -50,18 +50,18 @@ test('ranking own shares stay readable on phones', async ({page}) => {
   for (const slug of ['shire-districts','unitary-authorities','london-boroughs']) {
     await page.goto(`/council-tax/ranked/${slug}/`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await expect(page.locator('section.lt .lt-scroll').first()).toBeVisible();
+    await expect(page.locator('section.ek-lt .ek-lt-scroll').first()).toBeVisible();
     if (slug === 'shire-districts') {
-      const controls = page.locator('section.lt details.lt-controls > summary');
+      const controls = page.locator('section.ek-lt details.ek-lt-controls > summary');
       if (await controls.isVisible()) await controls.click();
-      await page.locator('section.lt select[data-by]').selectOption({index: 2});
-      await expect(page.locator('section.lt')).toHaveAttribute('data-measure', '1');
+      await page.locator('section.ek-lt select[data-by]').selectOption({index: 2});
+      await expect(page.locator('section.ek-lt')).toHaveAttribute('data-measure', '1');
       const row = page.locator('tr#council-havant');
       const cell = ownShareCell('Havant', 'shire-districts');
       const [, place, figure] = cell.match(/^Own share: (\d+)=?, £(.+)$/)!;
-      await expect(row.locator('td.lt-v[data-i="1"] .lt-num')).toBeVisible();
-      await expect(row.locator('td.lt-v[data-i="1"] .lt-num')).toHaveText(figure);
-      await expect(row.locator('.lt-r[data-i="1"]')).toHaveAttribute('data-rk', place);
+      await expect(row.locator('td.ek-lt-v[data-i="1"] .ek-lt-num')).toBeVisible();
+      await expect(row.locator('td.ek-lt-v[data-i="1"] .ek-lt-num')).toHaveText(figure);
+      await expect(row.locator('.ek-lt-r[data-i="1"]')).toHaveAttribute('data-rk', place);
     }
   }
 });

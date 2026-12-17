@@ -1,9 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*.ts", "**/*.astro"],
-  // Kit 0.9.0 vendors src/header/header.ts and index.ts, which import src/marks/marks.ts, a file
-  // the vendored copy does not carry; the site uses the built dist/src/header instead.
-  "exclude": ["dist", "node_modules", "src/vendor/estate-kit/src/header/header.ts", "src/vendor/estate-kit/src/header/index.ts"],
+  "exclude": ["dist", "node_modules"],
   "compilerOptions": {
     "resolveJsonModule": true,
     "types": ["node"]

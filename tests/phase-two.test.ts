@@ -19,8 +19,10 @@ describe('boundary provenance and shape', () => {
     expect(createHash('sha256').update(readFileSync('data/geography/lad26-england.geojson')).digest('hex')).toBe(boundarySource.sha256);
     for (const area of boundaryAreas()) {expect(geoArea(area)).toBeGreaterThan(0); expect(geoArea(area)).toBeLessThan(1);}
     const burnley = drawProfileChart('councils/burnley/map').svg;
-    const focal = burnley.match(/<path d="([^"]*)"[^>]*data-ek-focus="E07000117"/)![1];
-    const context = [...burnley.matchAll(/<path d="([^"]*)"[^>]*data-ek-area="([^"]*)"/g)].filter(([, , code]) => code !== 'E07000117').map(([, path]) => path).join(' ');
+    // Kit 0.9.1 writes each shape once, in the desk drawing's <defs>, and places it with <use href>.
+    const shapes = new Map([...burnley.matchAll(/<path id="([^"]*)" d="([^"]*)"/g)].map(([, id, d]) => [id, d]));
+    const focal = shapes.get(burnley.match(/<use href="#([^"]*)"[^>]*data-ek-focus="E07000117"/)![1])!;
+    const context = [...burnley.matchAll(/<use href="#([^"]*)"[^>]*data-ek-area="([^"]*)"/g)].filter(([, , code]) => code !== 'E07000117').map(([, id]) => shapes.get(id)!).join(' ');
     expect(focal.length).toBeGreaterThan(100);
     expect(focal).not.toContain('NaN');
     expect(context.length).toBeGreaterThan(100);

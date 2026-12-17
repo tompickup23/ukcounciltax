@@ -6,26 +6,14 @@ import {test, expect} from '@playwright/test';
  * phone and no larger than the body text at 1440 px, except a headline figure (the kit's serif
  * figure in StatTile, ScoreCard and a one share Waffle). Exactly one drawing of each pair is
  * shown, no text runs past its drawing's edge, and no page is wider than the screen.
- * Pages: one per template that draws a kit chart, every form the site uses, and the one towns
- * strip drawn as a wide desk drawing (towns-figures.ts stripOutput).
+ * Pages: one per template that draws a kit chart, every form the site uses, and the towns strip
+ * with the longest place name (Bath and North East Somerset's unparished area).
  */
 const PAGES = [
   '/', '/councils/burnley/', '/council-tax/', '/council-tax/ranked/', '/increases/', '/precepts/', '/compare/',
   '/tools/budget/burnley/', '/council-tax/towns/county/lancashire/', '/council-tax/towns/county/bath-and-north-east-somerset/',
 ];
 const FLOOR = 13;
-/**
- * Kit 0.9.0 fault, reported for the kit: the kit wraps a chart's source and basis lines by its own
- * width table, and on the hosted Linux runner Chromium draws these three lines of the desk drawing
- * 1 to 6 px wider than the drawing (they fit on macOS). Each is allowed up to 8 px past the edge
- * until the kit leaves more room; any other line past the edge, or these past 8 px, still fails.
- */
-const KIT_WRAP_FAULT = [
-  'Basis: Each county council\'s own Band D precept, including adult social care, MHCLG Table 8b;',
-  'Median and 90th percentile calculated from the published values of the 33 London boroughs',
-  'Source: MHCLG, Council tax levels set by local authorities in England 2026 to 2027, Table 10,',
-];
-const SLACK = 8;
 
 for (const width of [375, 1440]) for (const theme of ['light', 'dark'] as const) {
   test(`chart text prints at its size at ${width}px, ${theme}`, async ({browser, baseURL}, info) => {
@@ -69,7 +57,7 @@ for (const width of [375, 1440]) for (const theme of ['light', 'dark'] as const)
       for (const c of report.charts) {
         expect.soft(c.small, `${path} ${c.drawing} "${c.name}": text under ${FLOOR} px`).toEqual(width < 576 ? [] : c.small);
         expect.soft(c.big, `${path} ${c.drawing} "${c.name}": text past the body size (${report.body} px)`).toEqual(width > 576 ? [] : c.big);
-        const clipped = c.clipped.filter(x => !(KIT_WRAP_FAULT.some(line => x.text.startsWith(line)) && x.past <= SLACK));
+        const clipped = c.clipped;
         expect.soft(clipped.map(x => `${x.text} (${x.past} px past, ${x.font})`), `${path} "${c.name}": text past the drawing's edge`).toEqual([]);
       }
     }

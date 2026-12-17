@@ -12,7 +12,7 @@
 
 /* estate-tokens:start
    Generated from tokens/tokens.json by scripts/build-tokens.mjs. Do not hand edit: run npm run tokens.
-   Default site: ukcounciltax. Version 0.9.0. */
+   Default site: ukcounciltax. Version 0.9.1. */
 
 :root, [data-theme="light"] {
   color-scheme: light dark;
@@ -733,11 +733,6 @@ a.desk-card:hover{border-color:var(--accent-bright);background:color-mix(in srgb
 /* Kit 0.8.0 lets the phone drawing widen to 360 px (a 1.05 scale), which prints its 17 px title at
    17.85 px, past this site's 17 px body text. Held at its own 343 px. */
 .ek-drawings > svg.ek-chart-phone{max-width:343px}
-/* A chart the kit could not draw at phone width (towns-figures.ts stripOutput): the desk drawing
-   at its own size in a box that scrolls sideways, so its text keeps its printed size. */
-.ek-scroll{overflow-x:auto;max-width:100%}
-.ek-scroll > .ek-chart-wide{max-width:none;width:640px}
-.ek-scroll:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .chart-pair{display:grid;gap:var(--space-lg);align-items:start}
 .chart-pair > *{min-width:0}
 @media(min-width:48rem){.chart-pair{grid-template-columns:minmax(0,30rem) minmax(0,1fr);gap:var(--space-xl)}}

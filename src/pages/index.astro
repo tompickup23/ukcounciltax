@@ -125,6 +125,9 @@ const historyFrom = figures.series("england.area_bandd.history").points[0].label
 .bill-card-head{display:flex;justify-content:space-between;gap:var(--space-sm);align-items:baseline;flex-wrap:wrap}
 .bill-card h2{font-size:var(--text-lg);margin:var(--space-2xs) 0 var(--space-sm)}
 .bill-card :global(.bill-figure){margin:0}
+/* Kit 0.8.0: the phone drawing is laid out at 343 px and prints its smallest text at 13 px only at
+   that width, so on a phone the bill drawing takes the card's padding and border as well. */
+@media(max-width:35.99rem){.bill-card :global(.bill-figure .ek-drawings){margin-inline:calc(-1 * var(--space-md) - 1px)}}
 .bill-card .caveat{margin:var(--space-xs) 0 0}
 .bill-card :global(.chart-fold > :not(summary)){margin-block:var(--space-2xs) 0}
 /* The England average, its change and the line chart in one row from 900 px. */

@@ -28,8 +28,9 @@ it('renders the homepage card, fallback card and Burnley share card through thei
 }, 60000);
 
 it('rasterises the three downloadable Burnley profile charts at twice their width', async () => {
+  // Kit 0.8.0: a chart PNG is the desk drawing, 640 wide, at twice.
   for (const name of ['bands', 'bill', 'position']) {
-    await png(profile, {props: {name: `councils/burnley/${name}`, theme: 'light'}});
+    await png(profile, {props: {name: `councils/burnley/${name}`, theme: 'light'}}, 1280);
   }
 }, 60000);
 

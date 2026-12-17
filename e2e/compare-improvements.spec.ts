@@ -33,11 +33,16 @@ for (const [a, b, band, year] of [['burnley','pendle','D','2026-27'], ['camden',
     expect(positions[0]).toBeLessThan(positions[1]); expect(positions[1]).toBeLessThan(positions[2]);
     await expect(page.locator('[data-comparison-example]')).toBeHidden();
     // Both drawings are of this pair: one bar per council for the band, sixteen for A to H.
-    await expect(page.locator(`[data-compare-chart="band"] [data-ek-bar][data-band="${band}"]`)).toHaveCount(2);
-    await expect(page.locator(`[data-compare-chart="band"] [data-council="${a}"]`)).toHaveAttribute('data-value', String(x / 100));
-    await expect(page.locator('[data-compare-chart="bands"] [data-ek-bar]')).toHaveCount(16);
-    for (const [slug, row] of [[a, first], [b, second]] as const) for (const letter of ['A','D','H'] as const)
-      await expect(page.locator(`[data-compare-chart="bands"] [data-council="${slug}"][data-band="${letter}"]`)).toHaveAttribute('data-value', String(row.years[year][letter]! / 100));
+    // Kit 0.8.0: each chart is a phone and a desk drawing; both are checked, and one is shown.
+    for (const d of ['phone', 'desk']) {
+      const one = `svg[data-ek-drawing="${d}"]`;
+      await expect(page.locator(`[data-compare-chart="band"] ${one} [data-ek-bar][data-band="${band}"]`)).toHaveCount(2);
+      await expect(page.locator(`[data-compare-chart="band"] ${one} [data-council="${a}"]`)).toHaveAttribute('data-value', String(x / 100));
+      await expect(page.locator(`[data-compare-chart="bands"] ${one} [data-ek-bar]`)).toHaveCount(16);
+      for (const [slug, row] of [[a, first], [b, second]] as const) for (const letter of ['A','D','H'] as const)
+        await expect(page.locator(`[data-compare-chart="bands"] ${one} [data-council="${slug}"][data-band="${letter}"]`)).toHaveAttribute('data-value', String(row.years[year][letter]! / 100));
+    }
+    await expect(page.locator('[data-compare-chart] svg.ek-chart:visible')).toHaveCount(2);
     await expect(page.locator('[data-compare-chart="bands"] details.ek-twin table')).toContainText(money(second.years[year].H!));
     // Only the example pair (Burnley and Pendle, Band D, the current year) has a prebuilt
     // PNG; any other pair offers the table instead.
@@ -189,7 +194,7 @@ test('the page opens on the labelled example pair, drawn, with the picker above 
   await expect(page.locator('[data-comparison-example]')).toContainText('Burnley and Pendle are shown as an example');
   await expect(page.locator('[data-comparison-results]')).toBeVisible();
   await expect(page.locator('[data-result-side="b"]')).toContainText(money(pendle.years[year].D!));
-  await expect(page.locator('[data-compare-chart="bands"] [data-ek-bar]')).toHaveCount(16);
+  await expect(page.locator('[data-compare-chart="bands"] svg.ek-chart:visible [data-ek-bar]')).toHaveCount(16);
   await expect(page.locator('[data-compare-chart="bands"] [data-chart-png]')).toBeVisible();
   const [form, answer] = await page.evaluate(() => ['[data-comparison-form]', '[data-comparison-results]'].map(s => document.querySelector(s)!.getBoundingClientRect().top));
   expect(form).toBeLessThan(answer);
@@ -229,7 +234,8 @@ test('without scripts the example pair is still drawn with its tables and source
   const context = await browser.newContext({javaScriptEnabled:false}); const page = await context.newPage();
   await page.goto(test.info().project.use.baseURL + '/compare/');
   await expect(page.locator('[data-comparison-example]')).toBeVisible();
-  await expect(page.locator('[data-compare-chart] svg.ek-chart')).toHaveCount(2);
+  await expect(page.locator('[data-compare-chart] svg.ek-chart:visible')).toHaveCount(2);
+  await expect(page.locator('[data-compare-chart] svg.ek-chart')).toHaveCount(4);
   await expect(page.locator('[data-compare-chart] details.ek-twin')).toHaveCount(2);
   await expect(page.locator('[data-comparison-results] .record-line a.record-full').first()).toHaveAttribute('href', /^#source-council-tax-/);
   await expect(page.locator('[data-page-sources]')).toHaveCount(1);

@@ -101,7 +101,10 @@ it('uses the kit rule for whole pence and every published split without changing
       if(round.kind!=='split'&&round.kind!=='bill')continue;
       expect(round.items.length).toBeLessThanOrEqual(12);
       const out=gameChart(round,`${council.slug}-${i}`).out;
-      const counts=[...out.svg.matchAll(/data-ek-squares="(\d+)"/g)].map(match=>Number(match[1]));
+      // Kit 0.8.0: a phone and a desk drawing; each holds the same squares.
+      const squares=(svg:string)=>[...svg.matchAll(/data-ek-squares="(\d+)"/g)].map(match=>Number(match[1]));
+      expect(squares(out.drawings!.phone.svg)).toEqual(squares(out.drawings!.desk.svg));
+      const counts=squares(out.drawings!.desk.svg);
       expect(counts,`${council.slug} round ${i}`).toEqual(squaresFor(shares(round.items,round.base!)));
       expect(counts.reduce((a,b)=>a+b,0)).toBe(100);
       if(council.slug==='burnley'&&i===0)expect(counts).toEqual([0,12,29,32,27]);
@@ -116,15 +119,19 @@ it('gives Birmingham funding bars at least half the drawing width with recorded 
   const data=gameData('E08000025','birmingham','Birmingham')!;
   const funding=data.rounds.find(round=>round.kind==='funding')!;
   const chart=gameChart(funding,'birmingham-funding').out;
-  expect(chart.width).toBe(600);
-  const lengths=[...chart.svg.matchAll(/data-base="([^"]+)" data-end="([^"]+)"/g)].map(([,base,end])=>Math.abs(Number(end)-Number(base)));
-  expect(Math.max(...lengths)).toBeGreaterThanOrEqual(300);
+  // Kit 0.8.0: the desk drawing is 640 wide, the phone drawing 343; each gives its longest bar half its width.
+  expect(chart.width).toBe(640);
+  for(const drawing of [chart.drawings!.phone,chart.drawings!.desk]){
+    const lengths=[...drawing.svg.matchAll(/data-base="([^"]+)" data-end="([^"]+)"/g)].map(([,base,end])=>Math.abs(Number(end)-Number(base)));
+    expect(Math.max(...lengths)).toBeGreaterThanOrEqual(drawing.width/2);
+  }
   expect(chart.svg).toContain('£1.3bn');
   expect(chart.table).toContain('£1,334,018,000');
   expect(chart.table).not.toContain('£1.3bn');
   for(const theme of ['light','dark'] as const) {
     const pngChart=gameChart(funding,'birmingham-funding',theme).out;
-    const background=pngChart.svg.match(/<rect x="0" y="0" width="600" height="([^"]+)"/);
+    expect(pngChart.drawings).toBeUndefined();
+    const background=pngChart.svg.match(new RegExp(`<rect x="0" y="0" width="${pngChart.width}" height="([^"]+)"`));
     expect(Number(background?.[1])).toBe(pngChart.height);
   }
   expect(chart.svg).not.toContain('(add)');

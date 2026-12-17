@@ -134,7 +134,9 @@ for (const theme of ['light', 'dark'] as const) {
       await page.goto(`${baseURL}/increases/`);
       await page.evaluate(() => document.fonts.ready);
       const current = page.locator(`[data-increase-year="${CURRENT_YEAR}"]`);
-      await expect(page.locator('svg.ek-chart')).toHaveCount(3);
+      // Kit 0.8.0: three charts, each a phone and a desk drawing.
+      await expect(page.locator('svg.ek-chart-desk')).toHaveCount(3);
+      await expect(page.locator('svg.ek-chart-phone')).toHaveCount(3);
       await expect(page.locator('details[data-increase-year] svg.ek-chart')).toHaveCount(0);
       await expect(page.locator('details.increase-drawing[open]')).toHaveCount(0);
       await expect(page.locator('[data-chart-copy]:visible')).toHaveCount(0);
@@ -150,7 +152,7 @@ for (const theme of ['light', 'dark'] as const) {
         const expected = await original.locator('tbody tr').evaluateAll(rows => rows.map(row => ({
           gss: row.getAttribute('data-own-change'), name: row.querySelector('th')!.textContent!.trim(), change: row.querySelectorAll('td')[1].textContent!.trim(),
         })));
-        const bars = await drawing.locator('[data-ek-row]').evaluateAll(rows => rows.map(row => ({
+        const bars = await drawing.locator('svg.ek-chart:visible [data-ek-row]').evaluateAll(rows => rows.map(row => ({
           gss: row.getAttribute('data-ek-row')!.split('.').at(-1), title: row.querySelector('title')!.textContent,
         })));
         expect(bars).toEqual(expected.map(row => ({gss: row.gss, title: `${row.name}: ${row.change}`})));
@@ -160,7 +162,7 @@ for (const theme of ['light', 'dark'] as const) {
         await twin.locator('summary').click();
         await expect(twin.locator('tbody tr')).toHaveCount(expected.length);
         await twin.locator('summary').click();
-        const svg = drawing.locator('svg');
+        const svg = drawing.locator('svg.ek-chart:visible');
         const bounds = await svg.evaluate(el => {
           const box = el.getBoundingClientRect();
           return [...el.querySelectorAll('text')].filter(text => {
@@ -172,7 +174,7 @@ for (const theme of ['light', 'dark'] as const) {
         if (id === 'district') {
           const fall = expected.reduce((a, b) => parseFloat(a.change) < parseFloat(b.change) ? a : b);
           expect(parseFloat(fall.change)).toBeLessThan(0);
-          const geometry = await drawing.locator(`[data-ek-row$=".${fall.gss}"]`).evaluate(el => {
+          const geometry = await drawing.locator(`svg.ek-chart:visible [data-ek-row$=".${fall.gss}"]`).evaluate(el => {
             const box = (el.querySelector('path') as SVGGraphicsElement).getBBox();
             return {zero: Number(el.getAttribute('data-ek-zero')), left: box.x, right: box.x+box.width};
           });

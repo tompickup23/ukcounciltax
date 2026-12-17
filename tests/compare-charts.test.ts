@@ -14,16 +14,24 @@ describe('compare drawings (W7)', () => {
   it('draw the published pence of both councils and nothing else', () => {
     const [a, b] = [row('camden'), row('barnet')];
     const out = pairedBandsChart(a, b, '2025-26', sources['2025-26']);
-    for (const r of [a, b]) expect(values(out.svg, r.slug)).toEqual(TAX_BANDS.map(band => [band, r.years['2025-26'][band]! / 100]));
-    expect(out.svg.match(/data-ek-bar=""/g)).toHaveLength(16);
+    // Kit 0.8.0: the phone and the desk drawing each draw every bar once.
+    for (const d of [out.drawings!.phone, out.drawings!.desk]) {
+      for (const r of [a, b]) expect(values(d.svg, r.slug)).toEqual(TAX_BANDS.map(band => [band, r.years['2025-26'][band]! / 100]));
+      expect(d.svg.match(/data-ek-bar=""/g)).toHaveLength(16);
+    }
+    expect(out.svg.startsWith('<div class="ek-drawings">')).toBe(true);
     expect(out.table).toContain('<th');
     expect(out.caption).toContain('MHCLG');
     expect(out.caption).toContain('2025/26');
     // The title is the figure's caption on the page, not text inside the drawing.
     expect(out.titleHtml).toBe('Bands A to H, 2025/26');
     const band = bandChart(a, b, 'H', '2025-26', sources['2025-26']);
-    expect(values(band.svg, 'camden')).toEqual([['H', a.years['2025-26'].H! / 100]]);
-    expect(band.svg.match(/data-ek-bar=""/g)).toHaveLength(2);
+    for (const d of [band.drawings!.phone, band.drawings!.desk]) {
+      expect(values(d.svg, 'camden')).toEqual([['H', a.years['2025-26'].H! / 100]]);
+      expect(d.svg.match(/data-ek-bar=""/g)).toHaveLength(2);
+    }
+    // A PNG is the desk drawing alone.
+    expect(bandChart(a, b, 'H', '2025-26', sources['2025-26'], 'light').drawings).toBeUndefined();
   });
 
   it('paint each council in one gated series colour in both drawings', () => {

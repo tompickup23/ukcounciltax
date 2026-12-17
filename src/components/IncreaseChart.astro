@@ -1,5 +1,7 @@
 ---
-import RankedBars from '../vendor/estate-kit/src/components/RankedBars.astro';
+import ChartFigure from '../vendor/estate-kit/src/components/ChartFigure.astro';
+import {rankedBars} from '../vendor/estate-kit/dist/src/index.js';
+import {csvOption} from '../lib/chart-csv';
 import ChartActions from './kit/ChartActions.astro';
 import SourceLine from './SourceLine.astro';
 import RecordLine from './RecordLine.astro';
@@ -14,11 +16,13 @@ const {chart, label, table, record} = Astro.props;
 const collapsed = chart !== 'increases-county';
 const Wrapper = collapsed ? 'details' : 'div';
 const target = `${chart}-drawing`;
+const options = increaseChartOptions(chart);
+const out = rankedBars(options);
 ---
 <Wrapper class="increase-drawing" data-increase-drawing={chart}>
   {collapsed && <summary>Show {label}: own share percentage changes, {yearLabel(CURRENT_YEAR)}</summary>}
   <div class="fact" data-fact id={target} data-pagefind-ignore>
-    <RankedBars {...increaseChartOptions(chart)} id={`${chart}-table`} />
+    <ChartFigure out={out} keys={options.rows.flatMap(r => [r.figure, ...(r.change ? [r.change] : [])])} id={`${chart}-table`} csv={csvOption(out, chart)} />
     <ChartActions chart={chart} target={target}>
       {record ? <RecordLine slot="source" entry={record.entry} sources={[record.source]} /> : <SourceLine slot="source" source={councilTaxSource(CURRENT_YEAR, table)} />}
     </ChartActions>

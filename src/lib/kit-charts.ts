@@ -147,11 +147,13 @@ export function drawProfileChart(name: ProfileChartName, theme?: Theme): ChartOu
   const [, slug, chart] = name.split("/") as [string, string, ProfileChart];
   const options = profileChartOptions(slug);
   const mode = theme ? {kind: "hex" as const, theme, site: "ukcounciltax" as const} : undefined;
+  // Kit 0.8.0: a PNG is one picture, so a themed (hex) draw is the desk drawing alone.
+  const drawing = theme ? {drawing: "desk" as const} : {};
   switch (chart) {
-    case "bands": return zeroBar({...options.bands, mode});
-    case "bill": return billAnatomy({...options.bill, mode});
-    case "position": return positionStrip({...options.position, mode});
-    case "map": return locatorMap({...options.map, mode});
+    case "bands": return zeroBar({...options.bands, mode, ...drawing});
+    case "bill": return billAnatomy({...options.bill, mode, ...drawing});
+    case "position": return positionStrip({...options.position, mode, ...drawing});
+    case "map": return locatorMap({...options.map, mode, ...drawing});
   }
 }
 
@@ -219,12 +221,13 @@ export function chartPngPath(name: KitChartName, theme: Theme): string {
   return `/og/charts/${name}-${theme}.png`;
 }
 
+/** One chart in one theme as one picture: the desk drawing (kit 0.8.0), 640 wide. */
 function draw(name: KitChartName, theme: Theme): ChartOutput {
-  if (name === "england-area-band-d") return areaMap({...englandMapOptions(), mode: {kind: "hex", theme, site: "ukcounciltax"}});
-  if (isIncreaseChart(name)) return rankedBars({...increaseChartOptions(name), mode: {kind: "hex", theme, site: "ukcounciltax"}});
-  if (isClassChart(name)) return positionStrip({ ...classChartOptions(name), mode: { kind: "hex", theme, site: "ukcounciltax" } });
+  if (name === "england-area-band-d") return areaMap({...englandMapOptions(), mode: {kind: "hex", theme, site: "ukcounciltax"}, drawing: "desk"});
+  if (isIncreaseChart(name)) return rankedBars({...increaseChartOptions(name), mode: {kind: "hex", theme, site: "ukcounciltax"}, drawing: "desk"});
+  if (isClassChart(name)) return positionStrip({ ...classChartOptions(name), mode: { kind: "hex", theme, site: "ukcounciltax" }, drawing: "desk" });
   if (name !== "home-bill") return drawProfileChart(name, theme);
-  return billAnatomy({ ...KIT_CHARTS[name].options(), mode: { kind: "hex", theme, site: "ukcounciltax" } });
+  return billAnatomy({ ...KIT_CHARTS[name].options(), mode: { kind: "hex", theme, site: "ukcounciltax" }, drawing: "desk" });
 }
 
 // The kit's own TrueType faces, read from the vendored copy by the working directory:

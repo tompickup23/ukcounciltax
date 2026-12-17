@@ -83,7 +83,9 @@ test('table and comparison views retain figures without CSV controls', async ({p
 });
 test('maps and print preserve the selected answer and source without interactive controls', async ({page}) => {
   await page.goto('/councils/burnley/#band-H');
-  const focal = page.locator('#map [data-ek-focus="E07000117"]');
+  // Kit 0.8.0: both drawings mark the council; the shown one is measured.
+  await expect(page.locator('#map [data-ek-focus="E07000117"]')).toHaveCount(2);
+  const focal = page.locator('#map svg.ek-chart:visible [data-ek-focus="E07000117"]');
   await expect(focal).toHaveCount(1);
   const {bounds, viewBox} = await focal.evaluate(el=>{
     const graphic = el as SVGGraphicsElement;

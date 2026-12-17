@@ -1,5 +1,7 @@
 ---
-import AreaMap from '../vendor/estate-kit/src/components/AreaMap.astro';
+import ChartFigure from '../vendor/estate-kit/src/components/ChartFigure.astro';
+import {areaMap} from '../vendor/estate-kit/dist/src/index.js';
+import {csvOption} from '../lib/chart-csv';
 import ChartActions from './kit/ChartActions.astro';
 import SourceLine from './SourceLine.astro';
 import RecordLine from './RecordLine.astro';
@@ -11,6 +13,8 @@ import {boundarySource} from '../lib/boundaries';
 interface Props {record?: {entry: string; source: SourceRef}}
 const {record} = Astro.props;
 // At 375px the open map adds more than one screen before the existing table.
+const options = englandMapOptions();
+const out = areaMap(options);
 const source = councilTaxSource(CURRENT_YEAR, loadYear(CURRENT_YEAR).source.bandTable);
 ---
 <details class="england-map" id="map" data-england-map>
@@ -18,7 +22,7 @@ const source = councilTaxSource(CURRENT_YEAR, loadYear(CURRENT_YEAR).source.band
   <a class="map-skip" href="#table-heading">Skip the map</a>
   <div class="fact chart-pair" data-fact id="england-map-drawing" data-pagefind-ignore>
     <div>
-    <AreaMap {...englandMapOptions()} tableOpen={false} />
+    <ChartFigure out={out} keys={Object.values(options.values)} tableOpen={false} id={`${options.id}-table`} csv={csvOption(out, 'england-area-band-d')} />
     </div>
     <div>
     <p class="caveat">Area Band D includes adult social care and average parish precepts. Your bill can differ by parish. Scotland and Wales are not drawn because their council tax systems differ; Northern Ireland uses domestic rates.</p>

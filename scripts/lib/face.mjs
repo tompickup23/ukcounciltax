@@ -51,7 +51,10 @@ export function chartProblems(page) {
   // Player templates carry no published observations.
   const html = strip(page).replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, '');
   const problems = [];
-  const charts = count(html, /<svg\b[^>]*class="[^"]*\bek-chart\b/gi);
+  // Kit 0.8.0 draws each chart twice, phone then desk, in one wrapper: a chart is counted once,
+  // by its desk (or only) drawing, and every phone drawing must be followed by its desk drawing.
+  const charts = count(html, /<svg\b[^>]*class="[^"]*\bek-chart\b/gi) - count(html, /<svg\b[^>]*class="[^"]*\bek-chart-phone\b/gi);
+  if (count(html, /class="[^"]*\bek-chart-phone\b/gi) !== count(html, /class="[^"]*\bek-chart-desk\b/gi)) problems.push("a phone drawing without its desk drawing");
   const actions = count(html, /<div\b[^>]*\bdata-chart-actions\b/gi);
   if (charts !== actions) problems.push(`${charts} kit charts but ${actions} chart actions`);
   for (const match of html.matchAll(/<[a-z][^>]*\sdata-fact(?:\s|=|>)[^>]*>/gi)) {
@@ -96,11 +99,12 @@ export function homeProblems(page) {
   }
   if (aside >= 0) {
     const card = element(hero.slice(aside), /<aside\b/) ?? "";
-    const charts = [...card.matchAll(/<svg\b[^>]*class="[^"]*\bek-chart\b[^"]*"[^>]*>/gi)];
+    const charts = [...card.matchAll(/<svg\b[^>]*class="[^"]*\bek-chart\b[^"]*"[^>]*>/gi)].filter((m) => !/\bek-chart-phone\b/.test(m[0]));
     if (charts.length !== 1) problems.push(`the bill card holds ${charts.length} kit charts, not one`);
     else {
       if (!/\saria-label="[^"]+"/.test(charts[0][0])) problems.push("the bill chart has no aria-label");
-      const svg = element(card, /<svg\b[^>]*class="[^"]*\bek-chart\b/) ?? "";
+      // The desk drawing (or the only one) carries the source on one line; the phone drawing wraps it.
+      const svg = [...card.matchAll(/<svg\b[^>]*class="[^"]*\bek-chart\b/gi)].map((m) => element(card.slice(m.index), /^<svg/) ?? "").at(-1) ?? "";
       if (!/<text\b[^>]*>Source: Burnley Borough Council, Council Tax Charges 2026\/27/.test(svg)) problems.push("the bill chart has no source line inside the drawing");
     }
   }

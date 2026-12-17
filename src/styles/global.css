@@ -724,11 +724,20 @@ a.desk-card:hover{border-color:var(--accent-bright);background:color-mix(in srgb
 .page-sources li p{margin:0 0 var(--space-2xs)}
 .page-sources a{color:var(--text-muted)}
 
-/* Kit charts. The in-SVG title is drawn at a twentieth of the figure's width, so the
-   width cap is what keeps it below the section H2 (28px at most): 30rem gives 24px.
-   e2e/foundation.spec.ts measures it. Charts sit beside their table twin or their
-   explanation in a two column grid from 48rem, so the cap leaves no empty half column. */
-figure.ek-figure{max-width:min(100%,30rem)}
+/* Kit charts. From kit 0.8.0 each chart is two drawings laid out at the size they print (phone
+   343, desk 640), and the kit's .ek-figure column (40rem) shows the desk drawing from a 36rem
+   container, so the old 30rem cap, which kept a scaled title under the section H2, is gone:
+   titles print at 17px in both drawings. e2e/foundation.spec.ts and e2e/chart-text.spec.ts
+   measure printed sizes. Charts beside their table twin or their explanation sit in a 30rem
+   grid column from 48rem, where the phone drawing shows at its own size. */
+/* Kit 0.8.0 lets the phone drawing widen to 360 px (a 1.05 scale), which prints its 17 px title at
+   17.85 px, past this site's 17 px body text. Held at its own 343 px. */
+.ek-drawings > svg.ek-chart-phone{max-width:343px}
+/* A chart the kit could not draw at phone width (towns-figures.ts stripOutput): the desk drawing
+   at its own size in a box that scrolls sideways, so its text keeps its printed size. */
+.ek-scroll{overflow-x:auto;max-width:100%}
+.ek-scroll > .ek-chart-wide{max-width:none;width:640px}
+.ek-scroll:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .chart-pair{display:grid;gap:var(--space-lg);align-items:start}
 .chart-pair > *{min-width:0}
 @media(min-width:48rem){.chart-pair{grid-template-columns:minmax(0,30rem) minmax(0,1fr);gap:var(--space-xl)}}

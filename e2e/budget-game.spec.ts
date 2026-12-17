@@ -172,7 +172,10 @@ test('W4 part two: the end card has a grade, three closest and three furthest ca
   await expect(card.locator('.game-end-calls ol').last().locator('li')).toHaveCount(3);
   await expect(card.locator('.game-end-stamp')).toHaveText('Scored against published figures');
   await expect(card.locator('.game-end-source')).toContainText('Ministry of Housing, Communities and Local Government');
-  await expect(stage.locator('svg.ek-chart .ek-score-total')).toHaveText(/^\d+$/);
+  // Kit 0.8.0: the score card is a phone and a desk drawing; the script fills both alike.
+  await expect(stage.locator('svg.ek-chart:visible .ek-score-total')).toHaveText(/^\d+$/);
+  const totals = await stage.locator('svg.ek-chart .ek-score-total').allTextContents();
+  expect(totals).toHaveLength(2); expect(totals[0]).toBe(totals[1]);
   page.on('request', request => {if (!request.url().startsWith('data:')) requests.push(request.url());});
   const download = page.waitForEvent('download');
   await stage.getByRole('button', {name: 'Save score as PNG'}).click();

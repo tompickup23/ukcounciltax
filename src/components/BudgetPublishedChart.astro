@@ -1,5 +1,5 @@
 ---
-import {gameChart, gameChartPng} from '../lib/budget-game-charts';
+import {eachDrawing, gameChart, gameChartPng} from '../lib/budget-game-charts';
 import ChartFigure from '../vendor/estate-kit/src/components/ChartFigure.astro';
 import ChartActions from './kit/ChartActions.astro';
 import type {GameRound} from '../lib/budget-game';
@@ -7,22 +7,24 @@ interface Props {round: GameRound; index: number; slug: string; location: string
 const {round, index, slug, location} = Astro.props;
 const id = `${location}-round-${index}`;
 const {out: original, keys, captionHtml} = gameChart(round, `budget-${slug}-${index}`);
-const out = {...original};
-if (round.kind === 'funding' && location === 'reveal') {
+// The reveal adds one empty line under each funding bar for the player's position, in each drawing
+// (kit 0.8.0 draws a phone and a desk drawing). Its text is set at the kit's value size, 16.
+const out = round.kind === 'funding' && location === 'reveal' ? eachDrawing(original, (drawing) => {
   let count = 0;
-  out.svg = out.svg.replace(/<g class="ek-bar"(?: transform="translate\(0 ([^)]+)\)")?>([\s\S]*?)<\/g>/g, (_, offset: string, body: string) => {
+  let svg = drawing.svg.replace(/<g class="ek-bar"(?: transform="translate\(0 ([^)]+)\)")?>([\s\S]*?)<\/g>/g, (_, offset: string, body: string) => {
     const i = count++;
     const y = Number([...body.matchAll(/<text[^>]* y="([^"]+)"/g)].at(-1)?.[1] ?? 0);
-    return `<g class="ek-bar" transform="translate(0 ${Number(offset ?? 0)+i*28})">${body}<text data-player-position="${i}" x="4" y="${y+28}" font-size="19" style="fill:var(--text-muted);font-family:var(--font-sans)"></text></g>`;
+    return `<g class="ek-bar" transform="translate(0 ${Number(offset ?? 0)+i*28})">${body}<text data-player-position="${i}" x="4" y="${y+28}" font-size="16" style="fill:var(--text-muted);font-family:var(--font-sans)"></text></g>`;
   });
   const shift = count*28;
-  out.svg = out.svg.replace(/(<line[^>]*data-ek-baseline[^>]*\/>)([\s\S]*)(<\/svg>)/, (_, line: string, tail: string, close: string) => {
+  svg = svg.replace(/(<line[^>]*data-ek-baseline[^>]*\/>)([\s\S]*)(<\/svg>)/, (_, line: string, tail: string, close: string) => {
     const extended = line.replace(/y2="([^"]+)"/, (_, y: string) => `y2="${Number(y)+shift}"`);
     return `${extended}<g transform="translate(0 ${shift})">${tail}</g>${close}`;
   });
-  out.height += shift;
-  out.svg = out.svg.replace(/viewBox="[^"]+"/, `viewBox="0 0 ${out.width} ${out.height}"`).replace(/height="[^"]+"/, `height="${out.height}"`);
-}
+  const height = drawing.height + shift;
+  svg = svg.replace(/viewBox="[^"]+"/, `viewBox="0 0 ${drawing.width} ${height}"`).replace(/height="[^"]+"/, `height="${height}"`);
+  return {...drawing, svg, height};
+}) : original;
 ---
 <div id={id} data-fact data-published-round={index} data-round-kind={round.kind}>
   <ChartFigure out={out} keys={keys} id={`${id}-table`} />

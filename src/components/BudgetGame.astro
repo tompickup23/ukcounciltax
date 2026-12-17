@@ -131,7 +131,9 @@ function routeStop(kind: string, index: number) {
   .game-figure{margin:var(--space-md) 0;max-width:600px}
   /* F1: a chart title never outranks the round heading above it. */
   .game-figure h4,.game-reveal-waffles h4,.budget-game .game-gaps-title{font-size:1rem;margin:0 0 .5rem}
-  .game-figure svg{display:block;width:100%;height:auto}
+  /* Kit drawings print at their own size (kit 0.8.0); only the game's own drawings stretch. */
+  .game-figure svg{display:block;max-width:100%;height:auto}
+  .game-figure svg:not([data-ek-drawing]){width:100%}
   .game-figure-score{max-width:28rem}
   .game-dots text{font-family:var(--font-sans);font-size:20px;fill:var(--text)}
   .game-dots .game-dot-source{font-size:18px;fill:var(--text-muted)}
@@ -181,7 +183,7 @@ function routeStop(kind: string, index: number) {
   .game-reveal-waffles .ek-figure{max-width:343px}
   .game-gap-row{margin-block:1rem}
   .game-gap-row p{margin:0 0 .25rem;font-size:var(--text-sm)}
-  .game-gap-svg{display:block;width:100%;max-width:600px;height:auto}
+  .game-gap-svg{display:block;width:100%;max-width:640px;height:auto}
   .game-gap-track{height:1rem;position:relative;background:var(--bg-subtle)}
   .game-gap-track:before{content:"";position:absolute;left:50%;height:100%;border-left:1px solid var(--border-strong)}
   .game-gap-bar{position:absolute;height:100%;background:var(--accent)}

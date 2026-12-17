@@ -13,7 +13,7 @@ export function budgetGameProblems(html,slug,dist) {
   const notice=doc.querySelector('[data-no-budget-return]');
   if(notice&&slug==='coventry'){
     const before=JSON.parse(readFileSync(join(process.cwd(),'tests/fixtures/c1b-static-numbers.json'),'utf8'));
-    fail(JSON.stringify(staticGameNumbers(html))===JSON.stringify(before[slug]),'static page numbers changed during C1b');
+    fail(sameNumbers(staticGameNumbers(html),before[slug]),'static page numbers changed during C1b');
   }
   if(notice){
     fail(roots.length===0,'a no return page has a game');
@@ -30,7 +30,7 @@ export function budgetGameProblems(html,slug,dist) {
   if(roots.length!==1){return {problems,available:true};}
   if(['burnley','birmingham','coventry'].includes(slug)){
     const before=JSON.parse(readFileSync(join(process.cwd(),'tests/fixtures/c1b-static-numbers.json'),'utf8'));
-    fail(JSON.stringify(staticGameNumbers(html))===JSON.stringify(before[slug]),'static page numbers changed during C1b');
+    fail(sameNumbers(staticGameNumbers(html),before[slug]),'static page numbers changed during C1b');
   }
   const root=roots[0];const data=JSON.parse(root.querySelector('[data-budget-game-data]').textContent);
   const name=root.getAttribute('data-council-name');
@@ -94,6 +94,13 @@ export function publishedText(html) {
 let manifestCache;
 const c2Manifest = () => manifestCache ??= JSON.parse(readFileSync(join(process.cwd(), 'data/pilots/budget-freeze-eligibility.json'), 'utf8'));
 
+/**
+ * The same figures in the same order, read character for character. Kit 0.9.1 wraps chart lines by
+ * a new text width rule, which moves where adjacent SVG lines run together in textContent (a line
+ * ending "27," now meets one starting "2026"); a moved boundary is not a changed figure, and any
+ * changed, added or dropped digit still fails.
+ */
+export const sameNumbers=(after,before)=>Array.isArray(before)&&after.join('')===before.join('');
 export function staticGameNumbers(html) {
   const doc=new JSDOM(html).window.document;
   doc.querySelectorAll('script,style,template').forEach(node=>node.remove());

@@ -24,7 +24,16 @@ for (const width of [375, 1440]) for (const theme of ['light', 'dark'] as const)
     const page = await context.newPage();
     for (const path of PAGES) {
       await page.goto(path);
-      await page.evaluate(async () => { document.querySelectorAll<HTMLDetailsElement>('main details').forEach(d => { d.open = true; }); await document.fonts.ready; });
+      // Open every drawer, let the drawings lay out, then wait for the site's faces by name: an SVG
+      // in a drawer that was closed asks for its font only after layout, so fonts.ready alone can
+      // resolve before it (seen on the hosted Linux runner, which has no Source Sans 3 installed).
+      await page.evaluate(async () => {
+        document.querySelectorAll<HTMLDetailsElement>('main details').forEach(d => { d.open = true; });
+        void document.body.offsetHeight;
+        await Promise.all(['400 16px "Source Sans 3"', '600 16px "Source Sans 3"', '600 16px "Source Serif 4"'].map(f => document.fonts.load(f)));
+        await document.fonts.ready;
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path}: page wider than the screen`).toBeLessThanOrEqual(2);
       const report = await page.evaluate(() => {
         const body = parseFloat(getComputedStyle(document.body).fontSize);
@@ -39,7 +48,7 @@ for (const width of [375, 1440]) for (const theme of ['light', 'dark'] as const)
             name: svg.getAttribute('aria-label')?.slice(0, 60) ?? '', drawing: svg.getAttribute('data-ek-drawing'),
             small: sized.filter(t => t.px < 13 - 0.01).map(t => `${t.text} ${t.px}`),
             big: sized.filter(t => t.px > body + 0.01 && !headline.has(t.y)).map(t => `${t.text} ${t.px}`),
-            clipped: texts.filter(t => { const b = t.getBoundingClientRect(); return b.left < r.left - 0.5 || b.right > r.right + 0.5; }).map(t => t.textContent),
+            clipped: texts.filter(t => { const b = t.getBoundingClientRect(); return b.left < r.left - 0.5 || b.right > r.right + 0.5; }).map(t => `${t.textContent} (${Math.round(Math.max(r.left - t.getBoundingClientRect().left, t.getBoundingClientRect().right - r.right))} px past, ${getComputedStyle(t).fontFamily.split(',')[0]})`),
           };
         })};
       });

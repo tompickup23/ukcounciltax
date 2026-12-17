@@ -20,13 +20,15 @@ export const WEIGHT_CAP = 500 * 1024;
  * Remove a row when its page PR brings the page under 500 KB.
  */
 export const WEIGHT_ALLOWANCES = [
-  // Kit 0.8.0 (two drawings per chart) raised these three on 17 December 2026: each cap is the
-  // measured size plus 2%. Before: increases 840,942, council tax 737,570, budget 537,000.
-  // Gzip, measured the same day: increases 112,192 to 137,070; council tax 165,009 to 264,264
-  // (the England map's two drawings share no geometry); the heaviest budget page 51,607 to 66,617.
+  // Kit two drawings per chart raised these three on 17 December 2026: each cap is the measured
+  // size on kit 0.9.1 plus 2% (budget pages keep 0.9.0's cap, 2% over 0.9.0's heaviest). Before:
+  // increases 840,942, council tax 737,570, budget 537,000. Gzip, measured the same day on 0.9.1:
+  // increases 112,192 to 137,171 (every district row in both drawings, NV14;
+  // 127,306 with the kit's 24 row phone drawing); council tax 165,009 to 174,912 (0.9.1 writes the England map's
+  // shapes once; 264,264 on 0.9.0); the heaviest budget page 51,607 to 67,204.
   // Raising a ceiling is Tom's call: this row is listed in the pull request for his decision.
-  { pattern: /^\/increases\/index\.html$/, cap: 1_139_000, until: "Static rows, complete SVG charts (two drawings each) and band filter data remain" },
-  { pattern: /^\/council-tax\/index\.html$/, cap: 1_088_000, until: "Static map geometry in two drawings, complete rows and band filter data remain" },
+  { pattern: /^\/increases\/index\.html$/, cap: 1_140_000, until: "Static rows, complete SVG charts (two drawings each) and band filter data remain" },
+  { pattern: /^\/council-tax\/index\.html$/, cap: 888_000, until: "Static map geometry in two drawings, complete rows and band filter data remain" },
   { pattern: /^\/tools\/budget\/[^/]+\/index\.html$/, cap: 737_000, until: "W4 part two: reveal reuses the drawer charts; two drawings per chart" },
 ];
 

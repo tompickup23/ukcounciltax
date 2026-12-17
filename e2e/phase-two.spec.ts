@@ -88,10 +88,17 @@ test('maps and print preserve the selected answer and source without interactive
   const focal = page.locator('#map svg.ek-chart:visible [data-ek-focus="E07000117"]');
   await expect(focal).toHaveCount(1);
   const {bounds, viewBox} = await focal.evaluate(el=>{
+    // Kit 0.9.1 places a shape from the desk drawing's <defs> with <use>, scaled for the phone by
+    // its group's transform: the box is measured in the drawing's own units, through that transform.
     const graphic = el as SVGGraphicsElement;
-    const box = graphic.getBBox();
-    const view = graphic.ownerSVGElement!.viewBox.baseVal;
-    return {bounds:{x:box.x,y:box.y,width:box.width,height:box.height},viewBox:{x:view.x,y:view.y,width:view.width,height:view.height}};
+    const svg = graphic.ownerSVGElement!;
+    const local = graphic.getBBox();
+    const m = svg.getScreenCTM()!.inverse().multiply(graphic.getScreenCTM()!);
+    const corners = [[local.x, local.y], [local.x + local.width, local.y], [local.x, local.y + local.height], [local.x + local.width, local.y + local.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+    const xs = corners.map(p => p.x), ys = corners.map(p => p.y);
+    const box = {x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys)};
+    const view = svg.viewBox.baseVal;
+    return {bounds:box,viewBox:{x:view.x,y:view.y,width:view.width,height:view.height}};
   });
   expect(bounds.width).toBeGreaterThan(50); expect(bounds.height).toBeGreaterThan(50);
   expect(bounds.x).toBeGreaterThanOrEqual(viewBox.x); expect(bounds.y).toBeGreaterThanOrEqual(viewBox.y);

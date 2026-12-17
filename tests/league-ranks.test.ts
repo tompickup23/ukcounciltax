@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { placings, scopePlacings, rankText } from "../src/vendor/estate-kit/dist/src/league/index.js";
-import { classLeague, classLeaguePages, classScopes } from "../src/lib/league-data";
+import { classLeague, classLeaguePages, classScopes, nearPath } from "../src/lib/league-data";
 import { CURRENT_YEAR, loadYear } from "../src/lib/council-tax";
 import { rankingClasses, rankingPage } from "../src/lib/ranking-page";
 
@@ -55,6 +55,16 @@ describe("the ranked Band D leagues", () => {
     expect(rankingClasses.map((cls) => classScopes(cls).map((d) => d.kind).join(","))).toEqual([
       "all,group,near", "all,group,near", "all,group,near", "all,near", "all,near",
     ]);
+  });
+
+  it("links each county council's name to its own either side page, where the kit puts it", () => {
+    const county = rankingClasses.find((cls) => cls.slug === "county-councils")!;
+    const data = classLeague(county)!;
+    for (const row of data.rows) expect(row.href, row.name).toBe(nearPath(county, row.id));
+  });
+
+  it("gives every ranked council an either side page", () => {
+    for (const cls of rankingClasses) for (const row of classLeague(cls)!.rows) expect(nearPath(cls, row.id), `${cls.slug} ${row.name}`).toMatch(/\/near\/[a-z0-9-]+\/$/);
   });
 
   it("turns the bottom image off", () => {

@@ -56,12 +56,15 @@ export function classLeague(cls: LeagueClass, year = CURRENT_YEAR, prevYear = PR
     basis: { basis: "published" },
   });
   if (london) columns.push({ key: "type", label: "Type", kind: "category", priority: 3, counts: "Inner or Outer London, as MHCLG classes the authority.", basis: { basis: "published" } });
-  columns.push({ key: "note", label: "MHCLG note", short: "Note", kind: "note", priority: 3, counts: "The letter of an MHCLG note on the council's figures; the notes are listed under the table.", basis: { basis: "published" }, nullReasons: { none: "No MHCLG note" } });
+  columns.push({ key: "note", label: "MHCLG note", short: "Note", kind: "note", priority: 3, counts: "An MHCLG note on the council's figures: an area note in full, an own share note by its letter; every note is listed under the table.", basis: { basis: "published" }, nullReasons: { none: "No MHCLG note" } });
 
   const rows: LeagueRow[] = page.rows.map((row) => {
     const p = previous(prev, row.gss, county);
     const noteIds = [...new Set([...row.areaNotes, ...row.ownNotes].map((n) => n.id))];
-    const cells: Record<string, Cell> = { own: row.own, note: noteIds.length ? `Note ${noteIds.join(", ")}` : null };
+    // The row keeps what the page printed before the league part: an area note's text in full,
+    // and the letter of an own share note, whose text is in the notes under the table.
+    const noteText = [...row.areaNotes.map((n) => `Note ${n.id}: ${n.text}`), ...row.ownNotes.filter((n) => !row.areaNotes.some((a) => a.id === n.id)).map((n) => `Note ${n.id}`)].join(". ");
+    const cells: Record<string, Cell> = { own: row.own, note: noteText || null };
     if (!county) cells.area = row.area;
     if (london) cells.type = row.londonType;
     const out: LeagueRow = {
@@ -72,7 +75,8 @@ export function classLeague(cls: LeagueClass, year = CURRENT_YEAR, prevYear = PR
       cells,
       ...(noteIds.length ? {} : { why: { note: "none" } }),
     };
-    if (row.slug) out.href = `/councils/${row.slug}/`;
+    // A county council has no page on this site: its name links to its own either side view.
+    out.href = row.slug ? `/councils/${row.slug}/` : nearPathFor(cls, row.name, row.gss);
     if (!county && !london) out.groups = { region: now.authorities[row.gss].region };
     if (london && row.londonType) out.groups = { type: row.londonType };
     if (p) out.prev = county ? { own: p.own } : { area: p.area, own: p.own };
@@ -104,6 +108,22 @@ export function classLeague(cls: LeagueClass, year = CURRENT_YEAR, prevYear = PR
   };
   assertLeague(data);
   return data;
+}
+
+const nearSlug = (name: string) => name.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/** Where the kit puts a council's either side page; checked against the kit's own scopes in tests/league-ranks.test.ts. */
+function nearPathFor(cls: LeagueClass, name: string, _id: string): string {
+  return `/council-tax/ranked/${cls.slug}/near/${nearSlug(name)}/`;
+}
+
+/** The either side page of one council in its type, from the kit's scopes, or null. */
+const nearPaths = new Map<string, Map<string, string>>();
+export function nearPath(cls: LeagueClass, id: string): string | null {
+  if (!nearPaths.has(cls.slug)) {
+    const data = classLeague(cls);
+    nearPaths.set(cls.slug, new Map(data ? scopesFor(data, classScopes(cls)).filter((s) => s.kind === "near").map((s) => [s.focus!, s.path]) : []));
+  }
+  return nearPaths.get(cls.slug)!.get(id) ?? null;
 }
 
 /** The scopes each type declares: the type, its regions (billing types outside London), and either side of each council. */

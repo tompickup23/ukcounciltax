@@ -16,7 +16,7 @@ import {sentenceCase} from '../../../../../lib/rankings';
 import {rankingPath} from '../../../../../lib/paths';
 import {councilTaxSource, tableName, type SourceRef} from '../../../../../lib/sources';
 import {buildOg} from '../../../../../lib/og';
-import type {LeaguePage} from '../../../../../vendor/estate-kit/dist/src/league/index.js';
+import {withArticle, type LeaguePage} from '../../../../../vendor/estate-kit/dist/src/league/index.js';
 
 export function getStaticPaths() {
   return leagueScopePages().map(({cls, page}) => {
@@ -29,8 +29,14 @@ const year = yearLabel(CURRENT_YEAR);
 const table = cls.slug === 'county-councils' ? 'Table_8b' : 'Table_9';
 const ref: SourceRef = {...councilTaxSource(CURRENT_YEAR, table, rankingMethod), short: `Council tax levels ${year}, ${tableName(table)}`};
 const label = page.scope.kind === 'near' ? `Either side of ${page.scope.name}` : page.scope.name;
+// The site's own description (the kit's runs past 160 characters): what, where, which year, which table.
+const county = cls.slug === 'county-councils';
+const basis = county ? 'own Band D' : 'area Band D';
+const description = page.scope.kind === 'near'
+  ? `${page.scope.name} and the ${cls.label} ranked either side of it by ${basis}, ${year}, lowest first. MHCLG ${tableName(table)}.`
+  : `${sentenceCase(cls.label)} in ${withArticle(page.scope.name)} ranked by ${basis}, ${year}, lowest first. MHCLG ${tableName(table)}.`;
 ---
-<BaseLayout title={page.title} description={page.description} path={page.path} ogImage={buildOg && page.og ? page.og.href : undefined} ogImageAlt={buildOg && page.og ? page.og.card.alt : undefined}>
+<BaseLayout title={page.title} description={description} path={page.path} ogImage={buildOg && page.og ? page.og.href : undefined} ogImageAlt={buildOg && page.og ? page.og.card.alt : undefined}>
   <Breadcrumbs items={[{label:'Council tax',href:'/council-tax/'},{label:'Ranked',href:'/council-tax/ranked/'},{label:sentenceCase(cls.label),href:rankingPath(cls.slug)},{label}]} />
   <h1 class="league-page-title">{page.title}</h1>
   <LeagueBlock cls={cls} page={page} level={2} />

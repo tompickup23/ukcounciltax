@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { canonicalUrl } from "../src/lib/canonical";
+import { leagueScopePaths } from "../src/lib/league-data";
 import { programmaticPaths, rankingPaths, parishPages, parishPath, scenarioGamePath, SCENARIO_GAME_SLUGS } from "../src/lib/paths";
 import { absoluteUrl, STATIC_PATHS } from "../src/lib/site";
 import { townPaths } from "../src/lib/towns-pages";
@@ -63,7 +64,10 @@ describe("the reviewed canonical map", () => {
     }
     const townsPaths = ["/council-tax/towns/", ...townPaths()];
     expect(townsPaths).toHaveLength(642);
-    const addedUrls = [...a4Paths, ...townsPaths, ...townPartPaths(), "/council-tax-2027-28/", "/findings/", "/changes/", "/tools/budget/", ...programmaticPaths().filter(path => path.startsWith('/tools/budget/')), ...SCENARIO_GAME_SLUGS.map(scenarioGamePath)].map(absoluteUrl);
+    // Kit 0.9.0's league part: 335 region and either side pages, self canonical (17 December 2026).
+    const leaguePaths = leagueScopePaths().map(({path}) => path);
+    expect(leaguePaths).toHaveLength(335);
+    const addedUrls = [...a4Paths, ...townsPaths, ...townPartPaths(), ...leaguePaths, "/council-tax-2027-28/", "/findings/", "/changes/", "/tools/budget/", ...programmaticPaths().filter(path => path.startsWith('/tools/budget/')), ...SCENARIO_GAME_SLUGS.map(scenarioGamePath)].map(absoluteUrl);
     expect(sourceUrls.filter(url => !builtUrls.includes(url))).toEqual([retiredUrl]);
     expect(builtUrls.filter(url => !sourceUrls.includes(url)).sort()).toEqual(addedUrls.sort());
     expect(builtUrls.filter(url => data.mappings[url])).toHaveLength(318);

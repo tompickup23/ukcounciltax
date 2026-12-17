@@ -14,8 +14,10 @@ for(const path of ['/council-tax/ranked/unitary-authorities/','/council-tax/rank
 test('class rankings remain complete without JavaScript',async({browser,baseURL})=>{
  const context=await browser.newContext({javaScriptEnabled:false,baseURL});
  const page=await context.newPage();await page.goto('/council-tax/ranked/shire-districts/');
- await expect(page.locator('main tbody tr')).toHaveCount(164);
- await expect(page.locator('main tbody tr').filter({hasText:'Havant'})).toContainText('21=');
- await expect(page.locator('main tbody tr').last()).toContainText('pending approval');
+ // The league part (kit 0.9.0) prints a shared place as "=21"; the rows are drawn without script.
+ const rows=page.locator('main tbody.lt-body tr');
+ await expect(rows).toHaveCount(164);
+ await expect(rows.filter({hasText:'Havant'})).toContainText('=21');
+ await expect(rows.last()).toContainText('pending approval');
  await context.close();
 });

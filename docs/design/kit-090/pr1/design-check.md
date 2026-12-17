@@ -1,6 +1,6 @@
 ## Design check
 
-Contact sheet: `/Users/tompickup/Documents/design_checks/20261217T163404Z_9nvwc_mg/contact_sheet.jpg`
+Contact sheet: `/Users/tompickup/Documents/design_checks/20261217T221548Z_frfn69hc/contact_sheet.jpg`
 
 Desktop height cap: 12000 px. Lab observation: 4 s after load.
 Each capture uses a fresh Chromium context with no network or CPU throttling.
@@ -16,8 +16,8 @@ LCP and CLS describe this lab observation only, not field performance.
 * PASS SVG favicon: 390 light, 390 dark, 1440 light, 1440 dark: 1 linked SVG favicons verified.
 * PASS Apple touch icon: 390 light, 390 dark, 1440 light, 1440 dark: 1 linked PNG icons verified at 180 by 180 px.
 * PASS Phone overflow: 390 light, 390 dark: document 390 px; viewport 390 px.
-* PASS Desktop height: 1440 light, 1440 dark: 3980 px; limit below 12000 px.
-* PASS Lab LCP: 390 light: 0.108 s; limit below 2.5 s; 390 dark: 0.040 s; limit below 2.5 s; 1440 light, 1440 dark: 0.044 s; limit below 2.5 s.
+* PASS Desktop height: 1440 light, 1440 dark: 4019 px; limit below 12000 px.
+* PASS Lab LCP: 390 light: 0.152 s; limit below 2.5 s; 390 dark, 1440 dark: 0.044 s; limit below 2.5 s; 1440 light: 0.056 s; limit below 2.5 s.
 * PASS Lab CLS: 390 light, 390 dark, 1440 light, 1440 dark: 0.0000; limit below 0.1.
 * PASS Visible text: 390 light, 390 dark, 1440 light, 1440 dark: dash check 0 findings; Unicode dashes 0; spaced hyphens 0; exempt dashes 0.
 * PASS Page heading: 390 light, 390 dark, 1440 light, 1440 dark: 1 visible H1 elements; descriptive.
@@ -32,8 +32,8 @@ LCP and CLS describe this lab observation only, not field performance.
 * PASS SVG favicon: 390 light, 390 dark, 1440 light, 1440 dark: 1 linked SVG favicons verified.
 * PASS Apple touch icon: 390 light, 390 dark, 1440 light, 1440 dark: 1 linked PNG icons verified at 180 by 180 px.
 * PASS Phone overflow: 390 light, 390 dark: document 390 px; viewport 390 px.
-* PASS Desktop height: 1440 light, 1440 dark: 11406 px; limit below 12000 px.
-* PASS Lab LCP: 390 light, 1440 dark: 0.044 s; limit below 2.5 s; 390 dark: 0.040 s; limit below 2.5 s; 1440 light: 0.048 s; limit below 2.5 s.
+* PASS Desktop height: 1440 light, 1440 dark: 11425 px; limit below 12000 px.
+* PASS Lab LCP: 390 light: 0.056 s; limit below 2.5 s; 390 dark: 0.044 s; limit below 2.5 s; 1440 light: 0.052 s; limit below 2.5 s; 1440 dark: 0.048 s; limit below 2.5 s.
 * PASS Lab CLS: 390 light, 390 dark, 1440 light, 1440 dark: 0.0000; limit below 0.1.
 * PASS Visible text: 390 light, 390 dark, 1440 light, 1440 dark: dash check 0 findings; Unicode dashes 0; spaced hyphens 0; exempt dashes 0.
 * PASS Page heading: 390 light, 390 dark, 1440 light, 1440 dark: 1 visible H1 elements; descriptive.
@@ -49,7 +49,7 @@ LCP and CLS describe this lab observation only, not field performance.
 * PASS Apple touch icon: 390 light, 390 dark, 1440 light, 1440 dark: 1 linked PNG icons verified at 180 by 180 px.
 * PASS Phone overflow: 390 light, 390 dark: document 390 px; viewport 390 px.
 * PASS Desktop height: 1440 light, 1440 dark: 3712 px; limit below 12000 px.
-* PASS Lab LCP: 390 light, 390 dark: 0.068 s; limit below 2.5 s; 1440 light, 1440 dark: 0.052 s; limit below 2.5 s.
+* PASS Lab LCP: 390 light: 0.096 s; limit below 2.5 s; 390 dark, 1440 light: 0.052 s; limit below 2.5 s; 1440 dark: 0.072 s; limit below 2.5 s.
 * PASS Lab CLS: 390 light, 390 dark, 1440 light, 1440 dark: 0.0000; limit below 0.1.
 * PASS Visible text: 390 light, 390 dark, 1440 light, 1440 dark: dash check 0 findings; Unicode dashes 0; spaced hyphens 0; exempt dashes 0.
 * PASS Page heading: 390 light, 390 dark, 1440 light, 1440 dark: 1 visible H1 elements; descriptive.
@@ -64,8 +64,8 @@ LCP and CLS describe this lab observation only, not field performance.
 * PASS SVG favicon: 390 light, 390 dark, 1440 light, 1440 dark: 1 linked SVG favicons verified.
 * PASS Apple touch icon: 390 light, 390 dark, 1440 light, 1440 dark: 1 linked PNG icons verified at 180 by 180 px.
 * PASS Phone overflow: 390 light, 390 dark: document 390 px; viewport 390 px.
-* PASS Desktop height: 1440 light, 1440 dark: 5151 px; limit below 12000 px.
-* PASS Lab LCP: 390 light, 390 dark: 0.032 s; limit below 2.5 s; 1440 light, 1440 dark: 0.036 s; limit below 2.5 s.
+* PASS Desktop height: 1440 light, 1440 dark: 5192 px; limit below 12000 px.
+* PASS Lab LCP: 390 light, 390 dark, 1440 light, 1440 dark: 0.036 s; limit below 2.5 s.
 * PASS Lab CLS: 390 light, 390 dark, 1440 light, 1440 dark: 0.0000; limit below 0.1.
 * PASS Visible text: 390 light, 390 dark, 1440 light, 1440 dark: dash check 0 findings; Unicode dashes 0; spaced hyphens 0; exempt dashes 0.
 * PASS Page heading: 390 light, 390 dark, 1440 light, 1440 dark: 1 visible H1 elements; descriptive.
@@ -97,7 +97,7 @@ LCP and CLS describe this lab observation only, not field performance.
 * PASS Apple touch icon: 390 light, 390 dark, 1440 light, 1440 dark: 1 linked PNG icons verified at 180 by 180 px.
 * PASS Phone overflow: 390 light, 390 dark: document 390 px; viewport 390 px.
 * PASS Desktop height: 1440 light, 1440 dark: 3511 px; limit below 12000 px.
-* PASS Lab LCP: 390 light, 390 dark: 0.036 s; limit below 2.5 s; 1440 light: 0.168 s; limit below 2.5 s; 1440 dark: 0.124 s; limit below 2.5 s.
+* PASS Lab LCP: 390 light, 390 dark: 0.036 s; limit below 2.5 s; 1440 light: 0.112 s; limit below 2.5 s; 1440 dark: 0.124 s; limit below 2.5 s.
 * PASS Lab CLS: 390 light, 390 dark, 1440 light, 1440 dark: 0.0000; limit below 0.1.
 * PASS Visible text: 390 light, 390 dark, 1440 light, 1440 dark: dash check 0 findings; Unicode dashes 0; spaced hyphens 0; exempt dashes 0.
 * PASS Page heading: 390 light, 390 dark, 1440 light, 1440 dark: 1 visible H1 elements; descriptive.
@@ -113,7 +113,7 @@ LCP and CLS describe this lab observation only, not field performance.
 * PASS Apple touch icon: 390 light, 390 dark, 1440 light, 1440 dark: 1 linked PNG icons verified at 180 by 180 px.
 * PASS Phone overflow: 390 light, 390 dark: document 390 px; viewport 390 px.
 * PASS Desktop height: 1440 light, 1440 dark: 3369 px; limit below 12000 px.
-* PASS Lab LCP: 390 light, 1440 light, 1440 dark: 0.048 s; limit below 2.5 s; 390 dark: 0.060 s; limit below 2.5 s.
+* PASS Lab LCP: 390 light: 0.064 s; limit below 2.5 s; 390 dark: 0.044 s; limit below 2.5 s; 1440 light: 0.052 s; limit below 2.5 s; 1440 dark: 0.048 s; limit below 2.5 s.
 * PASS Lab CLS: 390 light, 390 dark, 1440 light, 1440 dark: 0.0000; limit below 0.1.
 * PASS Visible text: 390 light, 390 dark, 1440 light, 1440 dark: dash check 0 findings; Unicode dashes 0; spaced hyphens 0; exempt dashes 0.
 * PASS Page heading: 390 light, 390 dark, 1440 light, 1440 dark: 1 visible H1 elements; descriptive.
@@ -128,8 +128,8 @@ LCP and CLS describe this lab observation only, not field performance.
 * PASS SVG favicon: 390 light, 390 dark, 1440 light, 1440 dark: 1 linked SVG favicons verified.
 * PASS Apple touch icon: 390 light, 390 dark, 1440 light, 1440 dark: 1 linked PNG icons verified at 180 by 180 px.
 * PASS Phone overflow: 390 light, 390 dark: document 390 px; viewport 390 px.
-* PASS Desktop height: 1440 light, 1440 dark: 5580 px; limit below 12000 px.
-* PASS Lab LCP: 390 light, 390 dark: 0.040 s; limit below 2.5 s; 1440 light, 1440 dark: 0.048 s; limit below 2.5 s.
+* PASS Desktop height: 1440 light, 1440 dark: 5677 px; limit below 12000 px.
+* PASS Lab LCP: 390 light, 1440 light, 1440 dark: 0.048 s; limit below 2.5 s; 390 dark: 0.040 s; limit below 2.5 s.
 * PASS Lab CLS: 390 light, 390 dark, 1440 light, 1440 dark: 0.0000; limit below 0.1.
 * PASS Visible text: 390 light, 390 dark, 1440 light, 1440 dark: dash check 0 findings; Unicode dashes 0; spaced hyphens 0; exempt dashes 0.
 * PASS Page heading: 390 light, 390 dark, 1440 light, 1440 dark: 1 visible H1 elements; descriptive.

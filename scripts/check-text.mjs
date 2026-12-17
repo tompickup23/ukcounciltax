@@ -83,6 +83,12 @@ for (const path of files(DIST)) {
   if (path.endsWith(".html")) text = visible(text);
   text = decode(text);
   for (const name of verbatim) text = text.replaceAll(name, "VERBATIM BODY NAME");
+  // Kit 0.9.1 wraps a long label over two or three lines of a phone drawing and cuts the last with
+  // an ellipsis; a line that is part of a verbatim name, and nothing else, keeps the name's punctuation.
+  text = text.replace(/(<text\b[^>]*>)([^<]*)(<\/text>)/g, (line, open, words, close) => {
+    const part = words.replace(/\u2026$/, "").trim();
+    return OFFENCE.test(part) && part.length >= 8 && verbatim.some((name) => name.includes(part)) ? `${open}VERBATIM BODY NAME${close}` : line;
+  });
   const match = OFFENCE.exec(text);
   if (match) {
     const context = text.slice(Math.max(0, match.index - 75), match.index + 110).replace(/\s+/g, " ");

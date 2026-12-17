@@ -9,7 +9,7 @@ const rows = (html:string) => [...(html.match(/<tbody[^>]*>([\s\S]*?)<\/tbody>/)
 // The class pages draw the kit's league part (kit 0.9.0): one row per council, id="council-<slug or GSS>".
 const leagueRows = (html:string) => [...html.matchAll(/<tr id="council-[^"]+"[\s\S]*?<\/tr>/g)].map(r=>r[0]);
 // A row's printed rank on a measure (0 area or the county's own, 1 own share): "21" or "=21" for a shared place.
-const rank = (row:string, i:number) => { const m = row.match(new RegExp(`data-i="${i}" data-rk="(\\d+)"><span class="lt-rn">(<span aria-hidden="true">=</span>)?`)); return m ? `${m[2] ? '=' : ''}${m[1]}` : null; };
+const rank = (row:string, i:number) => { const m = row.match(new RegExp(`data-i="${i}" data-rk="(\\d+)"[^>]*><span class="lt-rn">(<span aria-hidden="true">=</span>)?`)); return m ? `${m[2] ? '=' : ''}${m[1]}` : null; };
 
 describe.skipIf(!existsSync('dist/council-tax/ranked/index.html'))('built class ranking pages', () => {
   it('has six pages, exact class counts, one matching heading and resolving profile links', () => {

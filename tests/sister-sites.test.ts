@@ -56,12 +56,13 @@ describe("the sister site link table", () => {
   });
 
   // Replaces "is the footer's only source of sister links": the footer now draws the kit's
-  // family block and holds back the N2 sites by domain; it still types no address of its own,
+  // family block and holds back the N2 sites through the kit's exclude (0.9.1); it types no address,
   // and the built footers are held to this table by scripts/check-dist.mjs.
   it("leaves the footer the kit's block, with Asylum Stats held back and no address typed", () => {
     const footer = readFileSync(join(process.cwd(), "src/components/SiteFooter.astro"), "utf8");
     expect(footer).toContain("familyFooterHtml(\"ukcounciltax\"");
-    expect(footer).toContain('HELD_FAMILY = ["asylumstats.co.uk"]');
+    expect(footer).toContain('HELD_FAMILY = ["asylumstats"]');
+    expect(footer).toContain("exclude: HELD_FAMILY");
     expect(footer).not.toMatch(/https?:\/\//);
   });
 });

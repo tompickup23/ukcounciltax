@@ -21,13 +21,10 @@ import ThemeSelect from "./ThemeSelect.astro";
 interface Props { ephemeral?: boolean }
 const {ephemeral = false} = Astro.props;
 
-/** Decision N2: the sites this footer leaves out of the kit's family list. */
-const HELD_FAMILY = ["asylumstats.co.uk"];
-const family = HELD_FAMILY.reduce(
-  (html, domain) => html.replace(new RegExp(`<li><a class="ek-family-site" href="[^"]*//${domain.replace(/\./g, "\\.")}/">[\\s\\S]*?</li>`), ""),
-  familyFooterHtml("ukcounciltax", { variant: FOOTER_OPTIONS.variant, sign: FOOTER_OPTIONS.sign, title: "Sister sites" }),
-);
-if (HELD_FAMILY.some((domain) => family.includes(domain))) throw new Error("SiteFooter: a held site is still in the family block");
+/** Decision N2: the sites this footer leaves out of the kit's family list (kit 0.9.1 `exclude`). */
+const HELD_FAMILY = ["asylumstats"] as const;
+const family = familyFooterHtml("ukcounciltax", { variant: FOOTER_OPTIONS.variant, sign: FOOTER_OPTIONS.sign, title: "Sister sites", exclude: HELD_FAMILY });
+if (family.includes("asylumstats.co.uk")) throw new Error("SiteFooter: a held site is still in the family block");
 const year = new Date().getUTCFullYear();
 ---
 <footer class="site-footer" data-pagefind-ignore>

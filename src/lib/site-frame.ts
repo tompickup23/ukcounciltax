@@ -3,7 +3,7 @@
  * data/frame/ukcounciltax.json (the site's own copy of the Estate Kit's
  * examples/frame/ukcounciltax.json, kit 0.9.0, 17 December 2026).
  *
- * The file's year paths are written for the 2026/27 edition. They are checked here against the
+ * The file's year paths are written for one edition (the current one when it was copied). They are checked here against the
  * edition src/lib/council-tax.ts computes, so a new edition fails the build until the file is updated,
  * rather than linking last year's page.
  */

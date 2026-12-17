@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chartProblems, chromeProblems, headerProblems, homeProblems } from "../scripts/lib/face.mjs";
 
-const header = (inner = "") => `<div class="site-header-bar"><header class="site-header"><a class="brand" href="/">UK Council Tax</a>${inner}</header></div>`;
+const header = (inner = "") => `<header class="sh" data-sh><div class="sh-bar"><a class="sh-lockup" href="/">UK Council Tax</a>${inner}</div></header>`;
 const footer = (inner = '<select data-theme-select><option>System theme</option></select>') => `<footer class="site-footer"><div class="shell">${inner}</div></footer>`;
 const chart = (source = "Source: Burnley Borough Council, Council Tax Charges 2026/27, page 1, 2026/27.") =>
   `<figure class="ek-figure" data-figure="a b"><svg viewBox="0 0 600 387" role="img" aria-label="A bar" class="ek-chart"><rect x="0" y="0" width="1" height="1"/><text x="4" y="380">${source}</text></svg></figure>`;

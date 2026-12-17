@@ -6,7 +6,7 @@ import { STATIC_PATHS } from "../src/lib/site";
 
 test('council destinations and page labels load under the production policy', async ({ page }) => {
   const found = await watch(page);
-  await page.goto('/'); await page.locator('[data-search-open]').click();
+  await page.goto('/'); await page.locator('.sh-tools > .sh-door').click();
   await page.getByLabel('Council, region or topic').fill('Burnley');
   await expect(page.locator('[data-council-profile]').first()).toHaveAttribute('href', '/councils/burnley/');
   await expect(page.getByRole('link', { name: 'Budget game for Burnley', exact: true })).toHaveAttribute('href', '/tools/budget/burnley/');

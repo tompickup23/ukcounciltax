@@ -1,9 +1,10 @@
 /**
- * The one link table for sister sites in the footer (W5, decisions D7 and D8 of
- * 19 November 2026). The footer renders this list and nothing else, in this
- * order: UK Councils first as a card, then the rest. tests/sister-sites.test.ts
- * pins it against the Estate Kit's site registry and the council registry, and
- * scripts/check-dist.mjs checks that every built footer carries exactly these links.
+ * The sister sites the footer links (W5, decisions D7 and D8 of 19 November 2026). Since kit
+ * 0.9.0 the footer draws the kit's family block (Tom's decisions of 17 December 2026: two
+ * groups, one order on every site), less Asylum Stats (decision N2). This table is that list
+ * in that order, with the day each home page was checked: tests/sister-sites.test.ts holds it
+ * to the kit's register, and scripts/check-dist.mjs checks every built footer carries exactly
+ * these links. The blurbs are no longer drawn: the kit prints its own line for each site.
  *
  * Only destinations verified live belong here. Each entry records the day its
  * home page was last checked and returned 200. A site that stops answering is
@@ -24,11 +25,11 @@ export interface SisterSiteLink {
 }
 
 export const SISTER_SITE_LINKS: readonly SisterSiteLink[] = [
-  { key: "ukcouncils", name: "UK Councils", url: "https://ukcouncils.co.uk/", blurb: "The wider picture of your local council: its finances, services and elections", checked: "2026-11-19" },
-  { key: "ukplaces", name: "UK Places", url: "https://ukplaces.co.uk/", blurb: "Explore places and their local context", checked: "2026-11-19" },
-  { key: "ukelections", name: "UK Elections", url: "https://ukelections.co.uk/", blurb: "Results and seats for every council", checked: "2026-11-19" },
-  { key: "ukdemographics", name: "UK Demographics", url: "https://ukdemographics.co.uk/", blurb: "Population and census for every place", checked: "2026-11-19" },
-  { key: "ukfoodhygiene", name: "UK Food Hygiene", url: "https://ukfoodhygiene.co.uk/", blurb: "Food hygiene ratings from the FSA register", checked: "2026-11-19" },
-  { key: "ukschoolholidaydates", name: "UK School Holiday Dates", url: "https://ukschoolholidaydates.co.uk/", blurb: "Term dates for every education authority", checked: "2026-11-19" },
-  { key: "aidoge", name: "AI DOGE", url: "https://aidoge.co.uk/", blurb: "What public bodies publish about their spending", checked: "2026-11-19" },
+  { key: "ukelections", name: "UK Elections", url: "https://ukelections.co.uk/", blurb: "Results and seats for every council", checked: "2026-12-17" },
+  { key: "ukcouncils", name: "UK Councils", url: "https://ukcouncils.co.uk/", blurb: "The wider picture of your local council: its finances, services and elections", checked: "2026-12-17" },
+  { key: "aidoge", name: "AI DOGE", url: "https://aidoge.co.uk/", blurb: "What public bodies publish about their spending", checked: "2026-12-17" },
+  { key: "ukplaces", name: "UK Places", url: "https://ukplaces.co.uk/", blurb: "Explore places and their local context", checked: "2026-12-17" },
+  { key: "ukdemographics", name: "UK Demographics", url: "https://ukdemographics.co.uk/", blurb: "Population and census for every place", checked: "2026-12-17" },
+  { key: "ukfoodhygiene", name: "UK Food Hygiene", url: "https://ukfoodhygiene.co.uk/", blurb: "Food hygiene ratings from the FSA register", checked: "2026-12-17" },
+  { key: "ukschoolholidaydates", name: "UK School Holiday Dates", url: "https://ukschoolholidaydates.co.uk/", blurb: "Term dates for every education authority", checked: "2026-12-17" },
 ];

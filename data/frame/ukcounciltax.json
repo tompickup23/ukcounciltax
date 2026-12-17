@@ -1,0 +1,113 @@
+{
+  "$note": "Example page frame for UK Council Tax, the first pilot. Header data and footer options as the site would pass them; linkMap lists every link in the live header and footer and where it goes. Read from ukcounciltax origin/main d8c5d87 (src/lib/site.ts NAV_DIRECT, NAV_GROUPS, DRAWER_CARDS, FOOTER_COLUMNS; src/components/SiteHeader.astro; src/components/SiteFooter.astro; src/components/Search.astro; src/lib/sister-sites.ts), 17 December 2026. Labels are the site's own; descriptions are the site's own except where tests/frame-examples.test.ts and docs/SITE-HEADER.md list them as words awaiting Tom. Year paths are resolved for the 2026/27 edition. Postcode: the live header search (src/components/Search.astro) sends nothing and links to /your-area/, whose postcode door (src/components/PostcodeDoor.astro) sends the postcode to api.postcodes.io; so the header door here is mode none, pointing to /your-area/, and sends nothing (docs/SITE-HEADER.md, \"The pilots today\").",
+  "header": {
+    "site": "ukcounciltax",
+    "name": "UK Council Tax",
+    "domain": "ukcounciltax.co.uk",
+    "tagline": "Independent data from official sources",
+    "theme": { "key": "ukcounciltax-theme" },
+    "door": {
+      "label": "Council, postcode or topic",
+      "placeholder": "e.g. Pendle, BB11 2DL or Band D",
+      "browse": { "href": "/councils/", "label": "All councils" },
+      "index": "/door-index.json",
+      "postcode": { "mode": "none", "tool": { "href": "/your-area/", "label": "Find your council by postcode" } }
+    },
+    "links": [
+      { "href": "/your-area/", "label": "Your bill", "description": "Find your council and bill by postcode" },
+      { "href": "/tools/budget/", "label": "Budget game", "description": "Guess how a council splits its budget, then see the published answer" },
+      { "href": "/compare/", "label": "Compare", "description": "Compare the same band and year within a council type" }
+    ],
+    "more": { "label": "More" },
+    "sections": [
+      { "id": "bill", "label": "Your bill", "description": "What a bill is made of, and what to do about it",
+        "links": [
+          { "href": "/precepts/", "label": "What makes up a bill", "description": "Council, county, police, fire and parish shares" },
+          { "href": "/precepts/parishes/", "label": "Parish precepts", "description": "Every parish precept by council" },
+          { "href": "/help/", "label": "Help with your bill", "description": "Bands, discounts and official next steps" },
+          { "href": "/tools/future-cost/", "label": "Future cost", "description": "Model annual changes over time" },
+          { "href": "/council-tax-2027-28/", "label": "Council tax 2027/28", "description": "Not yet set: when each nation's figures publish" }
+        ] },
+      { "id": "budgets", "label": "Budgets", "description": "Play with a council's books",
+        "links": [
+          { "href": "/tools/budget/#set-the-budget", "label": "Set a budget yourself", "description": "Move the levers, balance the books" },
+          { "href": "/tools/", "label": "All tools", "description": "Bills, budgets and future costs" }
+        ] },
+      { "id": "explore", "label": "Compare and explore", "description": "Every council, band and nation side by side",
+        "links": [
+          { "href": "/council-tax/", "label": "Council tax in England", "description": "The map, the average and every council" },
+          { "href": "/council-tax/ranked/", "label": "Band D ranked", "description": "Against councils of the same type" },
+          { "href": "/increases/#2026-27", "label": "Rises 2026/27", "description": "How much each council raised its own share" },
+          { "href": "/council-tax/towns/", "label": "By parish and area", "description": "Full Band D for every parish and area" },
+          { "href": "/councils/", "label": "Every council", "description": "Every council in England, by region" },
+          { "href": "/scotland/", "label": "Scotland", "description": "Published bands, water charges kept separate" },
+          { "href": "/wales/", "label": "Wales", "description": "Band D averages and their components" }
+        ] }
+    ]
+  },
+  "footer": { "variant": "full", "sign": "name" },
+  "proposedWords": [
+    "header.tagline: \"Independent data from official sources\" (the site's SITE_TAGLINE is \"Your bill. Its history. Your next decision.\"; the prototype's foot line words are new)",
+    "header.sections[bill].description: \"What a bill is made of, and what to do about it\"",
+    "header.sections[budgets].description: \"Play with a council's books\"",
+    "header.sections[explore].description: \"Every council, band and nation side by side\"",
+    "header.sections[explore].links[/councils/].description: \"Every council in England, by region\" (was \"All 296 councils in England, by region\": a menu line carries no figure)",
+    "header.door.label: \"Council, postcode or topic\"",
+    "header.door.postcode.tool.label: \"Find your council by postcode\"",
+    "header.door.placeholder: \"e.g. Pendle, BB11 2DL or Band D\""
+  ],
+  "linkMap": [
+    { "where": "header", "label": "UK Council Tax (brand)", "href": "/", "goes": "lockup" },
+    { "where": "header", "label": "Your bill", "href": "/your-area/", "goes": "links" },
+    { "where": "header", "label": "Budget game", "href": "/tools/budget/", "goes": "links" },
+    { "where": "header", "label": "Compare", "href": "/compare/", "goes": "links" },
+    { "where": "header", "label": "What makes up a bill", "href": "/precepts/", "goes": "sections.bill" },
+    { "where": "header", "label": "Parish precepts", "href": "/precepts/parishes/", "goes": "sections.bill" },
+    { "where": "header", "label": "Help with your bill", "href": "/help/", "goes": "sections.bill" },
+    { "where": "header", "label": "Future cost", "href": "/tools/future-cost/", "goes": "sections.bill" },
+    { "where": "header", "label": "Council tax 2027/28", "href": "/council-tax-2027-28/", "goes": "sections.bill" },
+    { "where": "header", "label": "Set a budget yourself", "href": "/tools/budget/#set-the-budget", "goes": "sections.budgets" },
+    { "where": "header", "label": "All tools", "href": "/tools/", "goes": "sections.budgets" },
+    { "where": "header", "label": "Council tax in England", "href": "/council-tax/", "goes": "sections.explore" },
+    { "where": "header", "label": "Band D ranked", "href": "/council-tax/ranked/", "goes": "sections.explore" },
+    { "where": "header", "label": "Rises 2026/27", "href": "/increases/#2026-27", "goes": "sections.explore" },
+    { "where": "header", "label": "By parish and area", "href": "/council-tax/towns/", "goes": "sections.explore" },
+    { "where": "header", "label": "Every council", "href": "/councils/", "goes": "sections.explore" },
+    { "where": "header", "label": "Scotland", "href": "/scotland/", "goes": "sections.explore" },
+    { "where": "header", "label": "Wales", "href": "/wales/", "goes": "sections.explore" },
+    { "where": "header", "label": "Your bill (pill)", "href": "/your-area/", "goes": "links", "note": "the pill repeated the direct link; one direct link now" },
+    { "where": "header", "label": "Game (pill)", "href": "/tools/budget/", "goes": "links", "note": "the pill repeated Budget game; one direct link now" },
+    { "where": "header", "label": "Search (Search.astro trigger, a link with scripts off)", "href": "/councils/", "goes": "door.browse" },
+    { "where": "header", "label": "Search councils and pages (drawer)", "href": "/councils/", "goes": "door.browse" },
+    { "where": "header", "label": "Set a budget (drawer card)", "href": "/tools/budget/#set-the-budget", "goes": "sections.budgets", "note": "the phone menu shows the direct links as cards; Set a budget yourself is in Budgets" },
+    { "where": "header", "label": "Compare (drawer card)", "href": "/compare/", "goes": "links" },
+    { "where": "header", "label": "Find your bill (drawer)", "href": "/your-area/", "goes": "links" },
+    { "where": "footer", "label": "Play the budget game", "href": "/tools/budget/", "goes": "site footer", "note": "the site's own four columns stay where they are; the block sits after them" },
+    { "where": "footer", "label": "Set a budget yourself", "href": "/tools/budget/#set-the-budget", "goes": "site footer" },
+    { "where": "footer", "label": "Compare two councils", "href": "/compare/", "goes": "site footer" },
+    { "where": "footer", "label": "Future cost", "href": "/tools/future-cost/", "goes": "site footer" },
+    { "where": "footer", "label": "All tools", "href": "/tools/", "goes": "site footer" },
+    { "where": "footer", "label": "Find your bill", "href": "/your-area/", "goes": "site footer" },
+    { "where": "footer", "label": "What makes up a bill", "href": "/precepts/", "goes": "site footer" },
+    { "where": "footer", "label": "Help with your bill", "href": "/help/", "goes": "site footer" },
+    { "where": "footer", "label": "Council tax 2027/28", "href": "/council-tax-2027-28/", "goes": "site footer" },
+    { "where": "footer", "label": "Methodology", "href": "/methodology/", "goes": "site footer" },
+    { "where": "footer", "label": "Sources", "href": "/sources/", "goes": "site footer" },
+    { "where": "footer", "label": "Official publications", "href": "/data/", "goes": "site footer" },
+    { "where": "footer", "label": "UK coverage", "href": "/coverage/", "goes": "site footer" },
+    { "where": "footer", "label": "What changed", "href": "/changes/", "goes": "site footer" },
+    { "where": "footer", "label": "Corrections", "href": "/corrections/", "goes": "site footer" },
+    { "where": "footer", "label": "About", "href": "/about/", "goes": "site footer" },
+    { "where": "footer", "label": "Findings", "href": "/findings/", "goes": "site footer" },
+    { "where": "footer", "label": "Annual increases", "href": "/increases/", "goes": "site footer" },
+    { "where": "footer", "label": "Contact", "href": "/contact/", "goes": "site footer" },
+    { "where": "footer", "label": "Privacy", "href": "/privacy/", "goes": "site footer" },
+    { "where": "footer", "label": "UK Councils (sister card)", "href": "https://ukcouncils.co.uk/", "goes": "family" },
+    { "where": "footer", "label": "UK Places (sister)", "href": "https://ukplaces.co.uk/", "goes": "family" },
+    { "where": "footer", "label": "UK Elections (sister)", "href": "https://ukelections.co.uk/", "goes": "family" },
+    { "where": "footer", "label": "UK Demographics (sister)", "href": "https://ukdemographics.co.uk/", "goes": "family" },
+    { "where": "footer", "label": "UK Food Hygiene (sister)", "href": "https://ukfoodhygiene.co.uk/", "goes": "family" },
+    { "where": "footer", "label": "UK School Holiday Dates (sister)", "href": "https://ukschoolholidaydates.co.uk/", "goes": "family" },
+    { "where": "footer", "label": "AI DOGE (sister)", "href": "https://aidoge.co.uk/", "goes": "family" }
+  ]
+}

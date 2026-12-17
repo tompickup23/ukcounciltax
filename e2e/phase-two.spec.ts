@@ -100,7 +100,7 @@ test('maps and print preserve the selected answer and source without interactive
   await page.emulateMedia({media:'print'});
   await expect(page.locator('[data-band-panel="H"]')).toBeVisible(); await expect(page.locator('[data-band-panel="D"]')).toBeHidden();
   await expect(page.locator('[data-band-panel="H"] .source-line').first()).toBeVisible();
-  await expect(page.locator('.site-header-bar')).toBeHidden(); await expect(page.locator('.view-actions')).toBeHidden();
+  await expect(page.locator('header.sh')).toBeHidden(); await expect(page.locator('.view-actions')).toBeHidden();
   if (test.info().project.name==='desktop') await page.pdf({path:'/tmp/ukcouncils-phase-two-print.pdf',format:'A4'});
 });
 test('comparison print retains the selected year and table print expands scrolling', async ({page}) => {

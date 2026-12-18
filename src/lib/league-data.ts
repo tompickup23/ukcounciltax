@@ -83,18 +83,11 @@ export function classLeague(cls: LeagueClass, year = CURRENT_YEAR, prevYear = PR
     return out;
   });
   // Band D figures sit close together far from zero (the shire districts run from about £1,900 to
-  // £2,600), so bars from zero all look the same length. Each measure is drawn instead as a dot on
-  // a scale from the lowest to the highest figure in the whole league, in whole pounds rounded
-  // outward, the kit's `range` (section 4.15). The scale is the type's, so a council's dot sits at
+  // £2,600), so bars from zero all look the same length. Each money measure is drawn instead as a
+  // dot on the whole league's scale, the kit's `range: "league"` (section 4.15): its ends are the
+  // type's lowest and highest figure rounded outward to a round step, so a council's dot sits at
   // the same place on the type, region and either side pages. Display only: no figure or rank changes.
-  for (const col of columns) {
-    if (col.kind !== "money") continue;
-    const vals = rows.map((r) => r.cells[col.key]).filter((v): v is number => typeof v === "number");
-    if (vals.length < 2) continue;
-    const from = Math.floor(Math.min(...vals));
-    const to = Math.ceil(Math.max(...vals));
-    if (to > from) col.range = { from, to };
-  }
+  for (const col of columns) if (col.kind === "money") col.range = "league";
   const data: LeagueTableData = {
     id: "council",
     site: "ukcounciltax",
@@ -114,7 +107,6 @@ export function classLeague(cls: LeagueClass, year = CURRENT_YEAR, prevYear = PR
     previous: { edition: prev.source.published!, label: yearLabel(prevYear) },
     notes: [
       { term: "Previous edition", text: `Movement compares ${label} with ${yearLabel(prevYear)} as this site holds it: ${prev.source.title}, published ${longDate(prev.source.published!)}.` },
-      { term: "Where the scale comes from", text: `Each scale runs from the lowest to the highest figure among all ${cls.label} in ${label}, rounded outward to whole pounds, so a council's dot sits at the same place on every page for this type. The figure, not the dot, gives the amount.` },
       { term: "Ranking rule", text: "The site ranks councils only against councils of the same type, and only for a year in which every council of that type has a published figure." },
     ],
     // rankingPath() in src/lib/paths.ts, written out here because paths.ts lists these pages.

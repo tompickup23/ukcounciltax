@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cardData, classLeaguePages, leagueBlockHtml, placesDrawn } from "../src/lib/league-data";
 import { rankingClasses } from "../src/lib/ranking-page";
+import { rangeOf } from "../src/vendor/estate-kit/dist/src/league/index.js";
 
 /**
  * The league tables' reader text (manager's review of PR 127, 17 December 2026): every date in
@@ -76,7 +77,11 @@ describe("the ranked Band D leagues, reader text", () => {
     it(`${cls.slug}: each Band D measure is a dot on the whole type's scale, not a bar from zero`, () => {
       for (const col of league.data.columns.filter((c) => c.kind === "money")) {
         const vals = league.data.rows.map((r) => r.cells[col.key]).filter((v): v is number => typeof v === "number");
-        expect(col.range).toEqual({ from: Math.floor(Math.min(...vals)), to: Math.ceil(Math.max(...vals)) });
+        expect(col.range).toBe("league");
+        // The kit's scale for the whole league holds every figure of the type.
+        const range = rangeOf(col, league.data.rows)!;
+        expect(range.from).toBeLessThanOrEqual(Math.min(...vals));
+        expect(range.to).toBeGreaterThanOrEqual(Math.max(...vals));
       }
       const html = leagueBlockHtml(league.data, league.pages[0]);
       expect(html).toContain("ek-lt-dot");

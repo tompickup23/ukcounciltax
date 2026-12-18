@@ -121,8 +121,7 @@ const nodes = [
     {nodes.map((node) => <script type="application/ld+json" set:html={jsonLd(node)} />)}
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <SiteHeader />
+    <SiteHeader ephemeral={ephemeral} />
     <main id="main" class="shell" data-pagefind-body data-pagefind-meta={`type:${pageTypeFor(path)}`}>
       <slot />
     </main>

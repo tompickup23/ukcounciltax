@@ -30,7 +30,7 @@ const count = (html, re) => (html.match(re) ?? []).length;
 export function chromeProblems(page) {
   const html = strip(page);
   const problems = [];
-  const header = element(html, /<div\b[^>]*class="site-header-bar\b/);
+  const header = element(html, /<header\b[^>]*class="sh"/);
   const footer = element(html, /<footer\b[^>]*class="site-footer\b/);
   if (!header) problems.push("no site header");
   else if (/<select\b/i.test(header)) problems.push("a select inside the site header");

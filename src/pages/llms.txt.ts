@@ -5,7 +5,7 @@ import { YEARS, loadYear } from "../lib/council-tax";
 import { devolved } from "../lib/devolved";
 import { localBills } from "../lib/local-bill-data";
 import { loadRegistry } from "../lib/registry";
-import { CONTACT_EMAIL, DEFAULT_DESCRIPTION, FOOTER_COLUMNS, NAV_DIRECT, NAV_GROUPS, SITE_NAME, absoluteUrl } from "../lib/site";
+import { CONTACT_EMAIL, DEFAULT_DESCRIPTION, FOOTER_COLUMNS, NAV_DIRECT, NAV_FOOT, NAV_GROUPS, SITE_NAME, absoluteUrl } from "../lib/site";
 
 /**
  * /llms.txt, in the llmstxt.org shape: a title, a one paragraph summary, then
@@ -77,10 +77,11 @@ export function llmsText(): string {
     `Canonical site: ${absoluteUrl("/")}. Sitemap: ${absoluteUrl("/sitemap.xml")}. Method: ${absoluteUrl("/methodology/")}.`,
   ];
   if (CONTACT_EMAIL) lines.push("", `Contact and corrections: ${CONTACT_EMAIL} (see ${absoluteUrl("/corrections/")}).`);
-  // The header's order, then every footer page not already listed, each address once.
+  // The header's order (the menu foot's "All councils" with the direct links), then every
+  // footer page not already listed, each address once.
   const listed = new Set<string>();
   const footerOnly = FOOTER_COLUMNS.flatMap((column) => column.items);
-  for (const group of [{ label: "Start here", items: NAV_DIRECT }, ...NAV_GROUPS, { label: "Tools and reference", items: footerOnly }]) {
+  for (const group of [{ label: "Start here", items: [...NAV_DIRECT, NAV_FOOT] }, ...NAV_GROUPS, { label: "Tools and reference", items: footerOnly }]) {
     const items = group.items.filter((item) => !listed.has(item.href));
     if (!items.length) continue;
     lines.push("", `## ${group.label}`, "");

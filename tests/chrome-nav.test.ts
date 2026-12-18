@@ -10,10 +10,12 @@ import { SISTER_SITE_LINKS } from "../src/lib/sister-sites";
 
 const years = { current: CURRENT_YEAR, next: NEXT_YEAR };
 const a = (href: string) => `<a href="${href}">x</a>`;
-const bar = (links: string[], extra = "", attrs = " data-pagefind-ignore") =>
-  `<div class="site-header-bar"${attrs}><header class="site-header">${links.map(a).join("")}<details class="nav-more" data-nav-more><summary>More</summary></details><a class="header-pill header-pill-solid" href="/tools/budget/" aria-label="Budget game">Game</a><details class="drawer" data-site-drawer><summary>Menu</summary></details>${extra}</header></div>`;
-const foot = (links: string[], sisters: string[], attrs = " data-pagefind-ignore") =>
-  `<footer class="site-footer"${attrs}><nav class="footer-cols">${links.map(a).join("")}</nav><section data-sister-sites>${sisters.map(a).join("")}</section></footer>`;
+// The kit's header (site-header part, kit 0.9.0) and family block, reduced to what the gates read.
+const PUBLISHER = '<p class="ek-family-sign">Published by <a href="https://tompickup.co.uk/" rel="author">Tom Pickup</a></p>';
+const bar = (links: string[], extra = "", attrs = " data-pagefind-ignore", game = true) =>
+  `<header class="sh" data-look="band" data-sh${attrs}><div class="sh-bar"><nav class="sh-nav"><ul>${game ? '<li class="sh-item"><a href="/tools/budget/">Budget game</a></li>' : ""}${links.map(a).join("")}<li class="sh-item"><details class="sh-sec" name="sh-sec"><summary>More</summary></details></li></ul></nav><details class="sh-drawer" name="sh-drawer"><summary class="sh-icon">Menu</summary></details>${extra}</div></header>`;
+const foot = (links: string[], sisters: string[], attrs = " data-pagefind-ignore", publisher = PUBLISHER) =>
+  `<footer class="site-footer"${attrs}><nav class="footer-cols">${links.map(a).join("")}</nav><div class="footer-family" data-sister-sites><nav class="ek-family">${sisters.map(a).join("")}${publisher}</nav></div></footer>`;
 const page = (h = headerHrefs(), f = footerHrefs(), s = SISTER_SITE_LINKS.map((x) => x.url), ha?: string, fa?: string) =>
   `<html><body>${bar(h, "", ha)}<main></main>${foot(f, s, fa)}</body></html>`;
 
@@ -40,6 +42,10 @@ describe("the W5 navigation gates", () => {
     const short = chromeParts(page(undefined, footerHrefs().slice(1)));
     expect(pageProblems(short, chromeParts(page()))).toContain("footer columns differ from the homepage");
     expect(pageProblems(chromeParts("<html><body><main></main></body></html>"), chromeParts(page()))).toEqual(["0 site headers, not one", "0 site footers, not one"]);
+    const noGame = chromeParts(`<html><body>${bar(headerHrefs(), "", undefined, false)}<main></main>${foot(footerHrefs(), SISTER_SITE_LINKS.map((x) => x.url))}</body></html>`);
+    expect(referenceProblems(noGame, { years, sisters: sisterTable() })).toContain("the header has no direct Budget game link");
+    const unsigned = chromeParts(`<html><body>${bar(headerHrefs())}<main></main>${foot(footerHrefs(), SISTER_SITE_LINKS.map((x) => x.url), undefined, "")}</body></html>`);
+    expect(referenceProblems(unsigned, { years, sisters: sisterTable() })).toContain("the family block does not name the publisher");
     const many = chromeParts(page(Array.from({ length: 19 }, (_, i) => `/p${i}/`)));
     expect(referenceProblems(many, { years, sisters: sisterTable() })).toContain("the header holds 20 destinations, not fewer than 20");
   });

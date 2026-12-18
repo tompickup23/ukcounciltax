@@ -76,7 +76,7 @@ it('keeps unaudited additions inside the legacy static number guard', async () =
 
 it('requires an unsaved theme control only on the set route', async () => {
   const {chromeProblems} = await import('../scripts/lib/face.mjs');
-  const html = '<link rel="canonical" href="https://ukcounciltax.co.uk/tools/budget/trafford/set/"><div class="site-header-bar"></div><main data-freeze-pilot><button data-theme-toggle hidden>Change colour theme</button></main><footer class="site-footer"></footer>';
+  const html = '<link rel="canonical" href="https://ukcounciltax.co.uk/tools/budget/trafford/set/"><header class="sh" data-sh></header><main data-freeze-pilot><button data-theme-toggle hidden>Change colour theme</button></main><footer class="site-footer"></footer>';
   expect(chromeProblems(html)).toEqual([]);
   expect(chromeProblems(html.replace('data-theme-toggle','data-other'))).toContain('an unsaved budget page must have one memory only theme button');
   expect(chromeProblems(html.replace('</footer>','<select data-theme-select></select></footer>'))).toContain('an unsaved budget page must have no persisted theme select');

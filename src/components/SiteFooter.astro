@@ -1,18 +1,30 @@
 ---
 /**
- * The footer at D8 option B (decided 19 November 2026): four columns, then the
- * sister sites from the one link table in src/lib/sister-sites.ts with UK
- * Councils first as a card, then the imprint and the theme choice. It names no
- * person and takes no position: the imprint is the site's own name and what it does.
+ * The footer: the site's own four columns (D8 option B, 19 November 2026), then the
+ * family block from the Estate Kit (kit 0.9.0, the family part), then the imprint and the
+ * theme choice. Tom's decisions of 17 December 2026: the heading "Sister sites", the line
+ * "Published by Tom Pickup", and this site marked in its place in the list, not linked.
+ * The family's sites, groups and order are the kit's register; src/lib/sister-sites.ts
+ * keeps the dates each was checked, and tests/sister-sites.test.ts holds the two together.
+ *
+ * One row is taken out: Asylum Stats. The kit lists it on every family site, but this site's
+ * decision N2 (10 November 2026) keeps its domain off every built page, and
+ * scripts/check-dist.mjs fails the build if it appears. Tom decides whether N2 still holds now
+ * that the family block is one list on every site.
  */
 import { FOOTER_COLUMNS, SITE_NAME } from "../lib/site";
-import { SISTER_SITE_LINKS } from "../lib/sister-sites";
+import { FOOTER_OPTIONS } from "../lib/site-frame";
+import { familyFooterHtml } from "../vendor/estate-kit/dist/src/family/family.js";
+import "../vendor/estate-kit/src/components/family.css";
 import ThemeSelect from "./ThemeSelect.astro";
 
 interface Props { ephemeral?: boolean }
 const {ephemeral = false} = Astro.props;
 
-const [lead, ...rest] = SISTER_SITE_LINKS;
+/** Decision N2: the sites this footer leaves out of the kit's family list (kit 0.9.1 `exclude`). */
+const HELD_FAMILY = ["asylumstats"] as const;
+const family = familyFooterHtml("ukcounciltax", { variant: FOOTER_OPTIONS.variant, sign: FOOTER_OPTIONS.sign, title: "Sister sites", exclude: HELD_FAMILY });
+if (family.includes("asylumstats.co.uk")) throw new Error("SiteFooter: a held site is still in the family block");
 const year = new Date().getUTCFullYear();
 ---
 <footer class="site-footer" data-pagefind-ignore>
@@ -27,20 +39,9 @@ const year = new Date().getUTCFullYear();
         </div>
       ))}
     </nav>
-    <section aria-labelledby="footer-sisters" data-sister-sites>
-      <h2 id="footer-sisters" class="footer-eyebrow">Sister sites</h2>
-      <ul class="footer-sisters">
-        <li class="footer-sister footer-sister-lead">
-          <span class="footer-sister-mark" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="32" height="32"><rect width="64" height="64" rx="12" fill="var(--ground-ink)"></rect><path d="M14 50V28L32 16l18 12v22H38V36H26v14z" fill="var(--ground)"></path></svg>
-          </span>
-          <div><a href={lead.url}>{lead.name}</a><span>{lead.blurb}</span></div>
-        </li>
-        {rest.map((s) => (
-          <li class="footer-sister"><div><a href={s.url}>{s.name}</a><span>{s.blurb}</span></div></li>
-        ))}
-      </ul>
-    </section>
+    <div class="footer-family" data-sister-sites>
+      <Fragment set:html={family} />
+    </div>
     <div class="footer-base">
       <p class="footer-imprint">
         An independent reference site, not a council or government service.{' '}
@@ -77,20 +78,11 @@ const year = new Date().getUTCFullYear();
   .footer-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 1.5rem; }
   .footer-cols ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.05rem; }
   .footer-cols a { display: inline-block; padding: 0.15rem 0; }
-  /* Desktop: UK Councils spans two rows at the start, the other six sit beside it in two rows of three. */
-  .footer-sisters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
-  .footer-sister { display: flex; gap: 0.7rem; align-items: center; padding: 0.6rem 0.75rem; border: 1px solid var(--ground-rule); border-radius: var(--radius); min-width: 0; }
-  .footer-sister-lead { grid-row: span 2; border-top: 3px solid var(--accent-bright); }
-  .footer-sister-mark { flex: none; display: inline-flex; }
-  .footer-sister-mark svg { width: 32px; height: 32px; display: block; }
-  .footer-sister a { display: block; font-weight: 600; overflow-wrap: anywhere; }
-  .footer-sister span { display: block; font-size: 0.85rem; }
+  .footer-family { margin: 0 0 1.25rem; }
   .footer-imprint { max-width: 48rem; margin: 0; line-height: 1.5; }
   .footer-base { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem 2rem; padding-top: 1rem; border-top: 1px solid var(--ground-rule); }
   .footer-theme { color: var(--ground-ink); }
   @media (max-width: 760px) {
     .footer-cols { grid-template-columns: 1fr 1fr; }
-    .footer-sisters { grid-template-columns: 1fr; }
-    .footer-sister-lead { grid-row: auto; }
   }
 </style>

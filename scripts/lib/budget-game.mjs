@@ -107,7 +107,7 @@ export function staticGameNumbers(html) {
   // The site header, its navigation and the footer are chrome, not the game: their
   // year labels ("Rises", "Council tax <next year>") move with the year switch (C6),
   // and W5 put the next year link in the footer too.
-  doc.querySelectorAll('.site-header-bar,header.site-header,footer.site-footer').forEach(node=>node.remove());
+  doc.querySelectorAll('header.sh,.sh-skip,footer.site-footer').forEach(node=>node.remove());
   // Kit 0.8.0 draws every chart twice, phone and desk, with the same figures (the kit's paired()
   // refuses a pair that differs): the desk drawing alone stands for the chart, as the one SVG did.
   doc.querySelectorAll('svg[data-ek-drawing="phone"]').forEach(node=>node.remove());

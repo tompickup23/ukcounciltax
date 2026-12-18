@@ -622,7 +622,7 @@ table.data thead th:first-child { left: 0; z-index: 3; }
 @media print {
   :root, :root[data-theme] { color-scheme: light; --bg: white; --bg-subtle: white; --bg-card: white; --text: black; --text-muted: black; --text-faint: black; --accent: black; --border: gray; --border-strong: gray; --accent-wash: white; }
   body { font-size: 10pt; background: white; color: black; }
-  .site-header-bar, .mobile-drawer, .site-footer, .site-search, .skip-link, .view-actions, .table-actions, .table-controls, [data-sort-note], [data-comparison-form], .band-tabs, .action-links, .page-contents { display: none !important; }
+  .sh, .sh-skip, .mobile-drawer, .site-footer, .site-search, .skip-link, .view-actions, .table-actions, .table-controls, [data-sort-note], [data-comparison-form], .band-tabs, .action-links, .page-contents { display: none !important; }
   .shell { max-width: none; width: 100%; padding: 0; }
   main { padding: 0; }
   .card, .fact, figure { box-shadow: none; break-inside: avoid; }

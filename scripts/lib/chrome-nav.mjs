@@ -1,10 +1,13 @@
 /**
  * The W5 navigation gates (D8 option B, decided 19 November 2026), run by
  * scripts/check-dist.mjs over every built page and by tests/chrome-nav.test.ts
- * over markup built to fail:
+ * over markup built to fail. Since kit 0.9.0 the header is the kit's site-header part
+ * (<header class="sh">) and the sister sites are the kit's family block:
  *   * the header and footer carry data-pagefind-ignore
  *   * the header holds fewer than 20 distinct destinations, a "More" menu and
- *     a phone drawer as <details>, and a "Game" pill named "Budget game"
+ *     a phone drawer as <details>, and a direct "Budget game" link (the phone row's
+ *     "Game" pill repeated that link; the kit draws the direct links once)
+ *   * the family block names the publisher (Tom's decision of 17 December 2026)
  *   * every page carries the same header and footer destinations as the homepage
  *   * every route the header or footer held before W5 is in the new header or
  *     footer, and every route that left the header is in the footer
@@ -38,24 +41,27 @@ const local = (list) => list.filter((h) => h.startsWith("/"));
 /** The parts of one page's header and footer the gates read. */
 export function chromeParts(page) {
   const html = strip(page);
-  const bar = element(html, /<div\b[^>]*class="site-header-bar\b/) ?? "";
+  const bar = element(html, /<header\b[^>]*class="sh"/) ?? "";
   const footer = element(html, /<footer\b[^>]*class="site-footer\b/) ?? "";
-  const sisters = element(footer, /<section\b[^>]*data-sister-sites\b/) ?? "";
+  const family = element(footer, /<div\b[^>]*data-sister-sites\b/) ?? "";
+  // The publisher line's link (rel="author") is not a sister site.
+  const sisters = family.replace(/<a\b[^>]*\srel="author"[^>]*>[\s\S]*?<\/a>/g, "");
   const cols = element(footer, /<nav\b[^>]*class="footer-cols\b/) ?? "";
   return {
     hasHeader: Boolean(bar),
     hasFooter: Boolean(footer),
-    headerCount: (html.match(/<div\b[^>]*class="site-header-bar\b/g) ?? []).length,
+    headerCount: (html.match(/<header\b[^>]*class="sh"/g) ?? []).length,
     footerCount: (html.match(/<footer\b[^>]*class="site-footer\b/g) ?? []).length,
-    headerIgnored: /^<div\b[^>]*\sdata-pagefind-ignore\b/.test(bar),
+    headerIgnored: /^<header\b[^>]*\sdata-pagefind-ignore\b/.test(bar),
     footerIgnored: /^<footer\b[^>]*\sdata-pagefind-ignore\b/.test(footer),
     headerAnchors: hrefs(bar).length,
     header: [...new Set(local(hrefs(bar)))],
     footer: [...new Set(local(hrefs(cols)))],
     sisters: hrefs(sisters),
-    more: /<details\b[^>]*\sdata-nav-more\b/.test(bar),
-    drawer: /<details\b[^>]*\sdata-site-drawer\b/.test(bar),
-    gamePill: /<a\b[^>]*class="header-pill header-pill-solid"[^>]*\saria-label="Budget game"[^>]*>Game<\/a>/.test(bar),
+    more: /<details\b[^>]*class="sh-sec"[^>]*>\s*<summary>More\b/.test(bar),
+    drawer: /<details\b[^>]*class="sh-drawer"/.test(bar),
+    gameLink: /<li class="sh-item"><a href="\/tools\/budget\/"[^>]*>Budget game<\/a>/.test(bar),
+    publisher: /<p class="ek-family-sign">Published by <a href="https:\/\/tompickup\.co\.uk\/" rel="author">Tom Pickup<\/a><\/p>/.test(family),
   };
 }
 
@@ -85,7 +91,8 @@ export function referenceProblems(home, { years, sisters }) {
   if (home.header.length >= 20) problems.push(`the header holds ${home.header.length} destinations, not fewer than 20`);
   if (!home.more) problems.push("the header has no More menu as a details element");
   if (!home.drawer) problems.push("the header has no phone drawer as a details element");
-  if (!home.gamePill) problems.push("the header has no Game pill named Budget game");
+  if (!home.gameLink) problems.push("the header has no direct Budget game link");
+  if (!home.publisher) problems.push("the family block does not name the publisher");
   const header = new Set(home.header);
   const all = new Set([...home.header, ...home.footer]);
   for (const route of routesBeforeW5(years)) {

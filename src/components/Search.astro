@@ -3,11 +3,13 @@
  * Native dialog and lazy Pagefind pattern adapted from UK Elections. The header
  * styles the trigger through triggerClass; the phone drawer's own search link
  * ([data-search-drawer]) opens the same dialog. Without JavaScript both go to /councils/.
+ * With trigger={false} the page draws no Search link of its own: the kit header's door links
+ * carry data-search-drawer and open this dialog (kit 0.9.0, 17 December 2026).
  */
-interface Props { triggerClass?: string }
-const { triggerClass } = Astro.props;
+interface Props { triggerClass?: string; trigger?: boolean }
+const { triggerClass, trigger = true } = Astro.props;
 ---
-<a href="/councils/" class:list={["search-trigger", triggerClass ?? "button secondary"]} data-search-open aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg> Search</a>
+{trigger && <a href="/councils/" class:list={["search-trigger", triggerClass ?? "button secondary"]} data-search-open aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg> Search</a>}
 <dialog class="site-search" aria-labelledby="search-title" data-site-search data-pagefind-ignore>
   <form method="dialog"><button class="button secondary" aria-label="Close search">Close</button></form>
   <h2 id="search-title">Search UK Council Tax</h2>
@@ -29,7 +31,7 @@ const { triggerClass } = Astro.props;
   import { pageTypeLabel } from "../lib/page-type";
   type Hit = {data: () => Promise<{url: string; meta: {title?: string; type?: string}; excerpt: string}>};
   type Index = {destroy: () => Promise<void>; search: (term: string) => Promise<{results: Hit[]}>};
-  const trigger = document.querySelector<HTMLAnchorElement>('[data-search-open]')!;
+  const trigger = document.querySelector<HTMLAnchorElement>('[data-search-open]');
   const dialog = document.querySelector<HTMLDialogElement>('[data-site-search]')!;
   const input = dialog.querySelector<HTMLInputElement>('input')!;
   const status = dialog.querySelector<HTMLElement>('[data-search-status]')!;
@@ -146,7 +148,7 @@ const { triggerClass } = Astro.props;
     }
   }
   function open() {focusBefore = document.activeElement as HTMLElement; dialog.showModal(); input.focus(); if (input.value) void search();}
-  trigger.addEventListener('click', event => {event.preventDefault(); open();});
+  trigger?.addEventListener('click', event => {event.preventDefault(); open();});
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-search-drawer]')) link.addEventListener('click', event => {
     event.preventDefault(); link.closest('details')?.removeAttribute('open'); open();
     focusBefore = link.closest('details')?.querySelector('summary') ?? focusBefore;

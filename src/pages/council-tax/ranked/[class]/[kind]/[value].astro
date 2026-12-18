@@ -1,0 +1,53 @@
+---
+/**
+ * One scope of a ranked Band D league (kit 0.9.2, the league part): the councils of one type in
+ * one region, or the councils either side of one council in its type. Ranks within a region are
+ * among that region's councils of the same type; either side keeps each council's rank in the
+ * whole type. Built from the same league as the type's page (src/lib/league-data.ts).
+ */
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../../../components/Breadcrumbs.astro';
+import PageSources from '../../../../../components/PageSources.astro';
+import LeagueBlock from '../../../../../components/league/LeagueBlock.astro';
+import '../../../../../styles/league.css';
+import {CURRENT_YEAR, yearLabel} from '../../../../../lib/council-tax';
+import {leagueScopePages, type LeagueClass} from '../../../../../lib/league-data';
+import {rankingMethod} from '../../../../../lib/ranking-page';
+import {sentenceCase} from '../../../../../lib/rankings';
+import {rankingPath} from '../../../../../lib/paths';
+import {councilTaxSource, tableName, type SourceRef} from '../../../../../lib/sources';
+import {buildOg} from '../../../../../lib/og';
+import {withArticle, type LeaguePage} from '../../../../../vendor/estate-kit/dist/src/league/index.js';
+
+export function getStaticPaths() {
+  return leagueScopePages().map(({cls, page}) => {
+    const [kind, value] = page.path.slice(rankingPath(cls.slug).length).replace(/\/$/, '').split('/');
+    return {params: {class: cls.slug, kind, value}, props: {cls, page}};
+  });
+}
+const {cls, page} = Astro.props as {cls: LeagueClass; page: LeaguePage};
+const year = yearLabel(CURRENT_YEAR);
+const table = cls.slug === 'county-councils' ? 'Table_8b' : 'Table_9';
+const ref: SourceRef = {...councilTaxSource(CURRENT_YEAR, table, rankingMethod), short: `Council tax levels ${year}, ${tableName(table)}`};
+const label = page.scope.kind === 'near' ? `Either side of ${page.scope.name}` : page.scope.name;
+// The site's own description: what, where, which year, which table. Kit 0.9.2's page.description
+// is under 160 characters, but its either side text names neither the year nor the MHCLG table,
+// and its region text no table, which the site's data rules ask every page to say.
+const county = cls.slug === 'county-councils';
+const basis = county ? 'own Band D' : 'area Band D';
+const description = page.scope.kind === 'near'
+  ? `${page.scope.name} and the ${cls.label} ranked either side of it by ${basis}, ${year}, lowest first. MHCLG ${tableName(table)}.`
+  : `${sentenceCase(cls.label)} in ${withArticle(page.scope.name)} ranked by ${basis}, ${year}, lowest first. MHCLG ${tableName(table)}.`;
+---
+<BaseLayout title={page.title} description={description} path={page.path} ogImage={buildOg && page.og ? page.og.href : undefined} ogImageAlt={buildOg && page.og ? page.og.card.alt : undefined}>
+  {/* One H1, the league head's own scope title, and the head joins the header band (decision of
+      18 December 2026). The visible trail moves under the table, where it does not push the
+      first row down; the JSON-LD trail is BaseLayout's, from the path, and is unchanged. The
+      league block is kept out of the search index, so the title is given to it here. */}
+  <LeagueBlock cls={cls} page={page} pageTitle />
+  <div class="league-page-trail" data-pagefind-meta={`title:${page.title}`}>
+    <Breadcrumbs items={[{label:'Council tax',href:'/council-tax/'},{label:'Ranked',href:'/council-tax/ranked/'},{label:sentenceCase(cls.label),href:rankingPath(cls.slug)},{label}]} />
+  </div>
+  <PageSources entries={[{key: 'ranking', label: page.title, method: rankingMethod, sources: [ref]}]} />
+  <p><a href={rankingPath(cls.slug)}>All {cls.label} ranked by Band D</a>.</p>
+</BaseLayout>

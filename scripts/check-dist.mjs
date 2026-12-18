@@ -310,8 +310,11 @@ if (seenUnique.size !== 69) failures.push(`expected 69 listed self canonical pag
 // C6 adds two from 2027-28: the levels day page and precept day.
 // The town league table adds 642: the hub, 9 regions, 91 counties and 541 constituencies.
 // The league tables (18 November 2026) split seven long region tables into parts: 11 more pages.
+// Kit 0.9.0's league part (17 December 2026) adds 335 ranked Band D scope pages: 18 regions within
+// the three billing types outside London, and either side of each of the 317 ranked councils.
 const TOWN_PARTS = 11;
-if (pages !== 1749 + LEVELS_EXTRA + TOWN_PARTS) failures.push(`expected ${1749 + LEVELS_EXTRA + TOWN_PARTS} HTML pages, found ${pages}`);
+const LEAGUE_SCOPES = 335;
+if (pages !== 1749 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES) failures.push(`expected ${1749 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES} HTML pages, found ${pages}`);
 if (parishPagesChecked !== 214) failures.push(`A3 stop: ${parishPagesChecked} parish pages, expected 214`);
 if (networkPopulation !== 294 || networkElection !== 71) failures.push(`A3 stop: network figure counts ${networkPopulation} and ${networkElection}, expected 294 and 71`);
 if (paymentLinks !== 263 || paymentAbsent !== 33) failures.push(`A3 stop: payment coverage ${paymentLinks} linked and ${paymentAbsent} absent, expected 263 and 33`);
@@ -405,7 +408,7 @@ const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 if (locs.length === 0) failures.push("sitemap.xml lists no URL");
 const sitemapEntries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
 const today = new Date().toISOString().slice(0, 10);
-if (sitemapEntries.length !== 1748 + LEVELS_EXTRA + TOWN_PARTS || locs.length !== 1748 + LEVELS_EXTRA + TOWN_PARTS) failures.push(`expected all ${1748 + LEVELS_EXTRA + TOWN_PARTS} sitemap entries, found ${sitemapEntries.length}`);
+if (sitemapEntries.length !== 1748 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES || locs.length !== 1748 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES) failures.push(`expected all ${1748 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES} sitemap entries, found ${sitemapEntries.length}`);
 for (const entry of sitemapEntries) {
   const dates = [...entry.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map(match => match[1]);
   if (dates.length !== 1 || !/^\d{4}-\d{2}-\d{2}$/.test(dates[0]) || Number.isNaN(Date.parse(dates[0])) || dates[0] > today) failures.push(`invalid or future sitemap lastmod: ${entry}`);
@@ -584,6 +587,42 @@ for (const problem of headerProblems(readFileSync(join(DIST, "_headers"), "utf-8
 }
 
 if(gameCounts.available!==287||gameCounts.absent!==9)failures.push(`game coverage ${gameCounts.available} available and ${gameCounts.absent} no return`);
+// The ranked Band D leagues (manager's review of PR 127): no ISO date in what a reader sees or
+// hears on any built league page, and the image links under each table each with its own label.
+// Scripts, styles and attribute values other than accessible names are not reader text (an image
+// address carries its edition date by design).
+{
+  const RANKED = join(DIST, 'council-tax', 'ranked');
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(dir, e.name)) : e.name === 'index.html' ? [join(dir, e.name)] : []);
+  let leaguePages = 0;
+  for (const file of existsSync(RANKED) ? walk(RANKED) : []) {
+    const html = readFileSync(file, 'utf8');
+    if (!html.includes('class="ek-lt')) continue;
+    leaguePages++;
+    const body = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ');
+    const said = [...body.matchAll(/\s(?:aria-label|title|alt)="([^"]*)"/g)].map((m) => m[1]).join(' ');
+    const iso = /\b\d{4}-\d{2}-\d{2}\b/.exec(`${body.replace(/<[^>]+>/g, ' ')} ${said}`);
+    const where = file.slice(DIST.length);
+    if (iso) failures.push(`league page shows an ISO date (${iso[0]}): ${where}`);
+    const imgs = /<p class="ek-lt-imgs">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
+    const labels = [...imgs.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]);
+    if (new Set(labels).size !== labels.length) failures.push(`league page image links share a label: ${where}: ${labels.join('; ')}`);
+    // One H1 per league page (decision of 18 December 2026). On a region or either side page it is
+    // the league head's scope title, which names the scope as the trail's last item does, and the
+    // head opens the page directly beneath the header band, joined to it.
+    const h1 = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
+    if (h1.length !== 1) failures.push(`league page has ${h1.length} H1s, not one: ${where}`);
+    const scoped = /\/(region|near)\/[^/]+\/index\.html$/.test(file);
+    if (scoped && h1.length === 1) {
+      const last = /<span aria-current="page"[^>]*>([^<]*)<\/span>\s*<\/li>\s*<\/ol>\s*<\/nav>/.exec(html)?.[1] ?? '';
+      const scope = last.replace(/^Either side of /, '');
+      if (!scope || !h1[0].includes(scope)) failures.push(`league scope page H1 "${h1[0]}" does not name its scope "${scope}": ${where}`);
+      if (!/<h1 class="ek-lt-title"/.test(html)) failures.push(`league scope page H1 is not the league head's title: ${where}`);
+      if (!/<main\b[^>]*>\s*<div class="league-block"[^>]*>\s*<section class="ek-lt"[^>]* data-ek-under-band/.test(html)) failures.push(`league scope page does not open with the league head joined to the header band: ${where}`);
+    }
+  }
+  if (leaguePages !== 340) failures.push(`expected 340 built league pages (5 types and ${LEAGUE_SCOPES} scope pages), found ${leaguePages}`);
+}
 failures.push(...gameHeaderProblem(readFileSync(join(process.cwd(),'public/_headers'),'utf8')));
 if (failures.length) {
   console.error(`dist check: ${failures.length} failures\n${failures.map((f) => `  ${f}`).join("\n")}`);

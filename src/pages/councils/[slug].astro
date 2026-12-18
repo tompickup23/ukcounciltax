@@ -1,4 +1,5 @@
 ---
+import {nearPath} from '../../lib/league-data';
 /** Published charges, histories, precept context and links for one billing authority. */
 import {councilTaxLink, councilLinksSource} from '../../lib/council-links';
 import {national} from '../../lib/national-data';
@@ -78,6 +79,8 @@ const charts = profileChartOptions(council.slug);
 const paymentLink = councilTaxLink(council.gss);
 const rankType = classFor(tax.classCode)!;
 const classRanks = rankClass(current, rankType);
+// The councils either side of this one in its type (kit 0.9.0 league part, src/lib/league-data.ts).
+const nearView = classRanks ? nearPath(rankType, council.slug) : null;
 const position = classRanks?.find(row => row.gss === council.gss);
 const name = tax.name;
 const year = yearLabel(CURRENT_YEAR);
@@ -282,7 +285,7 @@ const {title, description} = councilMetadata({name, currentPence: Math.round(ban
       </div>
       {position && classRanks && <div class="fact" data-fact data-class-position>
         <p>Within {rankType.label} in {year}: {name} is {positionWords(position.areaPosition, position.areaTied)} of {classRanks.length} for area Band D and {positionWords(position.ownPosition, position.ownTied)} of {classRanks.length} for the council's own Band D, counted from the lowest.</p>
-        <p><a href={rankingPath(rankType.slug)}>All {rankType.label} ranked by Band D</a>.</p>
+        <p><a href={rankingPath(rankType.slug)}>All {rankType.label} ranked by Band D</a>{nearView && <>, or <a href={nearView}>the {rankType.label} either side of {name}</a></>}.</p>
         {tax.notes.length > 0 && <p>MHCLG publishes a note on this figure; it is under the band table.</p>}
         <RecordLine entry="council-position" method="Positions calculated from the published figures" sources={[refs.position]} />
       </div>}

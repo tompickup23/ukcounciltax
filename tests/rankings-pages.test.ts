@@ -6,12 +6,16 @@ import {rankingClasses} from '../src/lib/ranking-page';
 const read = (path:string) => readFileSync(`dist${path}index.html`,'utf8');
 const text = (html:string) => html.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').replace(/&#39;|&#x27;/g,"'").replace(/&amp;/g,'&').trim();
 const rows = (html:string) => [...(html.match(/<tbody[^>]*>([\s\S]*?)<\/tbody>/)?.[1] ?? '').matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/g)].map(r=>r[0]);
+// The class pages draw the kit's league part (kit 0.9.0): one row per council, id="council-<slug or GSS>".
+const leagueRows = (html:string) => [...html.matchAll(/<tr id="council-[^"]+"[\s\S]*?<\/tr>/g)].map(r=>r[0]);
+// A row's printed rank on a measure (0 area or the county's own, 1 own share): "21" or "=21" for a shared place.
+const rank = (row:string, i:number) => { const m = row.match(new RegExp(`data-i="${i}" data-rk="(\\d+)"[^>]*><span class="ek-lt-rn">(<span aria-hidden="true">=</span>)?`)); return m ? `${m[2] ? '=' : ''}${m[1]}` : null; };
 
 describe.skipIf(!existsSync('dist/council-tax/ranked/index.html'))('built class ranking pages', () => {
   it('has six pages, exact class counts, one matching heading and resolving profile links', () => {
     for (const [index,cls] of rankingClasses.entries()) {
       const html=read(`/council-tax/ranked/${cls.slug}/`);
-      expect(rows(html)).toHaveLength([164,63,36,33,21][index]);
+      expect(leagueRows(html)).toHaveLength([164,63,36,33,21][index]);
       const headings=[...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)]; expect(headings).toHaveLength(1);
       expect(text(headings[0][1])).toBe(text(html.match(/<title>(.*?)<\/title>/)![1]).replace(' | UK Council Tax',''));
       expect(text(html).toLowerCase()).not.toMatch(/\b(?:cheapest|most expensive|best|worst)\b/);
@@ -20,13 +24,17 @@ describe.skipIf(!existsSync('dist/council-tax/ranked/index.html'))('built class 
     const index=read('/council-tax/ranked/'); expect(rows(index)).toHaveLength(5); expect([...index.matchAll(/<h1\b/g)]).toHaveLength(1);
   });
   it('prints unitary extremes, the tied positions and Lewes with its published note', () => {
-    const unitary=rows(read('/council-tax/ranked/unitary-authorities/')).map(text);
-    expect(unitary[0]).toMatch(/^1 Windsor and Maidenhead.*£1,952.62/);
-    expect(unitary.at(-1)).toMatch(/^63 Dorset.*£2,765.02/);
-    const shire=rows(read('/council-tax/ranked/shire-districts/')).map(text);
-    expect(shire[20]).toMatch(/^21= Havant.*116=/); expect(shire[21]).toMatch(/^21= Rushmoor.*116=/); expect(shire[22]).toMatch(/^23 /);
-    expect(shire.at(-1)).toContain('164 Lewes'); expect(shire.at(-1)).toContain('note ad');
-    expect(shire.at(-1)).toContain('pending approval subject to a full council decision on 26 March 2026');
+    // Replaces the old table's "21= Havant ... 116=" text: the league part prints a shared place
+    // as "=21" with "(shared)" for a screen reader; the positions are the same (tests/league-ranks.test.ts).
+    const unitary=leagueRows(read('/council-tax/ranked/unitary-authorities/'));
+    expect(rank(unitary[0],0)).toBe('1'); expect(text(unitary[0])).toMatch(/Windsor and Maidenhead.*1,952\.62/);
+    expect(rank(unitary.at(-1)!,0)).toBe('63'); expect(text(unitary.at(-1)!)).toMatch(/Dorset.*2,765\.02/);
+    const shire=leagueRows(read('/council-tax/ranked/shire-districts/'));
+    expect(text(shire[20])).toContain('Havant'); expect([rank(shire[20],0),rank(shire[20],1)]).toEqual(['=21','=116']);
+    expect(text(shire[21])).toContain('Rushmoor'); expect([rank(shire[21],0),rank(shire[21],1)]).toEqual(['=21','=116']);
+    expect(rank(shire[22],0)).toBe('23');
+    expect(text(shire.at(-1)!)).toContain('Lewes'); expect(rank(shire.at(-1)!,0)).toBe('164'); expect(text(shire.at(-1)!)).toContain('Note ad');
+    expect(text(shire.at(-1)!)).toContain('pending approval subject to a full council decision on 26 March 2026');
     for(const [index,cls] of rankingClasses.entries()) {
       const html=read(`/council-tax/ranked/${cls.slug}/`);
       const noted=new Set([...html.matchAll(/id="note-([^-]+)-[^" ]+"/g)].map(match=>match[1]));

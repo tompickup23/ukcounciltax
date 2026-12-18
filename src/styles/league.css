@@ -98,3 +98,9 @@ table.league thead .lg-range { vertical-align: bottom; }
   table.league thead th { position: static !important; }
   .league-wrap { overflow: visible !important; }
 }
+
+/* A region or either side page opens with the league head directly beneath the header band
+   (data-ek-under-band, 18 December 2026): no gap above it, so the head joins the band and the
+   first row starts as high as the kit allows. The visible trail sits under the table. */
+main.shell:has(> .league-block[data-league-page-title]:first-child) { padding-top: 0; }
+.league-page-trail { margin-top: var(--space-lg); }

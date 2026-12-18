@@ -1,6 +1,6 @@
 ---
 /**
- * One ranked Band D league from the Estate Kit's league part (kit 0.9.0), for one scope page.
+ * One ranked Band D league from the Estate Kit's league part (kit 0.9.2), for one scope page.
  * Tom's decisions of 17 December 2026: names are links in the text colour, no fold, sort marks
  * on every heading, the pinned place shared through estate:place. Share images are linked only
  * in the BUILD_OG=1 pass, which is the pass that writes them, like the site's other share images.
@@ -14,11 +14,7 @@ interface Props { cls: LeagueClass; page: LeaguePage; level?: 2 | 3 }
 const { cls, page, level = 2 } = Astro.props;
 const league = classLeaguePages(cls)!;
 const shown: LeaguePage = buildOg ? page : { ...page, images: [] };
-// Kit 0.9.0 fault: the table's scroll region takes the same name as the league's section
-// (both aria-labelledby the heading), which axe reports as a duplicate landmark. Name it apart.
-const html = leaguePageHtml(league.data, shown, { level, cut: 10 })
-  .replace(/(<div class="ek-lt-scroll" role="region") aria-labelledby="[^"]+"/, `$1 aria-label="${page.title.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}, the table"`);
-if (!html.includes('aria-label="') || /class="ek-lt-scroll" role="region" aria-labelledby/.test(html)) throw new Error("LeagueBlock: the kit's scroll region markup changed; recheck the landmark name");
+const html = leaguePageHtml(league.data, shown, { level, cut: 10 });
 ---
 <div class="league-block" data-pagefind-ignore>
   <Fragment set:html={html} />

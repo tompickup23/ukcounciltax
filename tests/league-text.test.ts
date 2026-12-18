@@ -78,6 +78,13 @@ describe("the ranked Band D leagues, reader text", () => {
       expect(bad).toEqual([]);
     });
 
+    it(`${cls.slug}: the table's scroll region has a name of its own (axe landmark-unique)`, () => {
+      const html = leagueBlockHtml(league.data, league.pages[0]);
+      const region = /class="ek-lt-scroll" role="region" ([^>]*)>/.exec(html)?.[1] ?? "";
+      expect(region).not.toContain("aria-labelledby");
+      expect(region).toContain(`aria-label="${league.pages[0].title.replace(/&/g, "&amp;")}, the table"`);
+    });
+
     it(`${cls.slug}: each Band D measure is a dot on the whole type's scale, not a bar from zero`, () => {
       for (const col of league.data.columns.filter((c) => c.kind === "money")) {
         const vals = league.data.rows.map((r) => r.cells[col.key]).filter((v): v is number => typeof v === "number");

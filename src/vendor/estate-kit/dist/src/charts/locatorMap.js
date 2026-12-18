@@ -15,14 +15,15 @@
  * classes; a quantity ramp is one hue ordered by lightness. Classes are fixed by the
  * caller's breaks, so a colour means the same value on every map that shares them.
  */
-import { geoMercator, geoPath } from "d3-geo";
+import { geoPath } from "d3-geo";
 import { skin, tokens, SKIN_KEYS } from "../../generated/tokens.js";
 import { esc, n2, textWidth, wrapLabel } from "./canvas.js";
 import { frame, paired, shareOf, shareTransform } from "./frame.js";
 import { gutterLabels, leaderAnchor, lockedWidth, placePlates, polylineObstacles, segmentHitsBox, segmentsCross } from "./grammar/index.js";
 import { tableTwin } from "./table.js";
 import { currentFigures, formatValue } from "../figures/figures.js";
-import { rewind, pole } from "./grammar/geo.js";
+import { pole, prepare, rampSteps } from "./grammar/geo.js";
+import { gridProjection } from "./grammar/gridProjection.js";
 /** The skin whose accent ramp a map draws, or none for the estate ramp. Throws for an accent ramp a site does not have. */
 export function rampSite(ramp, site) {
     if (!ramp || ramp === "estate")
@@ -52,7 +53,9 @@ function drawLocatorMap(o) {
     const set = currentFigures(o.set);
     if (!o.boundaryCredit)
         throw new Error("a map needs the boundary licence line in boundaryCredit");
-    const areas = o.areas.map(rewind);
+    // British National Grid (0.10.0, Tom's decision 1): grid metres as given, longitude and
+    // latitude projected onto the grid; rings are rewound only for d3's spherical paths.
+    const areas = prepare(o.areas);
     const focus = areas.find((a) => a.properties.code === o.focus);
     if (!focus)
         throw new Error(`${o.focus}: the focus is not among the areas`);
@@ -102,10 +105,20 @@ function drawLocatorMap(o) {
         w: fr.plot.w - (keyW ? keyW + 24 : 0),
         h: tpl.H ? fr.plot.h - (beside ? 0 : keyH + 20 + restH) : Math.round(fr.plot.w * 0.8)
     };
-    // The map panel: always the estate ground, as UKD draws every map. The projection fits the
-    // place itself with a margin, as UKD's focus frames do, so a large neighbour cannot shrink
-    // it to a corner; neighbours run to the panel edge and are cut there.
-    canvas.rect(P.x, P.y, P.w, P.h, R.ground, `rx="${tokens.radius["radius-sm"].replace("px", "")}"`);
+    // Where the map sits (0.10.0, Tom's decision 2): an inline drawing on the page surface, its
+    // classes the site's --map-1 to --map-7 in each scheme; a card keeps the estate ground band,
+    // as UKD draws every map, with the ramp drawn for it. The projection fits the place itself
+    // with a margin, as UKD's focus frames do, so a large neighbour cannot shrink it to a
+    // corner; neighbours run to the panel edge and are cut there.
+    const surface = !tpl.card;
+    const steps = rampSteps(ramp.length, tokens.map.steps);
+    const pal = surface
+        ? { fill: (cls) => canvas.paint({ fill: cls === null ? "map-na" : `map-${steps[cls] + 1}` }), edge: canvas.paint({ stroke: bg }), ground: bg, ink: "text", muted: "text-muted" }
+        : { fill: (cls) => `fill="${cls === null ? R.na : ramp[cls]}"`, edge: `stroke="${R.ground}"`, ground: R.ground, ink: R.ink, muted: R.muted };
+    const paintFill = (c) => (c.startsWith("#") ? `fill="${c}"` : canvas.paint({ fill: c }));
+    const paintStroke = (c) => (c.startsWith("#") ? `stroke="${c}"` : canvas.paint({ stroke: c }));
+    if (!surface)
+        canvas.rect(P.x, P.y, P.w, P.h, R.ground, `rx="${tokens.radius["radius-sm"].replace("px", "")}"`);
     // Plate sizes depend on text only, so they are known before the projection. Locked
     // across editions: a plate is as wide as the widest value it holds in any of them.
     const valueOf = (code) => (figs[code] ? set.show(o.values[code]) : "no figure");
@@ -125,11 +138,11 @@ function drawLocatorMap(o) {
         // All the areas fill the panel, unless that leaves the place under a third of it either
         // way; then the projection fits the place with UKD's margins and the neighbours are cut.
         const pad = Math.max(12, M.w * 0.03);
-        let proj = geoMercator().fitExtent([[M.x + pad, M.y + pad], [M.x + M.w - pad, M.y + M.h - pad]], { type: "FeatureCollection", features: areas });
+        let proj = gridProjection(areas, [[M.x + pad, M.y + pad], [M.x + M.w - pad, M.y + M.h - pad]]);
         const [[fx0, fy0], [fx1, fy1]] = geoPath(proj).bounds(focus);
         if ((fx1 - fx0) / M.w < 1 / 3 && (fy1 - fy0) / M.h < 1 / 3) {
             const inset = tpl.key === "inline" ? [0.2, 0.17] : [0.26, 0.2];
-            proj = geoMercator().fitExtent([[M.x + M.w * inset[0], M.y + M.h * inset[1]], [M.x + M.w * (1 - inset[0]), M.y + M.h * (1 - inset[1])]], focus);
+            proj = gridProjection(areas, [[M.x + M.w * inset[0], M.y + M.h * inset[1]], [M.x + M.w * (1 - inset[0]), M.y + M.h * (1 - inset[1])]], focus);
         }
         const cands = areas.map((a) => ({ ...plate(a), pole: pole(a, proj, P) }));
         cands.sort((p, q) => Number(q.isFocus) - Number(p.isFocus) || q.pole.r - p.pole.r);
@@ -180,7 +193,7 @@ function drawLocatorMap(o) {
                 L = withGutters;
         }
     }
-    const path = geoPath(L.proj);
+    const path = geoPath(L.proj).digits(1);
     if (o.id !== undefined && !/^[A-Za-z][A-Za-z0-9_-]*$/.test(o.id))
         throw new Error("a LocatorMap id uses letters, digits, underscores and hyphens, starting with a letter");
     const idKey = esc(o.id ?? o.focus);
@@ -192,41 +205,39 @@ function drawLocatorMap(o) {
         share.projection = { scale: L.proj.scale(), translate: L.proj.translate() };
     const placedAt = share?.role === "use" ? shareTransform(share.from, L.proj) : undefined;
     const geoId = (i) => `ek-geo-${idKey}-${i}`;
-    const naId = `ek-na-${idKey}-${tpl.key}`;
-    canvas.mark("focus outline", R.ink, [R.ground]);
-    // The phone's placed shapes are shrunk by the transform, so their stripe is scaled back up.
-    const na = (scale, id) => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="${scale}rotate(45)"><rect width="8" height="8" fill="${R.na}"/><rect width="2.5" height="8" fill="${R.naStripe}"/></pattern>`;
+    canvas.mark("focus outline", pal.ink, [pal.ground]);
+    // An area with no figure is one quiet fill (0.10.0), never a stripe: the standard keeps a
+    // hatch for a second variable only.
     const shared = share?.role === "define" ? areas.map((a, i) => `<path id="${geoId(i)}" d="${path(a) ?? ""}" vector-effect="non-scaling-stroke"/>`).join("") : "";
-    canvas.add(`<defs>${na("", naId)}${placedAt ? na(`scale(${n2(1 / placedAt.k)}) `, `${naId}-geo`) : ""}<clipPath id="${clipId}"><rect x="${n2(P.x)}" y="${n2(P.y)}" width="${n2(P.w)}" height="${n2(P.h)}" rx="${tokens.radius["radius-sm"].replace("px", "")}"/></clipPath>${shared}</defs>`);
+    canvas.add(`<defs><clipPath id="${clipId}"><rect x="${n2(P.x)}" y="${n2(P.y)}" width="${n2(P.w)}" height="${n2(P.h)}" rx="${tokens.radius["radius-sm"].replace("px", "")}"/></clipPath>${shared}</defs>`);
     canvas.add(`<g class="ek-map" clip-path="url(#${clipId})">`);
     if (placedAt)
         canvas.add(`<g ${placedAt.attr}>`);
     for (const [i, a] of areas.entries()) {
         const code = a.properties.code;
         const f = figs[code];
-        const fill = f ? ramp[classOf(f.value)] : `url(#${naId}${placedAt ? "-geo" : ""})`;
         const shape = share ? `use href="#${geoId(i)}"` : `path d="${path(a) ?? ""}"`;
-        canvas.add(`<${shape} fill="${fill}" stroke="${R.ground}" stroke-width="2" stroke-linejoin="round" data-ek-area="${esc(code)}"${f ? ` data-ek-class="${classOf(f.value)}"` : ' data-ek-na=""'}><title>${esc(`${a.properties.name}: ${f ? set.show(o.values[code]) : "no figure"}`)}</title></${share ? "use" : "path"}>`);
+        canvas.add(`<${shape} ${pal.fill(f ? classOf(f.value) : null)} ${pal.edge} stroke-width="2" stroke-linejoin="round" data-ek-area="${esc(code)}"${f ? ` data-ek-class="${classOf(f.value)}"` : ' data-ek-na=""'}><title>${esc(`${a.properties.name}: ${f ? set.show(o.values[code]) : "no figure"}`)}</title></${share ? "use" : "path"}>`);
     }
     const fi = areas.indexOf(focus);
     const outline = share ? `use href="#${geoId(fi)}"` : `path d="${path(focus) ?? ""}"`;
-    canvas.add(`<${outline} fill="none" stroke="${R.ground}" stroke-width="7" stroke-linejoin="round"/><${outline} fill="none" stroke="${R.ink}" stroke-width="3.5" stroke-linejoin="round" data-ek-focus="${esc(o.focus)}"/>`);
+    canvas.add(`<${outline} fill="none" ${pal.edge} stroke-width="7" stroke-linejoin="round"/><${outline} fill="none" ${paintStroke(pal.ink)} stroke-width="3.5" stroke-linejoin="round" data-ek-focus="${esc(o.focus)}"/>`);
     if (placedAt)
         canvas.add(`</g>`);
     canvas.add(`</g>`);
     const drawPlate = (c, x, y, extra = "") => {
-        canvas.add(`<rect x="${n2(x)}" y="${n2(y)}" width="${n2(c.w)}" height="${n2(c.h)}" rx="4" fill="${R.ground}" fill-opacity="0.92"${c.isFocus ? ` stroke="${R.ink}" stroke-width="1.5"` : ""} data-ek-plate="${esc(c.code)}"${extra}/>`);
-        canvas.text(x + c.pad, y + c.pad + c.ns * 0.85, c.a.properties.name, { size: c.ns, weight: 600, family: c.nameFamily, fill: R.ink, bg: R.ground });
-        canvas.text(x + c.pad, y + c.pad + 4 + c.ns + c.vs * 0.85, valueOf(c.code), { size: c.vs, weight: 600, fill: c.isFocus ? R.ink : R.muted, bg: R.ground, tabular: true });
+        canvas.add(`<rect x="${n2(x)}" y="${n2(y)}" width="${n2(c.w)}" height="${n2(c.h)}" rx="4" ${paintFill(pal.ground)} fill-opacity="0.92"${c.isFocus ? ` ${paintStroke(pal.ink)} stroke-width="1.5"` : ""} data-ek-plate="${esc(c.code)}"${extra}/>`);
+        canvas.text(x + c.pad, y + c.pad + c.ns * 0.85, c.a.properties.name, { size: c.ns, weight: 600, family: c.nameFamily, fill: pal.ink, bg: pal.ground });
+        canvas.text(x + c.pad, y + c.pad + 4 + c.ns + c.vs * 0.85, valueOf(c.code), { size: c.vs, weight: 600, fill: c.isFocus ? pal.ink : pal.muted, bg: pal.ground, tabular: true });
     };
     for (const p of L.placed)
         drawPlate(p.item, p.x, p.y);
     if (L.gutter.length)
-        canvas.mark("gutter leader", R.muted, [R.ground]);
+        canvas.mark("gutter leader", pal.muted, [pal.ground]);
     for (const g of L.gutter) {
         // The leader registers its segment, so no text may sit across it.
         polylineObstacles(canvas, `the leader for ${g.item.a.properties.name}`, [g.a, g.b], 1.25);
-        canvas.add(`<g class="ek-gutter" data-ek-side="${g.side}"><line x1="${n2(g.a.x)}" y1="${n2(g.a.y)}" x2="${n2(g.b.x)}" y2="${n2(g.b.y)}" stroke="${R.muted}" stroke-width="1.25" data-ek-leader="${esc(g.item.code)}"/><circle cx="${n2(g.a.x)}" cy="${n2(g.a.y)}" r="2.5" fill="${R.ink}"/>`);
+        canvas.add(`<g class="ek-gutter" data-ek-side="${g.side}"><line x1="${n2(g.a.x)}" y1="${n2(g.a.y)}" x2="${n2(g.b.x)}" y2="${n2(g.b.y)}" ${paintStroke(pal.muted)} stroke-width="1.25" data-ek-leader="${esc(g.item.code)}"/><circle cx="${n2(g.a.x)}" cy="${n2(g.a.y)}" r="2.5" ${paintFill(pal.ink)}/>`);
         drawPlate(g.item, g.box.x, g.box.y, ` data-ek-gutter="${g.side}"`);
         canvas.add(`</g>`);
     }
@@ -242,14 +253,14 @@ function drawLocatorMap(o) {
     const oneLine = (s, w, size, weight = 400) => wrapLabel(s, w, size, "sans", weight, 1)[0] ?? "";
     canvas.text(keyX0, keyY0 + font.axis, oneLine((firstFig?.name ?? firstFig?.label ?? "").trim(), beside ? keyW : fr.plot.w, font.axis, 600), { size: font.axis, weight: 600, fill: "text-muted", bg });
     const rowsIn = [
-        ...[...ramp].reverse().map((c, i) => [c, labels[ramp.length - 1 - i], edge]),
-        ...(hasNa ? [[`url(#${naId})`, "No figure", edge]] : []),
-        ["none", focus.properties.name, ` ${canvas.paint({ stroke: "text" })} stroke-width="2.5"`]
+        ...ramp.map((_, i) => [pal.fill(i), labels[i], edge]).reverse(),
+        ...(hasNa ? [[pal.fill(null), "No figure", edge]] : []),
+        ['fill="none"', focus.properties.name, ` ${canvas.paint({ stroke: "text" })} stroke-width="2.5"`]
     ];
     const perCol = Math.ceil(rowsIn.length / keyCols);
     rowsIn.forEach(([fill, text, stroke], i) => {
         const kx = keyX0 + Math.floor(i / perCol) * colW, ky = keyY0 + font.axis + 10 + (i % perCol) * rowH;
-        canvas.add(`<rect x="${n2(kx)}" y="${n2(ky + (rowH - sw) / 2)}" width="${n2(sw)}" height="${n2(sw)}" rx="2" fill="${fill}"${stroke}/>`);
+        canvas.add(`<rect x="${n2(kx)}" y="${n2(ky + (rowH - sw) / 2)}" width="${n2(sw)}" height="${n2(sw)}" rx="2" ${fill}${stroke}/>`);
         canvas.obstacle(`the key swatch for ${text}`, { x: kx, y: ky + (rowH - sw) / 2, w: sw, h: sw });
         canvas.text(kx + sw + 10, ky + rowH / 2, oneLine(text, colW - sw - 14, font.label), { size: font.label, fill: "text", bg, baseline: "middle" });
     });

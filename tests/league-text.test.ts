@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { classLeaguePages } from "../src/lib/league-data";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { classLeaguePages, leagueBlockOptions } from "../src/lib/league-data";
 import { rankingClasses } from "../src/lib/ranking-page";
 import { leaguePageHtml as leagueBlockHtml, rangeOf } from "../src/vendor/estate-kit/dist/src/league/index.js";
 
@@ -97,6 +99,57 @@ describe("the ranked Band D leagues, reader text", () => {
       const html = leagueBlockHtml(league.data, league.pages[0]);
       expect(html).toContain("ek-lt-dot");
       expect(html).not.toMatch(/<svg class="ek-lt-bar" [^>]*><rect/);
+    });
+  }
+});
+
+/**
+ * One H1 per league page (decision of 18 December 2026). A type page's H1 is the site's desk
+ * band and the league head's title is an H2. A region or either side page has no H1 of its own:
+ * the league head's scope title is the one H1, and the head joins the header band. The built
+ * pages are held to the same in scripts/check-dist.mjs.
+ */
+const SCOPE_PAGE = join(process.cwd(), "src", "pages", "council-tax", "ranked", "[class]", "[kind]", "[value].astro");
+const TYPE_PAGE = join(process.cwd(), "src", "pages", "council-tax", "ranked", "[class].astro");
+const h1s = (html: string) => [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").trim());
+
+describe("the ranked Band D leagues, one H1 per page", () => {
+  it("the scope page template writes no H1 of its own and draws the league as the page title", () => {
+    const src = readFileSync(SCOPE_PAGE, "utf8");
+    expect(src).not.toMatch(/<h1\b/);
+    expect(src).toMatch(/<LeagueBlock\b[^>]*\bpageTitle\b/);
+    // The league block opens the page: nothing drawn between the layout and the head.
+    expect(src.slice(src.indexOf("<BaseLayout")).replace(/\{\/\*[\s\S]*?\*\/\}/g, "")).toMatch(/^<BaseLayout\b[^>]*>\s*<LeagueBlock\b/);
+  });
+
+  it("the type page keeps its desk band H1, and its league head is an H2", () => {
+    const src = readFileSync(TYPE_PAGE, "utf8");
+    expect(src).toMatch(/<DeskBand\b[^>]*level=\{1\}/);
+    expect(src).not.toMatch(/<LeagueBlock\b[^>]*\bpageTitle\b/);
+  });
+
+  for (const cls of rankingClasses) {
+    const league = classLeaguePages(cls)!;
+    it(`${cls.slug}: every scope page's league head is its one H1, names its scope, and joins the header band`, () => {
+      const bad: string[] = [];
+      for (const page of league.pages) {
+        const scoped = page.scope.kind !== "all";
+        const html = leagueBlockHtml(league.data, page, leagueBlockOptions({ pageTitle: scoped }));
+        const h = h1s(html);
+        if (!scoped) {
+          if (h.length) bad.push(`${page.path}: the type page's league head is an H1`);
+          if (/data-ek-under-band/.test(html)) bad.push(`${page.path}: the type page's league joins the band`);
+          continue;
+        }
+        if (h.length !== 1) { bad.push(`${page.path}: ${h.length} H1s`); continue; }
+        if (h[0] !== page.title) bad.push(`${page.path}: H1 "${h[0]}" is not the page title "${page.title}"`);
+        const name = (page.scope as { name: string }).name;
+        if (!h[0].includes(name)) bad.push(`${page.path}: H1 "${h[0]}" does not name ${name}`);
+        if (page.scope.kind === "near" && !h[0].includes(`either side of ${name}`)) bad.push(`${page.path}: H1 "${h[0]}" does not say either side`);
+        if (!/<section class="ek-lt"[^>]* data-ek-under-band/.test(html)) bad.push(`${page.path}: the head does not join the band`);
+        if (/class="ek-lt-brand"/.test(html)) bad.push(`${page.path}: a second site mark under the band`);
+      }
+      expect(bad).toEqual([]);
     });
   }
 });

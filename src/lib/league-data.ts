@@ -10,7 +10,7 @@
  * compares with the previous edition as the site holds it. Share images: the first ten on the
  * type and region pages, and each council's own place and figure on its page; no bottom images.
  */
-import { assertLeague, leaguePages, longDate, scopesFor, type Cell, type LeagueColumn, type LeagueRow, type LeagueImageRule, type LeaguePage, type LeagueTableData, type ScopeDecl } from "../vendor/estate-kit/dist/src/league/index.js";
+import { assertLeague, leaguePages, longDate, scopesFor, type Cell, type LeagueHtmlOptions, type LeagueColumn, type LeagueRow, type LeagueImageRule, type LeaguePage, type LeagueTableData, type ScopeDecl } from "../vendor/estate-kit/dist/src/league/index.js";
 import { CURRENT_YEAR, PREVIOUS_YEAR, loadYear, yearLabel, type YearFile } from "./council-tax";
 import { rankingClasses, rankingPage } from "./ranking-page";
 import { COUNTY_CLASS, type RankingClass } from "./rankings";
@@ -170,4 +170,17 @@ export function leagueScopePaths(): { cls: LeagueClass; path: string }[] {
 /** The scope pages with everything drawn, for getStaticPaths. */
 export function leagueScopePages(): { cls: LeagueClass; page: LeaguePage }[] {
   return rankingClasses.flatMap((cls) => (classLeaguePages(cls)?.pages ?? []).filter((p) => p.scope.kind !== "all").map((page) => ({ cls, page })));
+}
+
+/**
+ * The kit options a page draws its league with. On a type page the site's desk band holds the
+ * page's H1 and the league head's title is an H2 (or H3). On a region or either side page
+ * (`pageTitle`) the league head opens the page directly beneath the header band: its scope title
+ * is the page's one H1 and the head joins the band with data-ek-under-band (one dark band per
+ * screen, decision of 18 December 2026). Kit 0.9.2 types `level` as 2 or 3, but its markup writes
+ * `h${level}`, so 1 is passed through a cast; the kit change that would end the cast is
+ * `level?: 1 | 2 | 3`. tests/league-text.test.ts and check-dist fail if a page has no H1 or two.
+ */
+export function leagueBlockOptions({ pageTitle = false, level = 2 }: { pageTitle?: boolean; level?: 2 | 3 } = {}): LeagueHtmlOptions {
+  return pageTitle ? { level: 1 as 2, underBand: true, cut: 10 } : { level, cut: 10 };
 }

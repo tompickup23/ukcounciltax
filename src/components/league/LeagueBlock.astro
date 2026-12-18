@@ -7,16 +7,17 @@
  */
 import "../../vendor/estate-kit/src/components/league.css";
 import { leaguePageHtml, type LeaguePage } from "../../vendor/estate-kit/dist/src/league/index.js";
-import { classLeaguePages, type LeagueClass } from "../../lib/league-data";
+import { classLeaguePages, leagueBlockOptions, type LeagueClass } from "../../lib/league-data";
 import { buildOg } from "../../lib/og";
 
-interface Props { cls: LeagueClass; page: LeaguePage; level?: 2 | 3 }
-const { cls, page, level = 2 } = Astro.props;
+/** `pageTitle`: the league head is the page's H1 and joins the header band (leagueBlockOptions). */
+interface Props { cls: LeagueClass; page: LeaguePage; level?: 2 | 3; pageTitle?: boolean }
+const { cls, page, level = 2, pageTitle = false } = Astro.props;
 const league = classLeaguePages(cls)!;
 const shown: LeaguePage = buildOg ? page : { ...page, images: [] };
-const html = leaguePageHtml(league.data, shown, { level, cut: 10 });
+const html = leaguePageHtml(league.data, shown, leagueBlockOptions({ pageTitle, level }));
 ---
-<div class="league-block" data-pagefind-ignore>
+<div class="league-block" data-pagefind-ignore data-league-page-title={pageTitle ? "" : undefined}>
   <Fragment set:html={html} />
 </div>
 <script>

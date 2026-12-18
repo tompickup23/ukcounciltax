@@ -607,6 +607,19 @@ if(gameCounts.available!==287||gameCounts.absent!==9)failures.push(`game coverag
     const imgs = /<p class="ek-lt-imgs">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
     const labels = [...imgs.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]);
     if (new Set(labels).size !== labels.length) failures.push(`league page image links share a label: ${where}: ${labels.join('; ')}`);
+    // One H1 per league page (decision of 18 December 2026). On a region or either side page it is
+    // the league head's scope title, which names the scope as the trail's last item does, and the
+    // head opens the page directly beneath the header band, joined to it.
+    const h1 = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
+    if (h1.length !== 1) failures.push(`league page has ${h1.length} H1s, not one: ${where}`);
+    const scoped = /\/(region|near)\/[^/]+\/index\.html$/.test(file);
+    if (scoped && h1.length === 1) {
+      const last = /<span aria-current="page">([^<]*)<\/span>\s*<\/li>\s*<\/ol>\s*<\/nav>/.exec(html)?.[1] ?? '';
+      const scope = last.replace(/^Either side of /, '');
+      if (!scope || !h1[0].includes(scope)) failures.push(`league scope page H1 "${h1[0]}" does not name its scope "${scope}": ${where}`);
+      if (!/<h1 class="ek-lt-title"/.test(html)) failures.push(`league scope page H1 is not the league head's title: ${where}`);
+      if (!/<main\b[^>]*>\s*<div class="league-block"[^>]*>\s*<section class="ek-lt"[^>]* data-ek-under-band/.test(html)) failures.push(`league scope page does not open with the league head joined to the header band: ${where}`);
+    }
   }
   if (leaguePages !== 340) failures.push(`expected 340 built league pages (5 types and ${LEAGUE_SCOPES} scope pages), found ${leaguePages}`);
 }

@@ -9,6 +9,7 @@ import BaseLayout from '../../../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../../../components/Breadcrumbs.astro';
 import PageSources from '../../../../../components/PageSources.astro';
 import LeagueBlock from '../../../../../components/league/LeagueBlock.astro';
+import '../../../../../styles/league.css';
 import {CURRENT_YEAR, yearLabel} from '../../../../../lib/council-tax';
 import {leagueScopePages, type LeagueClass} from '../../../../../lib/league-data';
 import {rankingMethod} from '../../../../../lib/ranking-page';
@@ -39,9 +40,14 @@ const description = page.scope.kind === 'near'
   : `${sentenceCase(cls.label)} in ${withArticle(page.scope.name)} ranked by ${basis}, ${year}, lowest first. MHCLG ${tableName(table)}.`;
 ---
 <BaseLayout title={page.title} description={description} path={page.path} ogImage={buildOg && page.og ? page.og.href : undefined} ogImageAlt={buildOg && page.og ? page.og.card.alt : undefined}>
-  <Breadcrumbs items={[{label:'Council tax',href:'/council-tax/'},{label:'Ranked',href:'/council-tax/ranked/'},{label:sentenceCase(cls.label),href:rankingPath(cls.slug)},{label}]} />
-  <h1 class="league-page-title">{page.title}</h1>
-  <LeagueBlock cls={cls} page={page} level={2} />
+  {/* One H1, the league head's own scope title, and the head joins the header band (decision of
+      18 December 2026). The visible trail moves under the table, where it does not push the
+      first row down; the JSON-LD trail is BaseLayout's, from the path, and is unchanged. The
+      league block is kept out of the search index, so the title is given to it here. */}
+  <LeagueBlock cls={cls} page={page} pageTitle />
+  <div class="league-page-trail" data-pagefind-meta={`title:${page.title}`}>
+    <Breadcrumbs items={[{label:'Council tax',href:'/council-tax/'},{label:'Ranked',href:'/council-tax/ranked/'},{label:sentenceCase(cls.label),href:rankingPath(cls.slug)},{label}]} />
+  </div>
   <PageSources entries={[{key: 'ranking', label: page.title, method: rankingMethod, sources: [ref]}]} />
   <p><a href={rankingPath(cls.slug)}>All {cls.label} ranked by Band D</a>.</p>
 </BaseLayout>

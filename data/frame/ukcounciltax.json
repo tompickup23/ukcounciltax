@@ -1,10 +1,10 @@
 {
-  "$note": "Example page frame for UK Council Tax, the first pilot. Header data and footer options as the site would pass them; linkMap lists every link in the live header and footer and where it goes. Read from ukcounciltax origin/main d8c5d87 (src/lib/site.ts NAV_DIRECT, NAV_GROUPS, DRAWER_CARDS, FOOTER_COLUMNS; src/components/SiteHeader.astro; src/components/SiteFooter.astro; src/components/Search.astro; src/lib/sister-sites.ts), 17 December 2026. Labels are the site's own; descriptions are the site's own except where tests/frame-examples.test.ts and docs/SITE-HEADER.md list them as words awaiting Tom. Year paths are resolved for the 2026/27 edition. Postcode: the live header search (src/components/Search.astro) sends nothing and links to /your-area/, whose postcode door (src/components/PostcodeDoor.astro) sends the postcode to api.postcodes.io; so the header door here is mode none, pointing to /your-area/, and sends nothing (docs/SITE-HEADER.md, \"The pilots today\").",
+  "$note": "Example page frame for UK Council Tax, the first pilot. Header data and footer options as the site would pass them; linkMap lists every link in the live header and footer and where it goes. Read from ukcounciltax origin/main d8c5d87 (src/lib/site.ts NAV_DIRECT, NAV_GROUPS, DRAWER_CARDS, FOOTER_COLUMNS; src/components/SiteHeader.astro; src/components/SiteFooter.astro; src/components/Search.astro; src/lib/sister-sites.ts), 17 December 2026. Labels are the site's own; descriptions are the site's own except the words listed in approvedWords, which Tom approved on 18 December 2026. Year paths are resolved for the 2026/27 edition. Postcode: the live header search (src/components/Search.astro) sends nothing and links to /your-area/, whose postcode door (src/components/PostcodeDoor.astro) sends the postcode to api.postcodes.io; so the header door here is mode none, pointing to /your-area/, and sends nothing (docs/SITE-HEADER.md, \"The pilots today\").",
   "header": {
     "site": "ukcounciltax",
     "name": "UK Council Tax",
     "domain": "ukcounciltax.co.uk",
-    "tagline": "Independent data from official sources",
+    "tagline": "Your bill. Its history. Your next decision.",
     "theme": { "key": "ukcounciltax-theme" },
     "door": {
       "label": "Council, postcode or topic",
@@ -39,19 +39,17 @@
           { "href": "/council-tax/ranked/", "label": "Band D ranked", "description": "Against councils of the same type" },
           { "href": "/increases/#2026-27", "label": "Rises 2026/27", "description": "How much each council raised its own share" },
           { "href": "/council-tax/towns/", "label": "By parish and area", "description": "Full Band D for every parish and area" },
-          { "href": "/councils/", "label": "Every council", "description": "Every council in England, by region" },
           { "href": "/scotland/", "label": "Scotland", "description": "Published bands, water charges kept separate" },
           { "href": "/wales/", "label": "Wales", "description": "Band D averages and their components" }
         ] }
     ]
   },
   "footer": { "variant": "compact", "sign": "name" },
-  "proposedWords": [
-    "header.tagline: \"Independent data from official sources\" (the site's SITE_TAGLINE is \"Your bill. Its history. Your next decision.\"; the prototype's foot line words are new)",
+  "approvedWords": [
+    "Approved by Tom Pickup on 18 December 2026, from the words proposed on 17 December, with two changes: the menu foot tagline is the site's own SITE_TAGLINE, and the \"Every council\" link in \"Compare and explore\" is removed because \"All councils\" at the menu foot goes to the same address (/councils/).",
     "header.sections[bill].description: \"What a bill is made of, and what to do about it\"",
     "header.sections[budgets].description: \"Play with a council's books\"",
     "header.sections[explore].description: \"Every council, band and nation side by side\"",
-    "header.sections[explore].links[/councils/].description: \"Every council in England, by region\" (was \"All 296 councils in England, by region\": a menu line carries no figure)",
     "header.door.label: \"Council, postcode or topic\"",
     "header.door.postcode.tool.label: \"Find your council by postcode\"",
     "header.door.placeholder: \"e.g. Pendle, BB11 2DL or Band D\""
@@ -72,7 +70,7 @@
     { "where": "header", "label": "Band D ranked", "href": "/council-tax/ranked/", "goes": "sections.explore" },
     { "where": "header", "label": "Rises 2026/27", "href": "/increases/#2026-27", "goes": "sections.explore" },
     { "where": "header", "label": "By parish and area", "href": "/council-tax/towns/", "goes": "sections.explore" },
-    { "where": "header", "label": "Every council", "href": "/councils/", "goes": "sections.explore" },
+    { "where": "header", "label": "Every council", "href": "/councils/", "goes": "door.browse", "note": "removed from Compare and explore on 18 December 2026; All councils at the menu foot goes to the same address" },
     { "where": "header", "label": "Scotland", "href": "/scotland/", "goes": "sections.explore" },
     { "where": "header", "label": "Wales", "href": "/wales/", "goes": "sections.explore" },
     { "where": "header", "label": "Your bill (pill)", "href": "/your-area/", "goes": "links", "note": "the pill repeated the direct link; one direct link now" },

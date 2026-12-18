@@ -18,7 +18,8 @@ describe('the local bill as a bar (NV10)', () => {
       const out = localBillChart(bill, locality.id, band);
       expect(out.svg).toContain('class="ek-chart');
       expect(out.svg).toContain(`data-ek-total="${total / 100}"`);
-      expect((out.svg.match(/data-ek-part=/g) ?? []).length).toBe(parts.length);
+      // Kit 0.8.0: each of the two drawings draws every part once.
+      for (const d of [out.drawings!.phone, out.drawings!.desk]) expect((d.svg.match(/data-ek-part=/g) ?? []).length).toBe(parts.length);
       for (const part of parts) expect(out.table).toContain(moneyPence(part.pence));
       expect(out.table).toContain(moneyPence(total));
       expect(out.svg).not.toMatch(dashes);

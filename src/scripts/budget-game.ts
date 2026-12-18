@@ -172,15 +172,19 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-budget-game]'))
     if (next) card.append(next.content.cloneNode(true));
     stage.append(card);
     // The kit score card, round by round, with its table twin.
-    const drawing=root.querySelector<HTMLTemplateElement>('[data-game-score]')!.content.firstElementChild!.cloneNode(true) as SVGSVGElement;
-    const scoreText=drawing.querySelector('.ek-score-total')!;scoreText.textContent=String(total);
-    scoreText.nextElementSibling!.textContent=`of ${maximum}`;
-    scoreText.nextElementSibling!.nextElementSibling!.textContent=`${played}.`;
-    drawing.querySelectorAll('[data-ek-score]').forEach((bar,i)=>{
-      bar.setAttribute('width',String(Number(bar.previousElementSibling!.getAttribute('width'))*(scores[i]??0)/100));
-      bar.setAttribute('data-value',String(scores[i]??0));bar.nextElementSibling!.textContent=scores[i]===null?'Skipped':String(scores[i]);
-    });
-    drawing.setAttribute('aria-label',`Your score: ${total} out of ${maximum}. ${data.rounds.map((round, i) => `${round.title}: ${scores[i] === null ? 'skipped' : scores[i]}`).join('; ')}.`);
+    // Kit 0.8.0: the template holds the phone and the desk drawing in one wrapper; both are filled.
+    const drawing=root.querySelector<HTMLTemplateElement>('[data-game-score]')!.content.firstElementChild!.cloneNode(true) as Element;
+    const drawings=drawing instanceof SVGSVGElement?[drawing]:[...drawing.querySelectorAll<SVGSVGElement>('svg.ek-chart')];
+    for (const svgNode of drawings) {
+      const scoreText=svgNode.querySelector('.ek-score-total')!;scoreText.textContent=String(total);
+      scoreText.nextElementSibling!.textContent=`of ${maximum}`;
+      scoreText.nextElementSibling!.nextElementSibling!.textContent=`${played}.`;
+      svgNode.querySelectorAll('[data-ek-score]').forEach((bar,i)=>{
+        bar.setAttribute('width',String(Number(bar.previousElementSibling!.getAttribute('width'))*(scores[i]??0)/100));
+        bar.setAttribute('data-value',String(scores[i]??0));bar.nextElementSibling!.textContent=scores[i]===null?'Skipped':String(scores[i]);
+      });
+      svgNode.setAttribute('aria-label',`Your score: ${total} out of ${maximum}. ${data.rounds.map((round, i) => `${round.title}: ${scores[i] === null ? 'skipped' : scores[i]}`).join('; ')}.`);
+    }
     const figure = element('figure', '', 'game-figure game-figure-score');
     figure.append(element('h4', 'Round by round'), drawing);
     const list = element('ul','','game-summary-rows');
@@ -434,7 +438,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-budget-game]'))
         const drawing = root.querySelector<HTMLTemplateElement>(`[data-game-published="${index}"]`)!.content.cloneNode(true) as DocumentFragment;
         const sorted = round.items.map((_, i) => i).sort((a,b)=>Math.abs(round.items[b].value)-Math.abs(round.items[a].value));
         const ordinal = (n: number) => `${n}${n%100>=11&&n%100<=13?'th':n%10===1?'st':n%10===2?'nd':n%10===3?'rd':'th'}`;
-        drawing.querySelectorAll('[data-player-position]').forEach((slot,i)=>{
+        // One slot per bar in each drawing (kit 0.8.0 draws two): the slot's own index names its bar.
+        drawing.querySelectorAll('[data-player-position]').forEach((slot)=>{
+          const i = Number(slot.getAttribute('data-player-position'));
           const value = round.items[sorted[i]].value;
           const direction = value < 0 ? 'Deducts from funding' : value > 0 ? 'Adds to funding' : 'No contribution to funding';
           slot.textContent = `${direction}; ${skipped ? 'round skipped' : `you placed it ${ordinal(order.indexOf(sorted[i])+1)}`}`;

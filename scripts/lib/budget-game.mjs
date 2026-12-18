@@ -13,7 +13,7 @@ export function budgetGameProblems(html,slug,dist) {
   const notice=doc.querySelector('[data-no-budget-return]');
   if(notice&&slug==='coventry'){
     const before=JSON.parse(readFileSync(join(process.cwd(),'tests/fixtures/c1b-static-numbers.json'),'utf8'));
-    fail(JSON.stringify(staticGameNumbers(html))===JSON.stringify(before[slug]),'static page numbers changed during C1b');
+    fail(sameNumbers(staticGameNumbers(html),before[slug]),'static page numbers changed during C1b');
   }
   if(notice){
     fail(roots.length===0,'a no return page has a game');
@@ -30,7 +30,7 @@ export function budgetGameProblems(html,slug,dist) {
   if(roots.length!==1){return {problems,available:true};}
   if(['burnley','birmingham','coventry'].includes(slug)){
     const before=JSON.parse(readFileSync(join(process.cwd(),'tests/fixtures/c1b-static-numbers.json'),'utf8'));
-    fail(JSON.stringify(staticGameNumbers(html))===JSON.stringify(before[slug]),'static page numbers changed during C1b');
+    fail(sameNumbers(staticGameNumbers(html),before[slug]),'static page numbers changed during C1b');
   }
   const root=roots[0];const data=JSON.parse(root.querySelector('[data-budget-game-data]').textContent);
   const name=root.getAttribute('data-council-name');
@@ -54,7 +54,11 @@ export function budgetGameProblems(html,slug,dist) {
       fail(round.items.length<=12,`round ${i} exceeds 12 parts`);
       fail(root.querySelector(`template[data-game-grid="${i}"]`)?.content.querySelectorAll('[data-ek-square]').length===100,`round ${i} grid is not 100 squares`);
       for(const chart of [template?.content,published].filter(Boolean)){
-        const counts=[...chart.querySelectorAll('[data-ek-squares]')].map(node=>Number(node.getAttribute('data-ek-squares')));
+        // Kit 0.8.0: a published waffle is a phone and a desk drawing; each must hold the same squares.
+        const drawingsOf=[...chart.querySelectorAll('svg.ek-chart')];
+        const squares=svg=>[...svg.querySelectorAll('[data-ek-squares]')].map(node=>Number(node.getAttribute('data-ek-squares')));
+        fail(drawingsOf.every(svg=>JSON.stringify(squares(svg))===JSON.stringify(squares(drawingsOf.at(-1)))),`round ${i} phone and desk drawings hold different squares`);
+        const counts=drawingsOf.length?squares(drawingsOf.at(-1)):[];
         fail(counts.reduce((a,b)=>a+b,0)===100,`round ${i} published squares do not sum to 100`);
         const sourceText=[...chart.querySelectorAll('svg text')].map(node=>node.textContent).join(' ');
         fail(sourceText.includes(round.kind==='split'?'RA_LA_Data_2026-27':'Table 10'),`round ${i} lacks its source inside the SVG`);
@@ -90,6 +94,13 @@ export function publishedText(html) {
 let manifestCache;
 const c2Manifest = () => manifestCache ??= JSON.parse(readFileSync(join(process.cwd(), 'data/pilots/budget-freeze-eligibility.json'), 'utf8'));
 
+/**
+ * The same figures in the same order, read character for character. Kit 0.9.1 wraps chart lines by
+ * a new text width rule, which moves where adjacent SVG lines run together in textContent (a line
+ * ending "27," now meets one starting "2026"); a moved boundary is not a changed figure, and any
+ * changed, added or dropped digit still fails.
+ */
+export const sameNumbers=(after,before)=>Array.isArray(before)&&after.join('')===before.join('');
 export function staticGameNumbers(html) {
   const doc=new JSDOM(html).window.document;
   doc.querySelectorAll('script,style,template').forEach(node=>node.remove());
@@ -97,6 +108,9 @@ export function staticGameNumbers(html) {
   // year labels ("Rises", "Council tax <next year>") move with the year switch (C6),
   // and W5 put the next year link in the footer too.
   doc.querySelectorAll('.site-header-bar,header.site-header,footer.site-footer').forEach(node=>node.remove());
+  // Kit 0.8.0 draws every chart twice, phone and desk, with the same figures (the kit's paired()
+  // refuses a pair that differs): the desk drawing alone stands for the chart, as the one SVG did.
+  doc.querySelectorAll('svg[data-ek-drawing="phone"]').forEach(node=>node.remove());
   // C2 adds one audited entry after the C1b fixture. Remove only its exact
   // manifest text; any extra figure still reaches the unchanged number check.
   const entries = doc.querySelectorAll('[data-budget-set-entry]');

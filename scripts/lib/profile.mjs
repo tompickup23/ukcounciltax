@@ -6,6 +6,14 @@ const bySlug = Object.fromEntries(Object.values(registry.councils).map(council =
 
 const dom = new JSDOM('');
 
+/** Kit 0.8.0: one chart is a phone and a desk drawing; it is counted once, by the drawing not marked phone. */
+const SHOWN = 'svg.ek-chart:not([data-ek-drawing="phone"])';
+/** True when every drawing of the chart under scope (both of a pair, or the only one) passes. */
+const eachDrawing = (root, scope, ok) => {
+  const svgs = [...(root?.querySelectorAll(`${scope} svg.ek-chart`.trim()) ?? [])];
+  return svgs.length > 0 && svgs.every(ok);
+};
+
 /** Checks the complete static answer, independently of the band selector. */
 export function profileProblems(html, slug) {
   const doc = JSDOM.fragment(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ''));
@@ -25,7 +33,7 @@ export function profileProblems(html, slug) {
       if (JSON.stringify([...row?.querySelectorAll('td') ?? []].map(text)) !== JSON.stringify(values)) problems.push(`Burnley band ${band} differs`);
     }
   }
-  if (section?.querySelectorAll('#band-bars svg.ek-chart').length !== 1 || section?.querySelectorAll('#band-bars g.ek-bar').length !== 8 || section?.querySelectorAll('#band-bars [data-ek-focus="D"]').length !== 1) problems.push('eight band bars with D marked are required');
+  if (section?.querySelectorAll(`#band-bars ${SHOWN}`).length !== 1 || !eachDrawing(section, '#band-bars', (svg) => svg.querySelectorAll('g.ek-bar').length === 8 && svg.querySelectorAll('[data-ek-focus="D"]').length === 1)) problems.push('eight band bars with D marked are required');
   if (text(doc).includes('a month over ten instalments')) problems.push('compact profile retains monthly panel text');
   if (slug === 'lewes' && (text(section).match(/pending approval subject to a full council decision on 26 March 2026/g) ?? []).length !== 1) problems.push('Lewes note must appear once in the band answer');
   if (doc.querySelectorAll('[data-parish-caveat]').length !== 1 || !section?.querySelector('[data-parish-caveat]')) problems.push('one parish caveat must sit in the band answer');
@@ -42,19 +50,19 @@ export function profileProblems(html, slug) {
   }
   if (slug === 'burnley' && (!text(history).includes('1993/94') || !text(history).includes('£628') || history?.querySelectorAll('tbody tr').length !== 34)) problems.push('Burnley history anchors differ');
   const bill = doc.querySelector('#precept-breakdown');
-  if (bill?.querySelectorAll('svg.ek-chart').length !== 1) problems.push('one bill chart is required');
+  if (bill?.querySelectorAll(SHOWN).length !== 1) problems.push('one bill chart is required');
   if (text(doc).includes('County or GLA')) problems.push('generic county label remains');
   const rowHeaders = [...bill?.querySelectorAll('table.data tbody th[scope="row"]') ?? []].map(text);
   if (slug === 'manchester' && rowHeaders.some(label => ['County council','Greater London Authority'].includes(label))) problems.push('Manchester has an inapplicable county row');
   if (slug === 'camden' && rowHeaders.some(label => ['Police','Fire','Combined authority'].includes(label))) problems.push('Camden has an inapplicable separate row');
   if (slug === 'burnley' && JSON.stringify(rowHeaders.slice(1)) !== JSON.stringify(['County council','Police','Fire','Combined authority'])) problems.push('Burnley component rows differ');
   const position = doc.querySelector('#compared #class-position-chart');
-  if (position?.querySelectorAll('svg.ek-chart').length !== 1) problems.push('one class position strip is required');
+  if (position?.querySelectorAll(SHOWN).length !== 1) problems.push('one class position strip is required');
   if (slug === 'burnley') for (const value of ['£2,549.42','£2,255.21','£2,446.43','£2,609.31','£2,756.17']) {
     if (!text(position?.querySelector('details table')).includes(value)) problems.push(`Burnley position strip lacks ${value}`);
   }
   const map = doc.querySelector('#map');
-  if (map?.querySelectorAll('svg.ek-chart').length !== 1 || (gss && map.querySelector(`[data-ek-focus="${gss}"]`) === null)) problems.push('one locator map must mark the council');
+  if (map?.querySelectorAll(SHOWN).length !== 1 || (gss && !eachDrawing(map, '', (svg) => svg.querySelector(`[data-ek-focus="${gss}"]`) !== null))) problems.push('one locator map must mark the council');
   if (doc.querySelector('[data-boundary-map]')) problems.push('the mini map remains');
   const payment = doc.querySelector('#discounts-and-paying');
   if (!payment) problems.push('discounts and payment section is missing');

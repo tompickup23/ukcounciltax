@@ -133,9 +133,9 @@ test('adapts only the existing split arrays, retains provenance and leaves obser
 
 
 test.skipIf(!existsSync('dist/tools/budget/burnley/index.html'))('keeps every static page number unchanged before interaction',async()=>{
-  const {staticGameNumbers}=await import('../scripts/lib/budget-game.mjs');
+  const {staticGameNumbers,sameNumbers}=await import('../scripts/lib/budget-game.mjs');
   const before=JSON.parse(readFileSync('tests/fixtures/c1b-static-numbers.json','utf8'));
-  for(const slug of ['burnley','birmingham','coventry'])expect(staticGameNumbers(readFileSync(`dist/tools/budget/${slug}/index.html`,'utf8')),slug).toEqual(before[slug]);
+  for(const slug of ['burnley','birmingham','coventry'])expect(sameNumbers(staticGameNumbers(readFileSync(`dist/tools/budget/${slug}/index.html`,'utf8')),before[slug]),slug).toBe(true);
 });
 
 

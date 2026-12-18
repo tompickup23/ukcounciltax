@@ -18,9 +18,12 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await table.evaluate(el => el.closest('details'))).toBeNull();
       expect(await page.locator('#average-heading').evaluate(el => Boolean(el.compareDocumentPosition(document.querySelector('[data-england-map]')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
       await map.locator(':scope > summary').click();
-      await expect(map.locator('svg a.ek-area-link')).toHaveCount(296);
+      // Kit 0.8.0: a phone and a desk drawing; only the shown one is in the page's tree and tab order.
+      await expect(map.locator('svg.ek-chart')).toHaveCount(2);
+      await expect(map.locator('svg.ek-chart:visible')).toHaveCount(1);
+      await expect(map.locator('svg.ek-chart:visible a.ek-area-link')).toHaveCount(296);
       await expect(map.locator('script:not([src])')).toHaveCount(0);
-      const svg = map.locator('svg');
+      const svg = map.locator('svg.ek-chart:visible');
       await expect(svg.locator(':scope > title')).toContainText('Area Band D');
       await expect(svg.locator('desc')).toContainText('Scotland and Wales');
       for (const code of ['E06000057', 'E06000052', 'E06000053']) {

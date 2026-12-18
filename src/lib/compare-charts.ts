@@ -22,7 +22,8 @@
  * and series gates run on it exactly as on ZeroBar.
  */
 import { defineFigures, showPoint } from "../vendor/estate-kit/dist/src/figures/figures.js";
-import { frame } from "../vendor/estate-kit/dist/src/charts/frame.js";
+import { frame, paired, type ChartOptions } from "../vendor/estate-kit/dist/src/charts/frame.js";
+import type { DrawingKey } from "../vendor/estate-kit/dist/src/output/templates.js";
 import { textWidth, esc } from "../vendor/estate-kit/dist/src/charts/canvas.js";
 import { openBar, zeroDomain, zeroScale, zeroLine } from "../vendor/estate-kit/dist/src/charts/grammar/index.js";
 import { tableTwin } from "../vendor/estate-kit/dist/src/charts/table.js";
@@ -49,7 +50,7 @@ export function allBandsHeld(a: TaxRow, b: TaxRow, year: string): boolean {
   return [a, b].every((row) => TAX_BANDS.every((band) => validPence(row.years[year]?.[band])));
 }
 
-function pairs(a: TaxRow, b: TaxRow, year: string, source: CompareSource, bands: readonly TaxBand[], id: string, title: string, theme?: Theme): ChartOutput {
+function pairs(a: TaxRow, b: TaxRow, year: string, source: CompareSource, bands: readonly TaxBand[], id: string, title: string, theme?: Theme, template: DrawingKey = "desk"): ChartOutput {
   const rows = [a, b];
   for (const row of rows) for (const band of bands) {
     if (!validPence(row.years[year]?.[band])) throw new Error(`No published Band ${band} figure for ${shownYear(year)} is held for ${row.name}`);
@@ -67,7 +68,7 @@ function pairs(a: TaxRow, b: TaxRow, year: string, source: CompareSource, bands:
   const caption = set.caption(keys);
   // On the page the title is the figure caption, under the section heading (F1 title rule);
   // a PNG keeps it inside the drawing.
-  const fr = frame({ set, site: "ukcounciltax", title, titlePlacement: "html", mode: theme ? { kind: "hex", theme, site: "ukcounciltax" } : { kind: "css" } }, caption, 0, undefined, keys.map((k) => set.get(k)));
+  const fr = frame({ set, site: "ukcounciltax", title, titlePlacement: "html", template, mode: theme ? { kind: "hex", theme, site: "ukcounciltax" } : { kind: "css" } }, caption, 0, undefined, keys.map((k) => set.get(k)));
   const { canvas, tpl, bg } = fr;
   const font = tpl.font;
   for (const c of PAIR_COLOURS) canvas.mark(`bar ${c}`, c, [bg]);
@@ -129,13 +130,23 @@ function pairs(a: TaxRow, b: TaxRow, year: string, source: CompareSource, bands:
   return { ...fr.sourceOutput, svg, table, alt, caption, title, width: canvas.W, height: canvas.H };
 }
 
+/**
+ * Kit 0.8.0: on the page a chart is two drawings, phone (343) and desk (640), laid out at the
+ * size they print, through the kit's paired(), which refuses a pair that disagrees on any word or
+ * value. A PNG (a theme) is the desk drawing alone.
+ */
+function drawn(draw: (template: DrawingKey) => ChartOutput, theme?: Theme): ChartOutput {
+  if (theme) return draw("desk");
+  return paired("Compare", (o: ChartOptions) => draw(o.template === "phone" ? "phone" : "desk"))({} as ChartOptions);
+}
+
 /** The chosen band for each council, side by side on one scale from zero. */
 export function bandChart(a: TaxRow, b: TaxRow, band: TaxBand, year: string, source: CompareSource, theme?: Theme): ChartOutput {
-  return pairs(a, b, year, source, [band], "band", `Band ${band}, ${shownYear(year)}`, theme);
+  return drawn((template) => pairs(a, b, year, source, [band], "band", `Band ${band}, ${shownYear(year)}`, theme, template), theme);
 }
 
 /** Bands A to H as paired bars, the first council above the second in each pair. */
 export function pairedBandsChart(a: TaxRow, b: TaxRow, year: string, source: CompareSource, theme?: Theme): ChartOutput {
   if (!allBandsHeld(a, b, year)) throw new Error(`Not every band is held for both councils in ${shownYear(year)}`);
-  return pairs(a, b, year, source, TAX_BANDS, "bands", `Bands A to H, ${shownYear(year)}`, theme);
+  return drawn((template) => pairs(a, b, year, source, TAX_BANDS, "bands", `Bands A to H, ${shownYear(year)}`, theme, template), theme);
 }

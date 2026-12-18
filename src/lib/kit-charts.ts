@@ -68,7 +68,9 @@ export function increaseChartOptions(name: IncreaseChartName): RankedBarsOptions
     basis: `Published percentage change in the council's own Band D share, England, ${year}. Excludes parish precepts and other bodies' shares`,
     title: `Own share percentage change, ${year}`,
     // Kit 0.6.3: the 164 district rows take one measured line each (name, bar and value).
-    ...(group.id === "district" ? {density: "compact" as const} : {}),
+    // Kit 0.9.1 draws only the first 24 rows of a long compact phone drawing; NV14 holds every
+    // council in both drawings with scripts off, so the district chart keeps all its rows.
+    ...(group.id === "district" ? {density: "compact" as const, phoneRows: "all" as const} : {}),
   };
 }
 const isClassChart = (name: string): name is ClassChartName => name.startsWith("ranked-");
@@ -147,11 +149,13 @@ export function drawProfileChart(name: ProfileChartName, theme?: Theme): ChartOu
   const [, slug, chart] = name.split("/") as [string, string, ProfileChart];
   const options = profileChartOptions(slug);
   const mode = theme ? {kind: "hex" as const, theme, site: "ukcounciltax" as const} : undefined;
+  // Kit 0.8.0: a PNG is one picture, so a themed (hex) draw is the desk drawing alone.
+  const drawing = theme ? {drawing: "desk" as const} : {};
   switch (chart) {
-    case "bands": return zeroBar({...options.bands, mode});
-    case "bill": return billAnatomy({...options.bill, mode});
-    case "position": return positionStrip({...options.position, mode});
-    case "map": return locatorMap({...options.map, mode});
+    case "bands": return zeroBar({...options.bands, mode, ...drawing});
+    case "bill": return billAnatomy({...options.bill, mode, ...drawing});
+    case "position": return positionStrip({...options.position, mode, ...drawing});
+    case "map": return locatorMap({...options.map, mode, ...drawing});
   }
 }
 
@@ -219,12 +223,13 @@ export function chartPngPath(name: KitChartName, theme: Theme): string {
   return `/og/charts/${name}-${theme}.png`;
 }
 
+/** One chart in one theme as one picture: the desk drawing (kit 0.8.0), 640 wide. */
 function draw(name: KitChartName, theme: Theme): ChartOutput {
-  if (name === "england-area-band-d") return areaMap({...englandMapOptions(), mode: {kind: "hex", theme, site: "ukcounciltax"}});
-  if (isIncreaseChart(name)) return rankedBars({...increaseChartOptions(name), mode: {kind: "hex", theme, site: "ukcounciltax"}});
-  if (isClassChart(name)) return positionStrip({ ...classChartOptions(name), mode: { kind: "hex", theme, site: "ukcounciltax" } });
+  if (name === "england-area-band-d") return areaMap({...englandMapOptions(), mode: {kind: "hex", theme, site: "ukcounciltax"}, drawing: "desk"});
+  if (isIncreaseChart(name)) return rankedBars({...increaseChartOptions(name), mode: {kind: "hex", theme, site: "ukcounciltax"}, drawing: "desk"});
+  if (isClassChart(name)) return positionStrip({ ...classChartOptions(name), mode: { kind: "hex", theme, site: "ukcounciltax" }, drawing: "desk" });
   if (name !== "home-bill") return drawProfileChart(name, theme);
-  return billAnatomy({ ...KIT_CHARTS[name].options(), mode: { kind: "hex", theme, site: "ukcounciltax" } });
+  return billAnatomy({ ...KIT_CHARTS[name].options(), mode: { kind: "hex", theme, site: "ukcounciltax" }, drawing: "desk" });
 }
 
 // The kit's own TrueType faces, read from the vendored copy by the working directory:

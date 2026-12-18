@@ -11,7 +11,9 @@ for(const path of ['/precepts/','/increases/','/tools/future-cost/'])test(`speci
   for(const id of ['unitary','county','district']){
    const drawing=page.locator(`[data-increase-drawing="increases-${id}"]`);
    if(id!=='county')await drawing.locator(':scope > summary').click();
-   await expect(drawing.locator('svg')).toBeVisible();
+   // Kit 0.8.0: a phone and a desk drawing, one shown at a time.
+   await expect(drawing.locator('svg.ek-chart')).toHaveCount(2);
+   await expect(drawing.locator('svg.ek-chart:visible')).toHaveCount(1);
    await drawing.getByRole('button',{name:'Copy table',exact:true}).click();
    await expect(drawing.locator('[data-chart-status]')).toContainText('Table copied');
    expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain('Source: MHCLG');

@@ -8,7 +8,7 @@
 import {readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {Resvg} from '@resvg/resvg-js';
-import {defineFigures, positionStrip, tokens, type FigureSet, type PositionStripOptions, type Theme} from '../vendor/estate-kit/dist/src/index.js';
+import {defineFigures, positionStrip, tokens, type ChartOutput, type FigureSet, type PositionStripOptions, type Theme} from '../vendor/estate-kit/dist/src/index.js';
 import {longDate} from './sources';
 import {rankTowns} from './towns';
 import {englandScope, regionScopes, countyScopes, placeLabel, scopeIn, townSources, townsYear, type TownScope} from './towns-pages';
@@ -62,10 +62,15 @@ export function stripOptions(scope: TownScope): PositionStripOptions {
 
 export const stripKeys = (scope: TownScope) => [focusKey(scope), seriesKey(scope)];
 
+/** The strip as the page draws it: the kit's phone and desk pair (kit 0.9.1 wraps or cuts a long area name on the phone). */
+export function stripOutput(scope: TownScope): ChartOutput {
+  return positionStrip(stripOptions(scope));
+}
+
 const FONT_DIR = join(process.cwd(), 'src', 'vendor', 'estate-kit', 'fonts');
 /** One strip as a light PNG at twice its drawn width, source line included. */
 export function stripPng(scope: TownScope, theme: Theme = 'light'): Buffer {
-  const out = positionStrip({...stripOptions(scope), mode: {kind: 'hex', theme, site: 'ukcounciltax'}});
+  const out = positionStrip({...stripOptions(scope), mode: {kind: 'hex', theme, site: 'ukcounciltax'}, drawing: 'desk'});
   const fontFiles = readdirSync(FONT_DIR).filter(f => f.endsWith('.ttf')).map(f => join(FONT_DIR, f));
   const svg = new Resvg(out.svg, {fitTo: {mode: 'width', value: out.width * 2}, font: {fontFiles, loadSystemFonts: false, defaultFontFamily: tokens.font.sans.family}});
   return svg.render().asPng();

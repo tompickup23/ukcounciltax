@@ -10,7 +10,9 @@ import {CURRENT_YEAR, loadYear, pounds, yearLabel} from '../../../lib/council-ta
 import {rankingClasses, rankingPage, rankingRule} from '../../../lib/ranking-page';
 import {rankingPath} from '../../../lib/paths';
 import {councilTaxSource, type SourceRef} from '../../../lib/sources';
-import PositionStrip from '../../../vendor/estate-kit/src/components/PositionStrip.astro';
+import ChartFigure from '../../../vendor/estate-kit/src/components/ChartFigure.astro';
+import {positionStrip} from '../../../vendor/estate-kit/dist/src/index.js';
+import {csvOption} from '../../../lib/chart-csv';
 import ChartActions from '../../../components/kit/ChartActions.astro';
 import {classChartOptions, type ClassChartName} from '../../../lib/kit-charts';
 import {sentenceCase} from '../../../lib/rankings';
@@ -34,7 +36,7 @@ const summaryRef: SourceRef = {...councilTaxSource(CURRENT_YEAR,'Tables 9, 8a, 8
   </DeskBand>
   <RankedClassNav />
   <p class="ranked-hub-towns">For the whole Band D bill in each parish and unparished area, see <a href="/council-tax/towns/">council tax by parish and unparished area</a>, lowest to highest across England.</p>
-  {classes.filter(({rows}) => rows).map(({cls,rows,county}) => { const chart = `ranked-${cls.slug}` as ClassChartName; return (
+  {classes.filter(({rows}) => rows).map(({cls,rows,county}) => { const chart = `ranked-${cls.slug}` as ClassChartName; const options = classChartOptions(chart); const out = positionStrip(options); return (
     <section class="section class-strip" aria-labelledby={`${cls.slug}-heading`}>
       <div class="class-strip-head">
         <h2 id={`${cls.slug}-heading`}>{sentenceCase(cls.label)}</h2>
@@ -44,7 +46,7 @@ const summaryRef: SourceRef = {...councilTaxSource(CURRENT_YEAR,'Tables 9, 8a, 8
         ? `The ${rows!.length} county councils by their own Band D precept, which is one part of the bill in each of their shire districts. The dot is the average MHCLG publishes for county councils.`
         : `The ${rows!.length} ${cls.label} by area Band D, the whole Band D bill averaged across each council's area. The dot is the average MHCLG publishes for the type. The median, the middle council, is marked separately and is calculated from the councils' own figures.`}</p>
       <div class="fact" data-fact id={`${cls.slug}-strip`}>
-        <PositionStrip {...classChartOptions(chart)} />
+        <ChartFigure out={out} keys={[options.figure, options.distribution]} csv={csvOption(out, chart)} />
         <ChartActions chart={chart} target={`${cls.slug}-strip`} />
       </div>
     </section>

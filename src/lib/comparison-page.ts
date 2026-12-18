@@ -141,7 +141,8 @@ function draw(name: 'band' | 'bands', out: {svg: string; table: string; title?: 
   block.hidden = !out;
   if (!out) return;
   block.querySelector('[data-chart-title]')!.textContent = out.title ?? '';
-  block.querySelector('svg.ek-chart')!.replaceWith(fragment(out.svg));
+  // Kit 0.8.0: the drawing is the phone and desk pair in one wrapper.
+  block.querySelector('.ek-drawings, svg.ek-chart')!.replaceWith(fragment(out.svg));
   // chart-actions.js holds the table element for Copy table, so its rows are replaced in place.
   const table = block.querySelector('details.ek-twin table')!;
   table.replaceChildren(...fragment(out.table).querySelector('table')!.childNodes);

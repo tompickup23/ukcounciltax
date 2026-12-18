@@ -1,5 +1,5 @@
 /**
- * The ranked Band D pages as Estate Kit leagues (kit 0.9.0, the `league` part). One league per
+ * The ranked Band D pages as Estate Kit leagues (kit 0.9.2, the `league` part). One league per
  * council type, as the site has always ranked: a council is ranked only against councils of the
  * same type (rankingRule). The rows, figures and order come from rankingPage(), the same
  * function the pages used before; this adapter maps them to the kit's data contract and changes

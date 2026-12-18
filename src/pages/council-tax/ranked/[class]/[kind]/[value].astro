@@ -1,6 +1,6 @@
 ---
 /**
- * One scope of a ranked Band D league (kit 0.9.0, the league part): the councils of one type in
+ * One scope of a ranked Band D league (kit 0.9.2, the league part): the councils of one type in
  * one region, or the councils either side of one council in its type. Ranks within a region are
  * among that region's councils of the same type; either side keeps each council's rank in the
  * whole type. Built from the same league as the type's page (src/lib/league-data.ts).
@@ -29,7 +29,9 @@ const year = yearLabel(CURRENT_YEAR);
 const table = cls.slug === 'county-councils' ? 'Table_8b' : 'Table_9';
 const ref: SourceRef = {...councilTaxSource(CURRENT_YEAR, table, rankingMethod), short: `Council tax levels ${year}, ${tableName(table)}`};
 const label = page.scope.kind === 'near' ? `Either side of ${page.scope.name}` : page.scope.name;
-// The site's own description (the kit's runs past 160 characters): what, where, which year, which table.
+// The site's own description: what, where, which year, which table. Kit 0.9.2's page.description
+// is under 160 characters, but its either side text names neither the year nor the MHCLG table,
+// and its region text no table, which the site's data rules ask every page to say.
 const county = cls.slug === 'county-councils';
 const basis = county ? 'own Band D' : 'area Band D';
 const description = page.scope.kind === 'near'

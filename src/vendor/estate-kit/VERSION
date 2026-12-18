@@ -1,8 +1,8 @@
 parts charts,tokens,family,league,site-header
 site ukcounciltax
 version 0.10.0
-tag v0.10.0-rc.1
-commit 6df5be0811a75ddfbd4ce7ec0b37fdaf57637677
+tag v0.10.0
+commit 2146b568c8cb587e5c648a4f16a4826509fdfe98
 repository tompickup23/estate-kit
 vendored 2026-12-18 by scripts/vendor.mjs
 

@@ -10,7 +10,7 @@
  * compares with the previous edition as the site holds it. Share images: the first ten on the
  * type and region pages, and each council's own place and figure on its page; no bottom images.
  */
-import { assertLeague, leagueHtml, leaguePages, longDate, scopesFor, type Cell, type LeagueColumn, type LeagueRow, type LeagueImageRule, type LeaguePage, type LeagueTableData, type ScopeDecl } from "../vendor/estate-kit/dist/src/league/index.js";
+import { assertLeague, leaguePages, longDate, scopesFor, type Cell, type LeagueColumn, type LeagueRow, type LeagueImageRule, type LeaguePage, type LeagueTableData, type ScopeDecl } from "../vendor/estate-kit/dist/src/league/index.js";
 import { CURRENT_YEAR, PREVIOUS_YEAR, loadYear, yearLabel, type YearFile } from "./council-tax";
 import { rankingClasses, rankingPage } from "./ranking-page";
 import { COUNTY_CLASS, type RankingClass } from "./rankings";
@@ -160,47 +160,6 @@ export function cardData(cls: LeagueClass, data: LeagueTableData): LeagueTableDa
     own: county ? `The county council's own Band D precept (MHCLG ${ownTable}).` : `The council's own share, without parish precepts (MHCLG ${ownTable}).`,
   };
   return { ...data, columns: data.columns.map((c) => (short[c.key] ? { ...c, counts: short[c.key] } : c)) };
-}
-
-/** How many places a first ten image draws: the kit draws fewer when ties or a long title leave no room. */
-export function placesDrawn(svg: string): number | null {
-  const m = /First (\d+|[a-z]+) of /.exec(svg);
-  if (!m) return null;
-  const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
-  return /^\d+$/.test(m[1]) ? Number(m[1]) : words.indexOf(m[1]);
-}
-
-// The kit (0.9.1, leaguePageHtml) labels every image that is not a first ten "This place", so a
-// council's place image and its figure image share one label. The site labels each by what it shows.
-const FORMAT_WORDS: Record<string, string> = {
-  square: "square (1080 by 1080)",
-  portrait: "portrait (1080 by 1350)",
-  story: "story (1080 by 1920)",
-  og: "link preview (1200 by 630)",
-};
-const TEMPLATE_WORDS: Record<string, string> = {
-  place: "This council and those either side",
-  stat: "This council's figure",
-};
-
-/** The table HTML for one page, as the kit's leaguePageHtml writes it, with a true label on each image link. */
-export function leagueBlockHtml(data: LeagueTableData, page: LeaguePage, o: { level?: 2 | 3; cut?: number } = {}): string {
-  const images = page.images.filter((i) => i.card.theme === "dark").map((i) => {
-    let what = TEMPLATE_WORDS[i.card.template];
-    // The kit labels every top image "First 10" (pages.js), but a square draws nine when ten do
-    // not fit; the label names what the image shows.
-    if (i.card.template === "top") {
-      const n = placesDrawn(i.card.svg);
-      if (n === null || n < 1) throw new Error(`league-data: cannot read how many places ${i.href} draws`);
-      what = `First ${n}`;
-    }
-    const format = FORMAT_WORDS[i.card.format];
-    if (!what || !format) throw new Error(`league-data: no words for the ${i.card.template} ${i.card.format} image`);
-    return { label: `${what}, ${format}`, href: i.href };
-  });
-  const labels = images.map((i) => i.label);
-  if (new Set(labels).size !== labels.length) throw new Error(`league-data: two image links share a label on ${page.path}: ${labels.join("; ")}`);
-  return leagueHtml(data, { ...o, scope: page.scope.kind === "all" ? undefined : page.scope, scopeLinks: page.links.length > 1 ? page.links : undefined, images });
 }
 
 const cache = new Map<string, { data: LeagueTableData; pages: LeaguePage[] } | null>();

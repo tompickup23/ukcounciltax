@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { cardData, classLeaguePages, leagueBlockHtml, placesDrawn } from "../src/lib/league-data";
+import { cardData, classLeaguePages } from "../src/lib/league-data";
 import { rankingClasses } from "../src/lib/ranking-page";
-import { rangeOf } from "../src/vendor/estate-kit/dist/src/league/index.js";
+import { leaguePageHtml as leagueBlockHtml, rangeOf } from "../src/vendor/estate-kit/dist/src/league/index.js";
 
 /**
  * The league tables' reader text (manager's review of PR 127, 17 December 2026): every date in
@@ -66,8 +66,12 @@ describe("the ranked Band D leagues, reader text", () => {
           const owed = cards.columns.filter((c) => c.kind === "money").map((c) => c.counts);
           if (im.card.template !== "stat" && !owed.some((c) => drawn.endsWith(c))) bad.push(`${im.href}: description cut, "${drawn.slice(-60)}"`);
           if (im.card.template === "top" && im.card.theme === "dark") {
-            const n = placesDrawn(im.card.svg);
-            if (!labels.some((l) => l.startsWith(`First ${n},`))) bad.push(`${im.href}: draws ${n}, labels ${labels.join("; ")}`);
+            // The kit's count of places drawn, against the image's own heading ("First 9 of 164").
+            const n = im.card.places;
+            const head = /First (\d+|[a-z]+) of /.exec(im.card.svg)?.[1];
+            const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+            if (head === undefined || (/^\d+$/.test(head) ? Number(head) : words.indexOf(head)) !== n) bad.push(`${im.href}: heading "${head}", card.places ${n}`);
+            if (!labels.some((l) => l.startsWith(`First ${n} ${league.data.unit.many},`))) bad.push(`${im.href}: draws ${n}, labels ${labels.join("; ")}`);
           }
         }
       }

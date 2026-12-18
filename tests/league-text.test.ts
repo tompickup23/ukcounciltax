@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardData, classLeaguePages } from "../src/lib/league-data";
+import { classLeaguePages } from "../src/lib/league-data";
 import { rankingClasses } from "../src/lib/ranking-page";
 import { leaguePageHtml as leagueBlockHtml, rangeOf } from "../src/vendor/estate-kit/dist/src/league/index.js";
 
@@ -56,15 +56,15 @@ describe("the ranked Band D leagues, reader text", () => {
 
     it(`${cls.slug}: each share image draws its description whole, and a first ten label counts the places drawn`, () => {
       const unx = (t: string) => t.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-      const cards = cardData(cls, league.data);
       const bad: string[] = [];
       for (const page of league.pages) {
         const labels = imageLabels(leagueBlockHtml(league.data, page));
         for (const im of page.images) {
           const lines = [...im.card.svg.matchAll(/<text[^>]*class="[^"]*ek-line[^"]*"[^>]*>([^<]*)<\/text>/g)].map((m) => unx(m[1]));
           const drawn = lines.join(" ").replace(/\s+/g, " ");
-          const owed = cards.columns.filter((c) => c.kind === "money").map((c) => c.counts);
+          const owed = league.data.columns.filter((c) => c.kind === "money").map((c) => c.cardCounts ?? c.counts);
           if (im.card.template !== "stat" && !owed.some((c) => drawn.endsWith(c))) bad.push(`${im.href}: description cut, "${drawn.slice(-60)}"`);
+          if (im.card.dropped.length) bad.push(`${im.href}: the kit left out "${im.card.dropped.join(" ")}"`);
           if (im.card.template === "top" && im.card.theme === "dark") {
             // The kit's count of places drawn, against the image's own heading ("First 9 of 164").
             const n = im.card.places;

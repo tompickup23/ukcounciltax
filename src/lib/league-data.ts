@@ -45,6 +45,8 @@ export function classLeague(cls: LeagueClass, year = CURRENT_YEAR, prevYear = PR
     key: "area", label: `Area Band D, ${label} (£)`, short: "Area Band D", sub: `£, ${label}`, kind: "money", unit: "£", decimals: 2, better: "lower", priority: 1,
     noun: "area Band D", period: label,
     counts: "The whole Band D bill averaged across the council's area, including county, police, fire, combined authority or GLA precepts, average parish precepts and adult social care (MHCLG Table 9). It is not the bill for any address.",
+    // Share images draw one sentence (the kit's contract); the table's notes keep the full wording.
+    cardCounts: "The whole Band D bill averaged across the area, every precept included (MHCLG Table 9).",
     basis: { basis: "published" },
   });
   columns.push({
@@ -53,6 +55,7 @@ export function classLeague(cls: LeagueClass, year = CURRENT_YEAR, prevYear = PR
     counts: county
       ? `The county council's own Band D precept, charged in every shire district in its county (MHCLG ${ownTable}).`
       : `The council's own share, including adult social care where it has it, excluding parish precepts (MHCLG ${ownTable}).`,
+    cardCounts: county ? `The county council's own Band D precept (MHCLG ${ownTable}).` : `The council's own share, without parish precepts (MHCLG ${ownTable}).`,
     basis: { basis: "published" },
   });
   if (london) columns.push({ key: "type", label: "Type", kind: "category", priority: 3, counts: "Inner or Outer London, as MHCLG classes the authority.", basis: { basis: "published" } });
@@ -145,30 +148,13 @@ export const LEAGUE_IMAGES: LeagueImageRule[] = [
   { template: "stat", formats: ["square"], themes: ["dark"], scopes: ["near"] },
 ];
 
-/**
- * The data the share images are drawn from: the same rows, figures and sources, with each measure's
- * `counts` cut to the one sentence the kit's contract asks for. The kit (0.9.1) draws at most two
- * lines of it on an image, and the site's fuller wording, which the table's notes keep, was cut
- * mid sentence on every square image ("... average parish"). tests/league-text.test.ts checks
- * every image draws its sentence whole.
- */
-export function cardData(cls: LeagueClass, data: LeagueTableData): LeagueTableData {
-  const county = cls.slug === COUNTY_CLASS.slug;
-  const ownTable = county ? "Table 8b" : ("ownTable" in cls ? cls.ownTable.replace("_", " ") : "");
-  const short: Record<string, string> = {
-    area: "The whole Band D bill averaged across the area, every precept included (MHCLG Table 9).",
-    own: county ? `The county council's own Band D precept (MHCLG ${ownTable}).` : `The council's own share, without parish precepts (MHCLG ${ownTable}).`,
-  };
-  return { ...data, columns: data.columns.map((c) => (short[c.key] ? { ...c, counts: short[c.key] } : c)) };
-}
-
 const cache = new Map<string, { data: LeagueTableData; pages: LeaguePage[] } | null>();
 
 /** Every page of one type's league, with its images, built once per build. */
 export function classLeaguePages(cls: LeagueClass): { data: LeagueTableData; pages: LeaguePage[] } | null {
   if (!cache.has(cls.slug)) {
     const data = classLeague(cls);
-    cache.set(cls.slug, data ? { data, pages: leaguePages(cardData(cls, data), classScopes(cls), { images: LEAGUE_IMAGES }) } : null);
+    cache.set(cls.slug, data ? { data, pages: leaguePages(data, classScopes(cls), { images: LEAGUE_IMAGES }) } : null);
   }
   return cache.get(cls.slug)!;
 }

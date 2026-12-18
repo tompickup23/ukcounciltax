@@ -45,17 +45,17 @@ describe('England area Band D map', () => {
     }
   });
 
-  it('draws a sourced null as striped unknown, retaining its native link', () => {
+  it('draws a sourced null in the quiet no figure fill, retaining its native link', () => {
     const options = englandMapOptions();
     const area = data.areas.find(a => a.properties.code === 'E06000053')!;
     const source = siteFigures().valueRecord(data.values[area.properties.code]).source;
     const out = areaMap({...options, areas: [area], values: {[area.properties.code]: 'missing'},
       set: defineFigures({missing: {kind: 'value', label: 'Area Band D', unit: 'gbp', value: null, source}})});
     expect(out.svg).toContain('data-ek-class="unknown"');
-    // Kit 0.8.0: each drawing names its own pattern, so no id repeats on the page.
-    expect(out.drawings!.phone.svg).toContain('fill="url(#england-area-band-d-phone-pattern-7)"');
-    expect(out.drawings!.desk.svg).toContain('fill="url(#england-area-band-d-desk-pattern-7)"');
-    expect(out.svg).toContain('Isles of Scilly: Unknown');
+    // Kit 0.10.0: no figure is one quiet fill, --map-na, not a stripe (maps standard, decision 5).
+    expect(out.svg).toMatch(/map-na/);
+    expect(out.svg).not.toContain('pattern-7');
+    expect(out.svg).toContain('Isles of Scilly: No figure');
     expect(out.svg).toContain('href="/councils/isles-of-scilly/"');
   });
 

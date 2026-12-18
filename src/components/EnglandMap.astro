@@ -35,6 +35,11 @@ const source = councilTaxSource(CURRENT_YEAR, loadYear(CURRENT_YEAR).source.band
   </div>
 </details>
 <script>
+  // Kit 0.10.0: the map enhancer makes each drawing one tab stop (arrow keys, Enter pins, Find an
+  // area) and its pinned line links to the council's page. Without script every area is a link.
+  import {enhanceMaps} from "../vendor/estate-kit/src/components/map.client.ts";
+  import "../vendor/estate-kit/src/components/map.css";
+  enhanceMaps(document);
   // A link to /council-tax/#map opens the map rather than landing on its closed summary. Without script the summary is still the target.
   const openMap = () => {
     if (window.location.hash !== "#map") return;

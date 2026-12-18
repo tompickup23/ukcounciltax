@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { headerProblems } from "../src/vendor/estate-kit/dist/src/header/index.js";
-import { HEADER_CONFIG, PROPOSED_WORDS, headerLinks } from "../src/lib/site-frame";
-import { NAV_DIRECT, NAV_GROUPS, headerHrefs } from "../src/lib/site";
+import { APPROVED_WORDS, HEADER_CONFIG, headerLinks } from "../src/lib/site-frame";
+import { NAV_DIRECT, NAV_FOOT, NAV_GROUPS, SITE_TAGLINE, headerHrefs } from "../src/lib/site";
 
 /**
  * The page frame file (data/frame/ukcounciltax.json, the kit's example copied into the site)
@@ -24,15 +24,24 @@ describe("the page frame", () => {
     expect(HEADER_CONFIG.sections.map((s) => s.label)).toEqual(NAV_GROUPS.map((g) => g.label));
   });
 
-  it("uses the site's descriptions, or words listed as proposed for Tom", () => {
+  it("uses the site's descriptions, or words Tom approved on 18 December 2026", () => {
     const site = new Map([...NAV_DIRECT, ...NAV_GROUPS.flatMap((g) => g.items)].map((i) => [i.href, i.desc]));
-    const proposed = PROPOSED_WORDS.join("\n");
+    const approved = APPROVED_WORDS.join("\n");
     for (const link of headerLinks()) {
-      if (link.description !== site.get(link.href)) expect(proposed, link.href).toContain(`"${link.description}"`);
+      if (link.description !== site.get(link.href)) expect(approved, link.href).toContain(`"${link.description}"`);
     }
-    for (const section of HEADER_CONFIG.sections) expect(proposed).toContain(`"${section.description}"`);
-    expect(proposed).toContain(`"${HEADER_CONFIG.tagline}"`);
-    expect(proposed).toContain(`"${HEADER_CONFIG.door.label}"`);
+    for (const section of HEADER_CONFIG.sections) expect(approved).toContain(`"${section.description}"`);
+    expect(approved).toContain(`"${HEADER_CONFIG.door.label}"`);
+  });
+
+  it("carries the site's own tagline at the menu foot (decision of 18 December 2026)", () => {
+    expect(HEADER_CONFIG.tagline).toBe(SITE_TAGLINE);
+  });
+
+  it("links /councils/ once, as All councils at the menu foot, not again in Compare and explore", () => {
+    expect(HEADER_CONFIG.door.browse).toEqual({ href: NAV_FOOT.href, label: NAV_FOOT.label });
+    expect(headerLinks().map((l) => l.href)).not.toContain("/councils/");
+    expect(headerLinks().map((l) => l.label)).not.toContain("Every council");
   });
 
   it("sends no postcode: the door is mode none and points to the site's postcode page", () => {

@@ -17,8 +17,8 @@ const frame = JSON.parse(readFileSync(join(process.cwd(), "data", "frame", "ukco
 
 export const HEADER_CONFIG = frame.header as HeaderConfig;
 export const FOOTER_OPTIONS = frame.footer as { variant: "full" | "compact" | "line"; sign: "name" | "position" | "none" };
-/** Words in the file that Tom has not yet approved (decision of 17 December 2026). */
-export const PROPOSED_WORDS: readonly string[] = frame.proposedWords;
+/** Menu words that are the kit example's, not the site's table's: approved by Tom on 18 December 2026. */
+export const APPROVED_WORDS: readonly string[] = frame.approvedWords;
 
 /** Every header link, direct and in sections. */
 export const headerLinks = () => [...HEADER_CONFIG.links, ...HEADER_CONFIG.sections.flatMap((s) => s.links)];

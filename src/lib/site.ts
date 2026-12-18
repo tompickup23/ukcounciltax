@@ -114,12 +114,18 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/council-tax/ranked/", label: "Band D ranked", desc: "Against councils of the same type" },
       { href: increasesYearPath(CURRENT_YEAR), label: `Rises ${yearLabel(CURRENT_YEAR)}`, desc: "How much each council raised its own share" },
       { href: "/council-tax/towns/", label: "By parish and area", desc: "Full Band D for every parish and area" },
-      { href: "/councils/", label: "Every council", desc: "All 296 councils in England, by region" },
       { href: "/scotland/", label: "Scotland", desc: "Published bands, water charges kept separate" },
       { href: "/wales/", label: "Wales", desc: "Band D averages and their components" },
     ],
   },
 ];
+
+/**
+ * "All councils" at the foot of the More menu and the phone menu (the kit's door.browse link).
+ * It replaced "Every council" in "Compare and explore" on 18 December 2026, Tom's decision:
+ * the two went to the same address.
+ */
+export const NAV_FOOT: NavItem = { href: "/councils/", label: "All councils", desc: "Every council in England, by region" };
 
 /** The two cards at the top of the phone drawer, after search. */
 export const DRAWER_CARDS: NavItem[] = [
@@ -190,7 +196,7 @@ export const CHROME_ROUTES_BEFORE_W5: string[] = [
 
 /** Every distinct destination in the header, menus and drawer, the brand link included. */
 export function headerHrefs(): string[] {
-  return [...new Set(["/", ...NAV_DIRECT.map((i) => i.href), ...NAV_GROUPS.flatMap((g) => g.items.map((i) => i.href)), ...DRAWER_CARDS.map((i) => i.href), "/councils/"])];
+  return [...new Set(["/", ...NAV_DIRECT.map((i) => i.href), ...NAV_GROUPS.flatMap((g) => g.items.map((i) => i.href)), ...DRAWER_CARDS.map((i) => i.href), NAV_FOOT.href])];
 }
 
 /** Every distinct destination in the footer's four columns. */

@@ -614,7 +614,7 @@ if(gameCounts.available!==287||gameCounts.absent!==9)failures.push(`game coverag
     if (h1.length !== 1) failures.push(`league page has ${h1.length} H1s, not one: ${where}`);
     const scoped = /\/(region|near)\/[^/]+\/index\.html$/.test(file);
     if (scoped && h1.length === 1) {
-      const last = /<span aria-current="page">([^<]*)<\/span>\s*<\/li>\s*<\/ol>\s*<\/nav>/.exec(html)?.[1] ?? '';
+      const last = /<span aria-current="page"[^>]*>([^<]*)<\/span>\s*<\/li>\s*<\/ol>\s*<\/nav>/.exec(html)?.[1] ?? '';
       const scope = last.replace(/^Either side of /, '');
       if (!scope || !h1[0].includes(scope)) failures.push(`league scope page H1 "${h1[0]}" does not name its scope "${scope}": ${where}`);
       if (!/<h1 class="ek-lt-title"/.test(html)) failures.push(`league scope page H1 is not the league head's title: ${where}`);

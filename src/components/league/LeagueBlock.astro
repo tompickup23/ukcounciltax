@@ -23,14 +23,6 @@ if (!html.includes('aria-label="') || /class="ek-lt-scroll" role="region" aria-l
 <div class="league-block" data-pagefind-ignore>
   <Fragment set:html={html} />
 </div>
-<style is:global>
-  /* An area note prints in full in its row (Lewes's runs to about 200 characters), and in the
-     kit's automatic table layout that one cell took 501 of 1,120 px at 1440, wrapping every
-     region name and squeezing the own Band D heading. The note column gets a fixed share and the
-     region stays on one line. Site styling of the kit's markup; the vendored CSS is untouched. */
-  .league-block .ek-lt-c-t[data-key="note"] { width: 14rem; }
-  .league-block .ek-lt-gc { white-space: nowrap; }
-</style>
 <script>
   import { enhanceLeagues } from "../../vendor/estate-kit/src/components/league.client.ts";
   enhanceLeagues(document);

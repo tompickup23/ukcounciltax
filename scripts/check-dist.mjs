@@ -587,6 +587,29 @@ for (const problem of headerProblems(readFileSync(join(DIST, "_headers"), "utf-8
 }
 
 if(gameCounts.available!==287||gameCounts.absent!==9)failures.push(`game coverage ${gameCounts.available} available and ${gameCounts.absent} no return`);
+// The ranked Band D leagues (manager's review of PR 127): no ISO date in what a reader sees or
+// hears on any built league page, and the image links under each table each with its own label.
+// Scripts, styles and attribute values other than accessible names are not reader text (an image
+// address carries its edition date by design).
+{
+  const RANKED = join(DIST, 'council-tax', 'ranked');
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(dir, e.name)) : e.name === 'index.html' ? [join(dir, e.name)] : []);
+  let leaguePages = 0;
+  for (const file of existsSync(RANKED) ? walk(RANKED) : []) {
+    const html = readFileSync(file, 'utf8');
+    if (!html.includes('class="ek-lt')) continue;
+    leaguePages++;
+    const body = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ');
+    const said = [...body.matchAll(/\s(?:aria-label|title|alt)="([^"]*)"/g)].map((m) => m[1]).join(' ');
+    const iso = /\b\d{4}-\d{2}-\d{2}\b/.exec(`${body.replace(/<[^>]+>/g, ' ')} ${said}`);
+    const where = file.slice(DIST.length);
+    if (iso) failures.push(`league page shows an ISO date (${iso[0]}): ${where}`);
+    const imgs = /<p class="ek-lt-imgs">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
+    const labels = [...imgs.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]);
+    if (new Set(labels).size !== labels.length) failures.push(`league page image links share a label: ${where}: ${labels.join('; ')}`);
+  }
+  if (leaguePages !== 340) failures.push(`expected 340 built league pages (5 types and ${LEAGUE_SCOPES} scope pages), found ${leaguePages}`);
+}
 failures.push(...gameHeaderProblem(readFileSync(join(process.cwd(),'public/_headers'),'utf8')));
 if (failures.length) {
   console.error(`dist check: ${failures.length} failures\n${failures.map((f) => `  ${f}`).join("\n")}`);

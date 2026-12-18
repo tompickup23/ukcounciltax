@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import { cardData, classLeaguePages, leagueBlockHtml, placesDrawn } from "../src/lib/league-data";
+import { rankingClasses } from "../src/lib/ranking-page";
+
+/**
+ * The league tables' reader text (manager's review of PR 127, 17 December 2026): every date in
+ * the house form ("20 March 2025", never "2025-03-20"); each image link under the table with a
+ * label of its own; and each Band D measure drawn as a dot on the whole type's scale, not as a
+ * bar from zero, with every figure inside that scale.
+ */
+const ISO = /\b\d{4}-\d{2}-\d{2}\b/;
+
+/**
+ * What a reader sees or hears: text between tags and accessible names, never addresses, data
+ * attributes or the script's own data (an image address carries its edition date by design).
+ * A plain parse, since a DOM per page of the 164 row tables runs a worker out of memory.
+ */
+export function readerText(html: string): string {
+  const body = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, " ");
+  const said = [...body.matchAll(/\s(?:aria-label|title|alt)="([^"]*)"/g)].map((m) => m[1]);
+  return `${body.replace(/<[^>]+>/g, " ")} ${said.join(" ")}`;
+}
+
+/** The labels of the image links under a table. */
+function imageLabels(html: string): string[] {
+  const p = /<p class="ek-lt-imgs">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "";
+  return [...p.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]);
+}
+
+describe("the ranked Band D leagues, reader text", () => {
+  for (const cls of rankingClasses) {
+    const league = classLeaguePages(cls)!;
+    it(`${cls.slug}: no ISO date and no doubled full stop in the text of any page`, () => {
+      const bad: string[] = [];
+      for (const page of league.pages) {
+        const text = readerText(leagueBlockHtml(league.data, page, { cut: 10 }));
+        const m = text.match(ISO);
+        if (m) bad.push(`${page.path}: ${m[0]}`);
+        // A note that ends in its own full stop must not gain a second one when notes are joined.
+        const dots = /\S\.\.(?!\.)/.exec(text);
+        if (dots) bad.push(`${page.path}: doubled full stop near "${text.slice(Math.max(0, dots.index - 30), dots.index + 3)}"`);
+      }
+      expect(bad).toEqual([]);
+    });
+
+    it(`${cls.slug}: image links under each table have labels of their own`, () => {
+      const bad: string[] = [];
+      for (const page of league.pages) {
+        const labels = imageLabels(leagueBlockHtml(league.data, page));
+        if (new Set(labels).size !== labels.length) bad.push(`${page.path}: ${labels.join("; ")}`);
+        if (page.scope.kind === "near" && labels.length !== 3) bad.push(`${page.path}: ${labels.length} image links, expected 3`);
+      }
+      expect(bad).toEqual([]);
+    });
+
+    it(`${cls.slug}: each share image draws its description whole, and a first ten label counts the places drawn`, () => {
+      const unx = (t: string) => t.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+      const cards = cardData(cls, league.data);
+      const bad: string[] = [];
+      for (const page of league.pages) {
+        const labels = imageLabels(leagueBlockHtml(league.data, page));
+        for (const im of page.images) {
+          const lines = [...im.card.svg.matchAll(/<text[^>]*class="[^"]*ek-line[^"]*"[^>]*>([^<]*)<\/text>/g)].map((m) => unx(m[1]));
+          const drawn = lines.join(" ").replace(/\s+/g, " ");
+          const owed = cards.columns.filter((c) => c.kind === "money").map((c) => c.counts);
+          if (im.card.template !== "stat" && !owed.some((c) => drawn.endsWith(c))) bad.push(`${im.href}: description cut, "${drawn.slice(-60)}"`);
+          if (im.card.template === "top" && im.card.theme === "dark") {
+            const n = placesDrawn(im.card.svg);
+            if (!labels.some((l) => l.startsWith(`First ${n},`))) bad.push(`${im.href}: draws ${n}, labels ${labels.join("; ")}`);
+          }
+        }
+      }
+      expect(bad).toEqual([]);
+    });
+
+    it(`${cls.slug}: each Band D measure is a dot on the whole type's scale, not a bar from zero`, () => {
+      for (const col of league.data.columns.filter((c) => c.kind === "money")) {
+        const vals = league.data.rows.map((r) => r.cells[col.key]).filter((v): v is number => typeof v === "number");
+        expect(col.range).toEqual({ from: Math.floor(Math.min(...vals)), to: Math.ceil(Math.max(...vals)) });
+      }
+      const html = leagueBlockHtml(league.data, league.pages[0]);
+      expect(html).toContain("ek-lt-dot");
+      expect(html).not.toMatch(/<svg class="ek-lt-bar" [^>]*><rect/);
+    });
+  }
+});

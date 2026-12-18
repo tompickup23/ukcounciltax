@@ -10,7 +10,7 @@
  * compares with the previous edition as the site holds it. Share images: the first ten on the
  * type and region pages, and each council's own place and figure on its page; no bottom images.
  */
-import { assertLeague, leaguePages, scopesFor, type Cell, type LeagueColumn, type LeagueRow, type LeagueImageRule, type LeaguePage, type LeagueTableData, type ScopeDecl } from "../vendor/estate-kit/dist/src/league/index.js";
+import { assertLeague, leagueHtml, leaguePages, longDate, scopesFor, type Cell, type LeagueColumn, type LeagueRow, type LeagueImageRule, type LeaguePage, type LeagueTableData, type ScopeDecl } from "../vendor/estate-kit/dist/src/league/index.js";
 import { CURRENT_YEAR, PREVIOUS_YEAR, loadYear, yearLabel, type YearFile } from "./council-tax";
 import { rankingClasses, rankingPage } from "./ranking-page";
 import { COUNTY_CLASS, type RankingClass } from "./rankings";
@@ -63,7 +63,7 @@ export function classLeague(cls: LeagueClass, year = CURRENT_YEAR, prevYear = PR
     const noteIds = [...new Set([...row.areaNotes, ...row.ownNotes].map((n) => n.id))];
     // The row keeps what the page printed before the league part: an area note's text in full,
     // and the letter of an own share note, whose text is in the notes under the table.
-    const noteText = [...row.areaNotes.map((n) => `Note ${n.id}: ${n.text}`), ...row.ownNotes.filter((n) => !row.areaNotes.some((a) => a.id === n.id)).map((n) => `Note ${n.id}`)].join(". ");
+    const noteText = [...row.areaNotes.map((n) => `Note ${n.id}: ${n.text.replace(/\.\s*$/, "")}`), ...row.ownNotes.filter((n) => !row.areaNotes.some((a) => a.id === n.id)).map((n) => `Note ${n.id}`)].join(". ");
     const cells: Record<string, Cell> = { own: row.own, note: noteText || null };
     if (!county) cells.area = row.area;
     if (london) cells.type = row.londonType;
@@ -82,6 +82,19 @@ export function classLeague(cls: LeagueClass, year = CURRENT_YEAR, prevYear = PR
     if (p) out.prev = county ? { own: p.own } : { area: p.area, own: p.own };
     return out;
   });
+  // Band D figures sit close together far from zero (the shire districts run from about £1,900 to
+  // £2,600), so bars from zero all look the same length. Each measure is drawn instead as a dot on
+  // a scale from the lowest to the highest figure in the whole league, in whole pounds rounded
+  // outward, the kit's `range` (section 4.15). The scale is the type's, so a council's dot sits at
+  // the same place on the type, region and either side pages. Display only: no figure or rank changes.
+  for (const col of columns) {
+    if (col.kind !== "money") continue;
+    const vals = rows.map((r) => r.cells[col.key]).filter((v): v is number => typeof v === "number");
+    if (vals.length < 2) continue;
+    const from = Math.floor(Math.min(...vals));
+    const to = Math.ceil(Math.max(...vals));
+    if (to > from) col.range = { from, to };
+  }
   const data: LeagueTableData = {
     id: "council",
     site: "ukcounciltax",
@@ -100,7 +113,8 @@ export function classLeague(cls: LeagueClass, year = CURRENT_YEAR, prevYear = PR
     ],
     previous: { edition: prev.source.published!, label: yearLabel(prevYear) },
     notes: [
-      { term: "Previous edition", text: `Movement compares ${label} with ${yearLabel(prevYear)} as this site holds it: ${prev.source.title}, published ${prev.source.published}.` },
+      { term: "Previous edition", text: `Movement compares ${label} with ${yearLabel(prevYear)} as this site holds it: ${prev.source.title}, published ${longDate(prev.source.published!)}.` },
+      { term: "Where the scale comes from", text: `Each scale runs from the lowest to the highest figure among all ${cls.label} in ${label}, rounded outward to whole pounds, so a council's dot sits at the same place on every page for this type. The figure, not the dot, gives the amount.` },
       { term: "Ranking rule", text: "The site ranks councils only against councils of the same type, and only for a year in which every council of that type has a published figure." },
     ],
     // rankingPath() in src/lib/paths.ts, written out here because paths.ts lists these pages.
@@ -139,13 +153,71 @@ export const LEAGUE_IMAGES: LeagueImageRule[] = [
   { template: "stat", formats: ["square"], themes: ["dark"], scopes: ["near"] },
 ];
 
+/**
+ * The data the share images are drawn from: the same rows, figures and sources, with each measure's
+ * `counts` cut to the one sentence the kit's contract asks for. The kit (0.9.1) draws at most two
+ * lines of it on an image, and the site's fuller wording, which the table's notes keep, was cut
+ * mid sentence on every square image ("... average parish"). tests/league-text.test.ts checks
+ * every image draws its sentence whole.
+ */
+export function cardData(cls: LeagueClass, data: LeagueTableData): LeagueTableData {
+  const county = cls.slug === COUNTY_CLASS.slug;
+  const ownTable = county ? "Table 8b" : ("ownTable" in cls ? cls.ownTable.replace("_", " ") : "");
+  const short: Record<string, string> = {
+    area: "The whole Band D bill averaged across the area, every precept included (MHCLG Table 9).",
+    own: county ? `The county council's own Band D precept (MHCLG ${ownTable}).` : `The council's own share, without parish precepts (MHCLG ${ownTable}).`,
+  };
+  return { ...data, columns: data.columns.map((c) => (short[c.key] ? { ...c, counts: short[c.key] } : c)) };
+}
+
+/** How many places a first ten image draws: the kit draws fewer when ties or a long title leave no room. */
+export function placesDrawn(svg: string): number | null {
+  const m = /First (\d+|[a-z]+) of /.exec(svg);
+  if (!m) return null;
+  const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  return /^\d+$/.test(m[1]) ? Number(m[1]) : words.indexOf(m[1]);
+}
+
+// The kit (0.9.1, leaguePageHtml) labels every image that is not a first ten "This place", so a
+// council's place image and its figure image share one label. The site labels each by what it shows.
+const FORMAT_WORDS: Record<string, string> = {
+  square: "square (1080 by 1080)",
+  portrait: "portrait (1080 by 1350)",
+  story: "story (1080 by 1920)",
+  og: "link preview (1200 by 630)",
+};
+const TEMPLATE_WORDS: Record<string, string> = {
+  place: "This council and those either side",
+  stat: "This council's figure",
+};
+
+/** The table HTML for one page, as the kit's leaguePageHtml writes it, with a true label on each image link. */
+export function leagueBlockHtml(data: LeagueTableData, page: LeaguePage, o: { level?: 2 | 3; cut?: number } = {}): string {
+  const images = page.images.filter((i) => i.card.theme === "dark").map((i) => {
+    let what = TEMPLATE_WORDS[i.card.template];
+    // The kit labels every top image "First 10" (pages.js), but a square draws nine when ten do
+    // not fit; the label names what the image shows.
+    if (i.card.template === "top") {
+      const n = placesDrawn(i.card.svg);
+      if (n === null || n < 1) throw new Error(`league-data: cannot read how many places ${i.href} draws`);
+      what = `First ${n}`;
+    }
+    const format = FORMAT_WORDS[i.card.format];
+    if (!what || !format) throw new Error(`league-data: no words for the ${i.card.template} ${i.card.format} image`);
+    return { label: `${what}, ${format}`, href: i.href };
+  });
+  const labels = images.map((i) => i.label);
+  if (new Set(labels).size !== labels.length) throw new Error(`league-data: two image links share a label on ${page.path}: ${labels.join("; ")}`);
+  return leagueHtml(data, { ...o, scope: page.scope.kind === "all" ? undefined : page.scope, scopeLinks: page.links.length > 1 ? page.links : undefined, images });
+}
+
 const cache = new Map<string, { data: LeagueTableData; pages: LeaguePage[] } | null>();
 
 /** Every page of one type's league, with its images, built once per build. */
 export function classLeaguePages(cls: LeagueClass): { data: LeagueTableData; pages: LeaguePage[] } | null {
   if (!cache.has(cls.slug)) {
     const data = classLeague(cls);
-    cache.set(cls.slug, data ? { data, pages: leaguePages(data, classScopes(cls), { images: LEAGUE_IMAGES }) } : null);
+    cache.set(cls.slug, data ? { data, pages: leaguePages(cardData(cls, data), classScopes(cls), { images: LEAGUE_IMAGES }) } : null);
   }
   return cache.get(cls.slug)!;
 }

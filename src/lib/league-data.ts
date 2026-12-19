@@ -177,10 +177,9 @@ export function leagueScopePages(): { cls: LeagueClass; page: LeaguePage }[] {
  * page's H1 and the league head's title is an H2 (or H3). On a region or either side page
  * (`pageTitle`) the league head opens the page directly beneath the header band: its scope title
  * is the page's one H1 and the head joins the band with data-ek-under-band (one dark band per
- * screen, decision of 18 December 2026). Kit 0.9.2 types `level` as 2 or 3, but its markup writes
- * `h${level}`, so 1 is passed through a cast; the kit change that would end the cast is
- * `level?: 1 | 2 | 3`. tests/league-text.test.ts and check-dist fail if a page has no H1 or two.
+ * screen, decision of 18 December 2026). Kit 0.10.0 takes `level: 1` for that head.
+ * tests/league-text.test.ts and check-dist fail if a page has no H1 or two.
  */
 export function leagueBlockOptions({ pageTitle = false, level = 2 }: { pageTitle?: boolean; level?: 2 | 3 } = {}): LeagueHtmlOptions {
-  return pageTitle ? { level: 1 as 2, underBand: true, cut: 10 } : { level, cut: 10 };
+  return pageTitle ? { level: 1, underBand: true, cut: 10 } : { level, cut: 10 };
 }

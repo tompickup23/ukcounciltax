@@ -139,6 +139,14 @@
 }
 
 [data-ground="desk"] {
+  --map-1: #235943;
+  --map-2: #217455;
+  --map-3: #2a8f6a;
+  --map-4: #41aa81;
+  --map-5: #63c39a;
+  --map-6: #8cdab7;
+  --map-7: #b8f0d5;
+  --map-na: #262d34;
   --bg: var(--ground);
   --bg-subtle: var(--ground);
   --bg-card: var(--ground);

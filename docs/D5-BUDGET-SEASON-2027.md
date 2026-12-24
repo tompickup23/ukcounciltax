@@ -1,5 +1,7 @@
 # Budget season 2027 | decision note and release day runbook (D5)
 
+> **Known gap, 24 December 2026.** This runbook and `scripts/rehearse-levels-day.mjs` predate the guard in `src/lib/site-frame.ts` (17 December), which stops every build once the 2027/28 data lands until `data/frame/ukcounciltax.json` names the new edition. Until R885 closes it, that file is a further edit in the release pull request. Surrey also changes on 1 April 2027 (R884). See `docs/PLAN-CURRENT.md` section 2.
+
 Written 8 November 2026 in Claude Code for Tom. It decides what register row I005 ("budget season live") can honestly be in February and March 2027, and sets out the release day steps for R8. No build follows until Tom answers the questions in section 3.
 
 ## 1. The facts this rests on

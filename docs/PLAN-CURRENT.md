@@ -6,7 +6,7 @@ One page, replaced and not appended to. The plan of 3 December, with its history
 
 | Site | Live | Open |
 |---|---|---|
-| UK Council Tax | `a8c2126` (PR 128, 19 December), Estate Kit 0.10.0. The restyle must list is complete | Nothing but this documents pull request |
+| UK Council Tax | `a8c2126` (PR 128, 19 December), Estate Kit 0.10.0. The restyle must list is complete | Nothing once PR 130 and PR 129 beneath it are merged |
 | UK Councils | `7fbe621` (15 December), Estate Kit 0.6.5. The dossier gate passes on all 296 profiles, mostly by stated absence: election schedule on 199, control 129, audit line 80, service links 269 | Draft PR 74 (contact address) |
 
 The building is ahead. The bill season is not ready, and that is what this plan is for.
@@ -26,7 +26,7 @@ The building is ahead. The bill season is not ready, and that is what this plan 
 | 31 January | Estate Kit bump from a final tag (R889); the Shepway slug (R773); band page follow ups | UKCT first | Claude, Tom's yes | `docs/PROMPTS-2026-12-15-SEQUENCE.md` for the last two |
 | Mid to late January | Whole site audits of both sites, overdue since 15 December, after the first read (R334, R339) | Both | Claude | Session A in `docs/PROMPTS-2026-12-15-SEQUENCE.md` |
 | 1 to 5 February | February refresh: council links, then the sister snapshots, UK Places first. **UK Council Tax builds stop on 3 March (snapshots) and 4 March (links) without it** (R880) | Three sites | Claude, Tom's yes | Session 7 in `docs/PROMPTS-2026-12-03-SESSIONS.md` |
-| When published: GOV.UK says early 2027; the last ones came on 9 February 2026 | The final settlement and referendum principles report: the 2027/28 page, the settlement sentence on the Burnley game page, then the referendum figures on the set pages. The files are named in `docs/STATE.md` | UKCT | Claude, Tom's yes | |
+| When published: the consultation page says early 2027; the last ones came on 9 February 2026 | The final settlement and referendum principles report: the 2027/28 page and the settlement sentence on the Burnley game page, in the files `docs/STATE.md` names. Item C6b put the set the budget pages' figures here too, but those pages are a 2026/27 exercise and their loader refuses another year's rule, so settle that first | UKCT | Claude, Tom's yes | |
 | 28 February | Levels day made ready: the menu file follows the edition, `/increases/` stays inside its allowance with a fourth year, the levels and precept day pages take the current design and are linked (R885) | UKCT | Claude, Tom's yes | F |
 | 28 February | A levels day runbook for UK Councils (R887), and its kit move from 0.6.5 after the dossier (R779) | UKC | Claude, Tom's yes | F covers the first |
 | First half of March | Burnley scenario game refresh after the budget papers; the full levels day rehearsal; composition refresh one on UK Councils (R778) | Both | Claude with Tom | Owed |

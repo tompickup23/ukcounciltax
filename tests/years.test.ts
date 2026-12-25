@@ -163,19 +163,24 @@ describe("the next year page", () => {
 
   it("holds release records for the next year only, each with its access date", () => {
     expect(RELEASES.map((r) => r.nation)).toEqual(["England", "Scotland", "Wales"]);
-    const england = RELEASES[0];
-    // A staged set may hold no page yet (page null, with a note); a page it holds must name NEXT_YEAR.
-    if (england.page) {
-      expect(england.page.title).toBe(`Council Tax levels set by local authorities in England ${yearWords(NEXT_YEAR)}`);
-      expect(england.page.url).toContain(yearWords(NEXT_YEAR).replace(/ /g, "-"));
-    }
-    if (RELEASES[1].publication) expect(RELEASES[1].publication).toContain(NEXT_YEAR);
+    expect(RELEASES).toBe(RELEASE_SETS[yearWords(NEXT_YEAR)].releases);
+    // A staged set may hold no page yet (page null, with a note). A page it holds must name the
+    // set's own year, in the publisher's words, so a record copied into the next set fails here.
     for (const [words, set] of Object.entries(RELEASE_SETS)) {
       expect(set.releases.map((r) => r.nation)).toEqual(["England", "Scotland", "Wales"]);
-      // The Welsh title names its year in its own words, so it is held to the set it sits in.
       const [from, to] = words.split(" to ");
-      const wales = set.releases[2];
-      if (wales.page) for (const name of [wales.page.title, wales.publication]) expect(name).toBe(`Council Tax levels: April ${from} to March ${to}`);
+      const [england, scotland, wales] = set.releases;
+      if (england.page) {
+        for (const name of [england.page.title, england.publication]) expect(name).toBe(`Council Tax levels set by local authorities in England ${words}`);
+        expect(england.page.url).toContain(words.replace(/ /g, "-"));
+      }
+      if (scotland.page) expect(scotland.publication).toContain(`${from}-${to.slice(2)}`);
+      if (wales.page) {
+        for (const name of [wales.page.title, wales.publication]) expect(name).toBe(`Council Tax levels: April ${from} to March ${to}`);
+        expect(wales.page.url).toContain(`april-${from}-march-${to}`);
+      }
+      // Each nation publishes a year's figures in the calendar year it starts: "March 2027", "Mar-27".
+      for (const { stated } of set.releases) if (stated) expect(stated).toMatch(new RegExp(`\\b${from}\\b|-${from.slice(2)}$`));
     }
     for (const set of Object.values(RELEASE_SETS)) {
       expect(set.accessed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -215,9 +220,12 @@ describe("the next year page", () => {
       // The year standing alone: "2026-2027 to 2028-2029", a title GOV.UK has used, is not 2027 to 2028.
       const ownYear = new RegExp(`(?<!\\d{4}-)${words.replace(/ /g, "[ -]")}(?!-\\d)`);
       for (const text of [page.title, page.url, principles.title, principles.url]) expect(text).toMatch(ownYear);
+      expect(page.title).toMatch(/\bprovisional\b/i);
       expect(principles.title).toMatch(/: draft$/);
       expect(principles.sha256).toMatch(/^[0-9a-f]{64}$/);
       const from = Number(words.slice(0, 4));
+      expect(published).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(set.accessed >= published).toBe(true);
       expect(published >= `${from - 1}-10-01` && published < `${from}-04-01`, published).toBe(true);
       expect(closes).toContain(String(from));
     }

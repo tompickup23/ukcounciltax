@@ -623,6 +623,18 @@ if(gameCounts.available!==287||gameCounts.absent!==9)failures.push(`game coverag
   }
   if (leaguePages !== 340) failures.push(`expected 340 built league pages (5 types and ${LEAGUE_SCOPES} scope pages), found ${leaguePages}`);
 }
+// The Household Energy Payment page (src/pages/help/household-energy-payment.astro): every section
+// dates its sources, no amount beyond the schemes' own, and help and bands A to D alone link to it.
+const PAYMENT_PATH = '/help/household-energy-payment/';
+const mainOf = (path) => /<main\b[^>]*>([\s\S]*?)<\/main>/.exec(readFileSync(join(DIST, path, 'index.html'), 'utf8'))?.[1] ?? '';
+const paymentSections = mainOf(PAYMENT_PATH).split(/<h2\b/).slice(1);
+if (paymentSections.length !== 7) failures.push(`energy payment page has ${paymentSections.length} sections, expected 7`);
+for (const section of paymentSections) if (!/class="source-line"[\s\S]*?Accessed \d{1,2} [A-Z][a-z]+ \d{4}/.test(section)) failures.push(`energy payment section without a dated source line: ${section.slice(0, 60)}`);
+const paymentAmounts = [...new Set(mainOf(PAYMENT_PATH).match(/£\d[\d,]*(?:\.\d+)?(?: (?:million|billion))?/g))].sort();
+if (paymentAmounts.join('|') !== '£100|£100 million|£63') failures.push(`energy payment page prints ${paymentAmounts.join(', ')}`);
+for (const [path, wanted] of [['help', true], ...[...'abcdefgh'].map((band) => [`council-tax/band-${band}`, band < 'e'])]) {
+  if (mainOf(path).includes(`href="${PAYMENT_PATH}"`) !== wanted) failures.push(`energy payment link ${wanted ? 'missing from' : 'not expected on'} /${path}/`);
+}
 failures.push(...gameHeaderProblem(readFileSync(join(process.cwd(),'public/_headers'),'utf8')));
 if (failures.length) {
   console.error(`dist check: ${failures.length} failures\n${failures.map((f) => `  ${f}`).join("\n")}`);

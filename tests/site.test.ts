@@ -241,6 +241,7 @@ describe("navigation", () => {
     // A page under /help/ is reached from the help page, so a dated guide adds nothing to the menus.
     const underHelp = STATIC_PATHS.filter(path => path.startsWith("/help/") && path !== "/help/");
     expect(underHelp).toEqual(["/help/household-energy-payment/"]);
+    for (const path of underHelp) expect(linked, path).not.toContain(path);
     const help = readFileSync(join(ROOT, "src", "pages", "help.astro"), "utf-8");
     expect(help).toContain("href={ENERGY_PAYMENT_PATH}");
     for (const path of STATIC_PATHS) if (!(underHelp as readonly string[]).includes(path)) expect(linked, path).toContain(path);

@@ -46,6 +46,12 @@ export const ENERGY_PAYMENT_SOURCES = {
     url: `${PUBLICATIONS}/council-tax-information-letter-112026-household-energy-payment-2027/council-tax-information-letter-112026-household-energy-payment-2027`,
     date: "2026-12-23",
   },
+  exemptOrder: {
+    publisher: "legislation.gov.uk",
+    title: "Council Tax (Exempt Dwellings) Order 1992",
+    url: "https://www.legislation.gov.uk/uksi/1992/558/article/3",
+    date: null,
+  },
   scotlandNews: {
     publisher: "Scottish Government",
     title: "Support with energy costs",
@@ -68,6 +74,12 @@ export const ENERGY_PAYMENT_SOURCES = {
     publisher: "Department for Communities",
     title: "Home Heating Oil Support Scheme FAQs",
     url: "https://www.communities-ni.gov.uk/articles/home-heating-oil-support-scheme-faqs",
+    date: null,
+  },
+  northernIrelandElectricity: {
+    publisher: "Department for the Economy",
+    title: "Household Electricity Discount Scheme",
+    url: "https://www.economy-ni.gov.uk/topics/household-electricity-discount-scheme",
     date: null,
   },
 } as const satisfies Record<string, SourceRef>;

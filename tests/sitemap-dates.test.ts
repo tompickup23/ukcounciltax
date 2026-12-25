@@ -11,9 +11,9 @@ import {CURRENT_YEAR, loadYear} from '../src/lib/council-tax';
 describe('sitemap edition dates', () => {
   it('covers every indexed route without falling back to the clock', () => {
     const routes = [...STATIC_PATHS, ...programmaticPaths()];
-    // 1,748 before the league tables split seven long region tables into 11 more part pages.
+    // 1,749 before the league tables split seven long region tables into 11 more part pages.
     expect(townPartPaths()).toHaveLength(11);
-    expect(routes).toHaveLength(1748 + 11 + 335);
+    expect(routes).toHaveLength(1749 + 11 + 335);
     for (const route of routes) expect(sitemapLastmod(route), route).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(() => sitemapLastmod('/unrecorded/')).toThrow('No recorded sitemap date');
   });

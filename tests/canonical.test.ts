@@ -67,7 +67,7 @@ describe("the reviewed canonical map", () => {
     // Kit 0.9.0's league part: 335 region and either side pages, self canonical (17 December 2026).
     const leaguePaths = leagueScopePaths().map(({path}) => path);
     expect(leaguePaths).toHaveLength(335);
-    const addedUrls = [...a4Paths, ...townsPaths, ...townPartPaths(), ...leaguePaths, "/council-tax-2027-28/", "/findings/", "/changes/", "/tools/budget/", ...programmaticPaths().filter(path => path.startsWith('/tools/budget/')), ...SCENARIO_GAME_SLUGS.map(scenarioGamePath)].map(absoluteUrl);
+    const addedUrls = [...a4Paths, ...townsPaths, ...townPartPaths(), ...leaguePaths, "/council-tax-2027-28/", "/help/household-energy-payment/", "/findings/", "/changes/", "/tools/budget/", ...programmaticPaths().filter(path => path.startsWith('/tools/budget/')), ...SCENARIO_GAME_SLUGS.map(scenarioGamePath)].map(absoluteUrl);
     expect(sourceUrls.filter(url => !builtUrls.includes(url))).toEqual([retiredUrl]);
     expect(builtUrls.filter(url => !sourceUrls.includes(url)).sort()).toEqual(addedUrls.sort());
     expect(builtUrls.filter(url => data.mappings[url])).toHaveLength(318);

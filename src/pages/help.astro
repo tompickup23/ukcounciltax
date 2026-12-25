@@ -2,6 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { OFFICIAL_BAND_CHECK } from '../lib/site';
+import { ENERGY_PAYMENT_ACCESSED, ENERGY_PAYMENT_PATH, ENERGY_PAYMENT_SOURCES } from '../lib/energy-payment';
+import { longDate } from '../lib/sources';
 
 // Official guidance read for the band sections below. Each claim block cites
 // the page part it paraphrases. The access date is the day the pages were
@@ -14,6 +16,7 @@ const HOW_TO = `${CHALLENGE}/how-to-challenge`;
 const AFTER = `${CHALLENGE}/after-you-make-challenge`;
 const ASSESSED = 'https://www.gov.uk/guidance/understand-how-council-tax-bands-are-assessed';
 const ASSESSED_TITLE = 'How domestic properties are assessed for Council Tax bands';
+const PAYMENT = ENERGY_PAYMENT_SOURCES.guidance;
 const SCOTTISH_ASSESSORS = 'https://www.saa.gov.uk/assessors-links/';
 ---
 <BaseLayout title="Help understanding your council tax bill" description="Check your band, understand the parts of a bill and find official help with discounts, reductions and payments." path="/help/">
@@ -59,6 +62,8 @@ const SCOTTISH_ASSESSORS = 'https://www.saa.gov.uk/assessors-links/';
 <h2>Check what the quoted charge includes</h2><p>English figures on this site include the shares of the bodies charging council tax in an area, with parish precepts averaged. Scottish figures exclude water and sewerage. Welsh Band D figures include average community and police charges. Your exact bill can differ because of location, discounts or premiums. <a href="/coverage/">Read the coverage guide</a>.</p>
 <h2 id="check-discounts-and-reductions">Check discounts and reductions</h2><p>A household with only one counted adult may qualify for a 25% discount. Some people are disregarded when counting adults. Check the <a href="https://www.gov.uk/council-tax/who-has-to-pay">official eligibility guidance</a> and apply through your council.</p><p>Separate support may apply to low-income households, students or disabled residents. These are different schemes with different conditions; this site does not decide eligibility.</p>
 <ul><li><a href="https://www.gov.uk/apply-council-tax-reduction">Council Tax Reduction: find your local scheme</a></li><li><a href="https://www.gov.uk/council-tax/discounts-for-full-time-students">Full-time student discounts and exemptions</a></li><li><a href="https://www.gov.uk/council-tax/discounts-for-disabled-people">Disabled band reduction and other disability-related help</a></li><li><a href="https://www.mygov.scot/council-tax">Council tax guidance in Scotland</a></li><li><a href="https://www.gov.wales/council-tax">Council tax guidance in Wales</a></li></ul>
+<p>The one-off £100 Household Energy Payment of 2027 is for main homes in bands A to D in England: see <a href={ENERGY_PAYMENT_PATH}>who gets it and how it is paid</a>.</p>
+<p class="source-line">Source: {PAYMENT.publisher}, <a href={PAYMENT.url}>{PAYMENT.title}</a>, paragraph 15, updated {longDate(PAYMENT.date)}. Accessed {longDate(ENERGY_PAYMENT_ACCESSED)}.</p>
 <h2 id="check-the-payment-schedule">Check the payment schedule</h2><p>The annual charge and an instalment are different things. Our monthly equivalents are arithmetic illustrations, not a repayment schedule. Check the due dates on your bill and <a href="https://www.gov.uk/council-tax/paying-your-bill">official payment guidance</a>.</p>
 <h2 id="if-paying-is-difficult">If paying is difficult</h2><p>Contact your billing council promptly to discuss support and payments. Use <a href="https://www.gov.uk/find-local-council">the official council finder</a>. Do not send personal bills or financial details to this site.</p>
 <h2>Sources and saved views</h2><p>Use the <a href="/data/">Sources catalogue</a> to open the original official publications. Compiled datasets and table CSV downloads are not provided. Council tables can be printed and supported views can be shared without a postcode.</p>

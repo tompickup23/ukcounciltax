@@ -230,7 +230,7 @@ describe("navigation", () => {
     for (const item of [...items, ...DRAWER_CARDS]) expect(paths.has(route(item.href)), item.href).toBe(true);
   });
 
-  it("links every static route from the header or the footer", () => {
+  it("links every static route from the header or the footer, or from the hub it sits under", () => {
     const columns = FOOTER_COLUMNS.flatMap(column => column.items);
     for (const item of columns) expect(paths.has(route(item.href)), item.href).toBe(true);
     for (const column of FOOTER_COLUMNS) {
@@ -238,7 +238,12 @@ describe("navigation", () => {
       expect(new Set(hrefs).size, column.label).toBe(hrefs.length);
     }
     const linked = [...headerHrefs(), ...footerHrefs()].map(route);
-    for (const path of STATIC_PATHS) expect(linked, path).toContain(path);
+    // A page under /help/ is reached from the help page, so a dated guide adds nothing to the menus.
+    const underHelp = STATIC_PATHS.filter(path => path.startsWith("/help/") && path !== "/help/");
+    expect(underHelp).toEqual(["/help/household-energy-payment/"]);
+    const help = readFileSync(join(ROOT, "src", "pages", "help.astro"), "utf-8");
+    expect(help).toContain("href={ENERGY_PAYMENT_PATH}");
+    for (const path of STATIC_PATHS) if (!(underHelp as readonly string[]).includes(path)) expect(linked, path).toContain(path);
   });
 
   it("keeps D8 option B: three links, one More menu of three columns, fewer than twenty header links", () => {

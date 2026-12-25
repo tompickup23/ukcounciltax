@@ -1,10 +1,11 @@
-# State | UK Council Tax | 24 December 2026
+# State | UK Council Tax | 25 December 2026
 
 - **Live:** main `a8c2126` (PR 128, Estate Kit 0.10.0 maps), 19 December. Before it PRs 125, 126 and 127 (kit charts, header and footer, league) on 18 December. 2,094 sitemap addresses.
-- **Open:** nothing but the documents pull request that carries this note.
-- **Next:** `docs/PLAN-CURRENT.md` section 2, from the top. Prompts are in `docs/PROMPTS-2026-12-24.md`. First: the 2027/28 page (prompt A), then the measurement read (prompt B).
+- **Open:** PR 129 (documents, 24 December) and, stacked on it, the 2027/28 page refresh (prompt A, R881, branch `feat/next-year-2027-28-refresh`). The refresh is done and waits on Tom's yes. Merge 129 first.
+- **Next:** `docs/PLAN-CURRENT.md` section 2, from the top. Prompts are in `docs/PROMPTS-2026-12-24.md`. First: the measurement read (prompt B, R768), between 2 and 9 January 2027.
 - **Waiting on Tom:** the www redirect in Cloudflare, Bing Webmaster Tools, and section 3 of the plan. The large one is whether the canonical reversal moves before the bills.
-- **Binding dates:** sister snapshots stop builds from 3 March 2027 and council links from 4 March; freeze 20 March; Welsh release 24 March, 9:30 am; Surrey's new councils 1 April; elections 6 May; reversal May to June unless brought forward.
+- **Binding dates:** sister snapshots stop builds from 3 March 2027 and council links from 4 March; freeze 20 March; Welsh release 24 March, 9:30 am (gov.wales announcement page, read 25 December; the `-html` address in prompt A does not carry the date); Surrey's new councils 1 April; elections 6 May; reversal May to June unless brought forward.
+- **2027/28 referendum principles:** a draft only, published 17 December 2026; the consultation closes at 11:59pm on 14 January 2027. The set pages keep their figures until the final report. When it is out, replace the `settlement` record in `src/lib/next-year.ts` as well.
 - **Levels day is not ready:** `src/lib/site-frame.ts` stops the build once 2027/28 data lands, until `data/frame/ukcounciltax.json` is edited for the new year. The rehearsal script does not cover it. `/increases/` has 22,552 bytes left under its allowance and gains a year.
 - **Estate Kit:** v0.10.1 is tagged and 0.10.2 is in draft. An uncommitted 0.10.1 trial sits in `/Users/tompickup/wt/uct-kit-0101`; read it before starting the bump, and do not build on it unread.
 - **Decisions:** `docs/DECISIONS-2026-12-18.md`, `docs/DECISIONS-2026-11-19.md`, `docs/DECISIONS-2026-11-16.md`.

@@ -15,7 +15,7 @@ import {
   yearWords,
 } from "../src/lib/council-tax";
 import { NEXT_EDITION_STATUS } from "../src/lib/council-metadata";
-import { RELEASES, RELEASE_SETS, SETTING_DEADLINE, releaseSentence, settingDeadline, statedReleaseDate } from "../src/lib/next-year";
+import { RELEASES, RELEASE_SETS, SETTING_DEADLINE, SETTLEMENT, releaseSentence, settingDeadline, statedReleaseDate } from "../src/lib/next-year";
 import { NAV_GROUPS, STATIC_PATHS } from "../src/lib/site";
 import { sitemapPaths } from "../src/pages/sitemap.xml";
 import { yearPagePaths } from "../src/lib/levels-day";
@@ -70,7 +70,7 @@ describe("the year variable", () => {
     // Each permitted occurrence, by file and the exact text around it.
     const ALLOWED: { file: string; text: string; why: string }[] = [
       { file: "src/lib/next-year.ts", text: '"Council Tax Assumptions, 2027-28"', why: "verbatim Scottish Government title, checked against NEXT_YEAR below" },
-      { file: "src/lib/next-year.ts", text: '"Report Forthcoming Publications 2026-27.xlsx"', why: "verbatim file name with its checksum" },
+      { file: "src/lib/next-year.ts", text: '"Forthcoming Publications 2026-27.xlsx"', why: "verbatim file name with its checksum" },
       { file: "src/lib/next-year.ts", text: "(Forthcoming Publications 2026-27.xlsx, SHA-256", why: "verbatim file name of the workbook read for the staged records, with its checksum" },
       { file: "src/pages/data.astro", text: "year === '2024-25'", why: "data reader: the 2024-25 file names its tables differently" },
       { file: "src/pages/data.astro", text: "series from 1993/94", why: "historic series start, a property of the source" },
@@ -179,6 +179,39 @@ describe("the next year page", () => {
       if (release.page) expect(release.page.accessed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       if (!release.page) expect(releaseSentence(release)).toContain("not yet announced");
     }
+  });
+
+  it("holds what each publisher's 2027 to 2028 page said when the set was read", () => {
+    const set = RELEASE_SETS["2027 to 2028"];
+    const [england, scotland, wales] = set.releases;
+    expect(england.stated).toBe("March 2027 (provisional)");
+    expect(scotland.stated).toBe("Mar-27");
+    expect(scotland.file?.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(wales.publication).toBe("Council Tax levels: April 2027 to March 2028");
+    expect(wales.stated).toBe("24 March 2027 (9:30 am)");
+    expect(wales.page?.url).toBe("https://www.gov.wales/council-tax-levels-april-2027-march-2028-announcement");
+    expect(set.settlement?.published).toBe("2026-12-17");
+    expect(set.settlement?.closes).toBe("11:59pm on 14 January 2027");
+  });
+
+  it("reads every page in a set on the set's own access date", () => {
+    for (const set of Object.values(RELEASE_SETS)) {
+      const pages = [...set.releases.map((r) => r.page), set.settlement?.page, set.settlement?.principles];
+      for (const page of pages) if (page) expect(page.accessed).toBe(set.accessed);
+    }
+  });
+
+  it("shows a settlement only on the page for its own year, and calls the principles a draft", () => {
+    for (const [words, set] of Object.entries(RELEASE_SETS)) {
+      if (!set.settlement) continue;
+      expect(set.settlement.page.title).toContain(words);
+      expect(set.settlement.page.url).toContain(words.replace(/ /g, "-"));
+      expect(set.settlement.principles.title).toContain(`${words}: draft`);
+    }
+    expect(SETTLEMENT).toBe(RELEASE_SETS[yearWords(NEXT_YEAR)].settlement ?? null);
+    const text = readFileSync(file, "utf-8");
+    expect(text).toContain("{SETTLEMENT && (<>");
+    expect(text).toContain("are a draft, and take effect only if the House of Commons approves");
   });
 });
 

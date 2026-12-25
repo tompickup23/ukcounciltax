@@ -15,7 +15,7 @@ import {
   yearWords,
 } from "../src/lib/council-tax";
 import { NEXT_EDITION_STATUS } from "../src/lib/council-metadata";
-import { RELEASES, RELEASE_SETS, SETTING_DEADLINE, releaseSentence, settingDeadline, statedReleaseDate } from "../src/lib/next-year";
+import { RELEASES, RELEASE_SETS, SETTING_DEADLINE, SETTLEMENT, releaseSentence, settingDeadline, statedReleaseDate } from "../src/lib/next-year";
 import { NAV_GROUPS, STATIC_PATHS } from "../src/lib/site";
 import { sitemapPaths } from "../src/pages/sitemap.xml";
 import { yearPagePaths } from "../src/lib/levels-day";
@@ -70,7 +70,7 @@ describe("the year variable", () => {
     // Each permitted occurrence, by file and the exact text around it.
     const ALLOWED: { file: string; text: string; why: string }[] = [
       { file: "src/lib/next-year.ts", text: '"Council Tax Assumptions, 2027-28"', why: "verbatim Scottish Government title, checked against NEXT_YEAR below" },
-      { file: "src/lib/next-year.ts", text: '"Report Forthcoming Publications 2026-27.xlsx"', why: "verbatim file name with its checksum" },
+      { file: "src/lib/next-year.ts", text: '"Forthcoming Publications 2026-27.xlsx"', why: "verbatim file name with its checksum" },
       { file: "src/lib/next-year.ts", text: "(Forthcoming Publications 2026-27.xlsx, SHA-256", why: "verbatim file name of the workbook read for the staged records, with its checksum" },
       { file: "src/pages/data.astro", text: "year === '2024-25'", why: "data reader: the 2024-25 file names its tables differently" },
       { file: "src/pages/data.astro", text: "series from 1993/94", why: "historic series start, a property of the source" },
@@ -163,14 +163,25 @@ describe("the next year page", () => {
 
   it("holds release records for the next year only, each with its access date", () => {
     expect(RELEASES.map((r) => r.nation)).toEqual(["England", "Scotland", "Wales"]);
-    const england = RELEASES[0];
-    // A staged set may hold no page yet (page null, with a note); a page it holds must name NEXT_YEAR.
-    if (england.page) {
-      expect(england.page.title).toBe(`Council Tax levels set by local authorities in England ${yearWords(NEXT_YEAR)}`);
-      expect(england.page.url).toContain(yearWords(NEXT_YEAR).replace(/ /g, "-"));
+    expect(RELEASES).toBe(RELEASE_SETS[yearWords(NEXT_YEAR)].releases);
+    // A staged set may hold no page yet (page null, with a note). A page it holds must name the
+    // set's own year, in the publisher's words, so a record copied into the next set fails here.
+    for (const [words, set] of Object.entries(RELEASE_SETS)) {
+      expect(set.releases.map((r) => r.nation)).toEqual(["England", "Scotland", "Wales"]);
+      const [from, to] = words.split(" to ");
+      const [england, scotland, wales] = set.releases;
+      if (england.page) {
+        for (const name of [england.page.title, england.publication]) expect(name).toBe(`Council Tax levels set by local authorities in England ${words}`);
+        expect(england.page.url).toContain(words.replace(/ /g, "-"));
+      }
+      if (scotland.page) expect(scotland.publication).toContain(`${from}-${to.slice(2)}`);
+      if (wales.page) {
+        for (const name of [wales.page.title, wales.publication]) expect(name).toBe(`Council Tax levels: April ${from} to March ${to}`);
+        expect(wales.page.url).toContain(`april-${from}-march-${to}`);
+      }
+      // Each nation publishes a year's figures in the calendar year it starts: "March 2027", "Mar-27".
+      for (const { stated } of set.releases) if (stated) expect(stated).toMatch(new RegExp(`\\b${from}\\b|-${from.slice(2)}$`));
     }
-    if (RELEASES[1].publication) expect(RELEASES[1].publication).toContain(NEXT_YEAR);
-    for (const set of Object.values(RELEASE_SETS)) expect(set.releases.map((r) => r.nation)).toEqual(["England", "Scotland", "Wales"]);
     for (const set of Object.values(RELEASE_SETS)) {
       expect(set.accessed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       for (const release of set.releases.filter((r) => !r.page)) expect(releaseSentence(release)).toContain("not yet announced");
@@ -179,6 +190,49 @@ describe("the next year page", () => {
       if (release.page) expect(release.page.accessed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       if (!release.page) expect(releaseSentence(release)).toContain("not yet announced");
     }
+  });
+
+  // These words move with the records: a reread that finds new ones changes both.
+  it("holds what each publisher's 2027 to 2028 page said when the set was read", () => {
+    const set = RELEASE_SETS["2027 to 2028"];
+    const [england, scotland, wales] = set.releases;
+    expect(england.stated).toBe("March 2027 (provisional)");
+    expect(scotland.stated).toBe("Mar-27");
+    expect(scotland.file?.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(wales.publication).toBe("Council Tax levels: April 2027 to March 2028");
+    expect(wales.stated).toBe("24 March 2027 (9:30 am)");
+    expect(wales.page?.url).toBe("https://www.gov.wales/council-tax-levels-april-2027-march-2028-announcement");
+    expect(set.settlement?.published).toBe("2026-12-17");
+    expect(set.settlement?.closes).toBe("11:59pm on 14 January 2027");
+  });
+
+  it("reads every page in a set on the set's own access date", () => {
+    for (const set of Object.values(RELEASE_SETS)) {
+      const pages = [...set.releases.map((r) => r.page), set.settlement?.page, set.settlement?.principles];
+      for (const page of pages) if (page) expect(page.accessed).toBe(set.accessed);
+    }
+  });
+
+  it("shows a settlement only on the page for its own year, and calls the principles a draft", () => {
+    for (const [words, set] of Object.entries(RELEASE_SETS)) {
+      if (!set.settlement) continue;
+      const { page, published, closes, principles } = set.settlement;
+      // The year standing alone: "2026-2027 to 2028-2029", a title GOV.UK has used, is not 2027 to 2028.
+      const ownYear = new RegExp(`(?<!\\d{4}-)${words.replace(/ /g, "[ -]")}(?!-\\d)`);
+      for (const text of [page.title, page.url, principles.title, principles.url]) expect(text).toMatch(ownYear);
+      expect(page.title).toMatch(/\bprovisional\b/i);
+      expect(principles.title).toMatch(/: draft$/);
+      expect(principles.sha256).toMatch(/^[0-9a-f]{64}$/);
+      const from = Number(words.slice(0, 4));
+      expect(published).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(set.accessed >= published).toBe(true);
+      expect(published >= `${from - 1}-10-01` && published < `${from}-04-01`, published).toBe(true);
+      expect(closes).toContain(String(from));
+    }
+    expect(SETTLEMENT).toBe(RELEASE_SETS[yearWords(NEXT_YEAR)].settlement ?? null);
+    const text = readFileSync(file, "utf-8");
+    expect(text).toContain("{SETTLEMENT && (<>");
+    expect(text).toContain("the provisional local government finance settlement for {next} and draft principles on");
   });
 });
 

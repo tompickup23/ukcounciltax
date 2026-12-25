@@ -60,3 +60,33 @@ Read by: Claude Code. Search Console and Cloudflare Web Analytics were not read:
 | Share of page loads referred by the sister site | | | |
 
 Lab measures on record for this week, from pull request bodies: PR 99 (W3, open) reports the set page at 2,733 px and 2,760 px desktop height, LCP under 0.32 s and CLS under 0.001 on its two set page templates, against a local preview.
+
+### 24 December 2026 (first figures)
+
+Read by: Claude Code, in Tom's signed in Chrome. Search Console only; Cloudflare Web Analytics was not read here. Google web search, 28 days, 25 November to 22 December 2026 as the report displayed it. The next read, 2 to 9 January 2027, is the one the sister links of PR 119 and the canonical decision need.
+
+| Measure | UK Council Tax | UK Councils | Date range shown |
+|---|---|---|---|
+| Clicks, 28 days | 426 | 639 | 25 November to 22 December |
+| Impressions, 28 days | 115,000 (shown as 115k) | 201,000 (shown as 201k) | As above |
+| Click through rate | 0.4% | 0.3% | As above |
+| Average position | 11.8 | 8.9 | As above |
+| Pages indexed | 1,720 (shown as 1.72k); 707 not indexed | 328; 59 not indexed | Read 24 December |
+| Pages discovered through the sitemap | 2,094 (last read 23 December) | 328 (last read 21 December) | As stated |
+| Canonical sample, selected matches declared | Not read; owed in January | Not applicable | |
+| Page views, 7 days, paths in section 2 | Not read | Not read | |
+
+By route family, same dates ("page contains" filter, so totals can be partial):
+
+| Family | Clicks | Impressions | Click rate |
+|---|---|---|---|
+| UK Council Tax `/councils/` | 201 | 76,100 | 0.3% |
+| UK Council Tax `/council-tax/towns/` | 80 | 21,100 | 0.4% |
+| UK Council Tax `/precepts/parishes/` | 73 | 1,290 | 5.6% |
+| UK Council Tax `/tools/` | 46 | 6,010 | 0.8% |
+| UK Council Tax `/council-tax/ranked/` | 0 | 296 | 0% |
+| UK Councils `/your-area/` | 316 | 90,920 | 0.3% |
+| UK Councils `/councils/` | 251 | 93,300 | 0.3% |
+| UK Councils `/council-tax/` | 45 | 15,400 | 0.3% |
+
+Of the 707 pages not indexed here, 492 are "Alternative page with proper canonical tag" (query string addresses, www copies, about 87 council pages, the band pages and others), 146 are "Discovered, currently not indexed" (128 of them parish pages) and 65 are "Crawled, currently not indexed".

@@ -20,7 +20,7 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import RecordLine from '../components/RecordLine.astro';
 import PageSources from '../components/PageSources.astro';
 import {CURRENT_YEAR, NEXT_YEAR, NEXT_YEAR_PATH, increasesYearPath, yearLabel} from '../lib/council-tax';
-import {RELEASES, SETTING_DEADLINE, releaseSentence, settingDeadline} from '../lib/next-year';
+import {RELEASES, SETTING_DEADLINE, SETTLEMENT, releaseSentence, settingDeadline} from '../lib/next-year';
 import {longDate} from '../lib/sources';
 import LevelsDay from '../components/LevelsDay.astro';
 import {yearPagePaths, type YearPageProps} from '../lib/levels-day';
@@ -46,7 +46,11 @@ const england=release('England'), scotland=release('Scotland'), wales=release('W
 <h2 id="england-heading">England</h2>
 <p>Each billing authority sets its council tax for the year. Under the Local Government Finance Act 1992, council tax for {next} {settingDeadline(NEXT_YEAR)}.</p>
 <blockquote class="card"><p>{SETTING_DEADLINE.text}</p><RecordLine entry="deadline" sources={[{publisher: 'legislation.gov.uk', title: SETTING_DEADLINE.title, short: 'Council tax setting deadline', url: SETTING_DEADLINE.url}]} /></blockquote>
-<p>{releaseSentence(england)} {england.detail}</p>
+{SETTLEMENT && (<>
+<p>On {longDate(SETTLEMENT.published)} the government published the provisional local government finance settlement for {next} and draft principles on how large a council tax rise needs a local referendum, both for consultation until {SETTLEMENT.closes}.</p>
+<RecordLine entry="settlement" sources={[{publisher: SETTLEMENT.publisher, title: SETTLEMENT.page.title, short: `Provisional settlement ${next}`, url: SETTLEMENT.page.url}, {publisher: SETTLEMENT.publisher, title: SETTLEMENT.principles.title, short: `Draft principles report ${next}`, url: SETTLEMENT.principles.url}]} />
+</>)}
+<p>{england.page && <>The {england.publisher} lists the publication <strong>{england.publication}</strong>. </>}{releaseSentence(england)} {england.detail}</p>
 {england.page && <RecordLine entry="england" sources={[{publisher: england.publisher, title: england.page.title, short: `Council tax levels ${next}`, url: england.page.url}]} />}
 </section>
 
@@ -62,8 +66,8 @@ const england=release('England'), scotland=release('Scotland'), wales=release('W
 <section class="section" id="wales" aria-labelledby="wales-heading">
 <h2 id="wales-heading">Wales</h2>
 {wales.page ? (<>
-<p>{releaseSentence(wales)} {wales.detail}</p>
-<RecordLine entry="wales" sources={[{publisher: wales.publisher, title: wales.page.title, short: 'Release calendar', url: wales.page.url}]} />
+<p>The Welsh Government lists the publication <strong>{wales.publication}</strong>. {releaseSentence(wales)} {wales.detail}</p>
+<RecordLine entry="wales" sources={[{publisher: wales.publisher, title: wales.page.title, short: 'Statistics announcement', url: wales.page.url}]} />
 </>) : <p>{releaseSentence(wales)}{wales.detail && ` ${wales.detail}`}</p>}
 </section>
 
@@ -80,9 +84,11 @@ const england=release('England'), scotland=release('Scotland'), wales=release('W
 </section>
 <PageSources entries={[
   {key: 'deadline', label: 'England setting deadline', sources: []},
+  ...(SETTLEMENT ? [{key: 'settlement', label: 'England provisional settlement', sources: []}] : []),
   ...[england, scotland, wales].filter(r => r.page).map(r => ({key: r.nation.toLowerCase(), label: `${r.nation} publication`, sources: []})),
 ]}>
 <p slot="deadline">Source: <a href={SETTING_DEADLINE.url}>{SETTING_DEADLINE.title}</a>, {SETTING_DEADLINE.section}, legislation.gov.uk, accessed {accessed(SETTING_DEADLINE.accessed)}.</p>
+{SETTLEMENT && <p slot="settlement">Sources: <a href={SETTLEMENT.page.url}>{SETTLEMENT.publisher}, {SETTLEMENT.page.title}</a>, {SETTLEMENT.page.cited}, accessed {accessed(SETTLEMENT.page.accessed)}; <a href={SETTLEMENT.principles.url}>{SETTLEMENT.publisher}, {SETTLEMENT.principles.title}</a>, {SETTLEMENT.principles.cited}, accessed {accessed(SETTLEMENT.principles.accessed)}. SHA-256 of the report PDF <code>{SETTLEMENT.principles.sha256}</code>.</p>}
 {england.page && <p slot="england">Source: <a href={england.page.url}>{england.publisher}, {england.page.title}</a>, accessed {accessed(england.page.accessed)}.</p>}
 {scotland.page && <p slot="scotland">Source: <a href={scotland.page.url}>{scotland.publisher}, {scotland.page.title}</a>, accessed {accessed(scotland.page.accessed)}.</p>}
 {wales.page && <p slot="wales">Source: <a href={wales.page.url}>{wales.publisher}, {wales.page.title}</a>, accessed {accessed(wales.page.accessed)}.</p>}

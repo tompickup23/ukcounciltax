@@ -54,7 +54,7 @@ const version = (file: 'game.js' | 'game.css') => meta.servedSha256[file].slice(
   <section class="section" aria-labelledby="scenario-heading" data-game-scenario>
     <h2 id="scenario-heading">What is yours and what is the council's</h2>
     <p>The dials in the game are your own scenario. They are not a forecast and not the council's plan. Only the two budget gaps above are the council's printed figures for {meta.playYear}: every other result is this page's own sum from your settings, and the game explains each sum beside the figure it produces.</p>
-    <p>The base year is {meta.baseYear}. The council's budget for {meta.playYear} and the {meta.playYear} local government finance settlement are not yet published, so nothing here is a statement of what the council will decide.</p>
+    <p>The base year is {meta.baseYear}. The council's budget for {meta.playYear} and the final {meta.playYear} local government finance settlement are not yet published, so nothing here is a statement of what the council will decide.</p>
     <p data-model-version>Model version: <strong>{meta.runId}</strong>. Edition of {meta.editionText}.</p>
     <p>The scenario figures are kept apart from this site's published council tax tables: <a href={`/councils/${council.slug}/`}>council tax in {tax.name}</a> and <a href={`/tools/budget/${council.slug}/`}>the published budget for {tax.name}</a> are unchanged by this page.</p>
   </section>

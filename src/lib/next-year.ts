@@ -55,15 +55,20 @@ export interface Release {
   file: { title: string; sha256: string } | null;
 }
 
-/** England's provisional finance settlement for the set's year, and the draft referendum principles published with it. */
+/**
+ * England's provisional finance settlement for the set's year, and the draft
+ * referendum principles published with it. The page calls them provisional and
+ * draft in its own words, so when the final ones are published its sentence,
+ * labels and tests change with this record.
+ */
 export interface Settlement {
   publisher: string;
-  page: { title: string; url: string; accessed: string };
+  page: { title: string; url: string; cited: string; accessed: string };
   published: string;
   /** When the consultation closes, as the page states it. */
   closes: string;
-  /** The draft report, read from its PDF; the final report replaces this record. */
-  principles: { title: string; url: string; accessed: string; sha256: string };
+  /** The draft report, read from its PDF. Its annex numbers paragraphs from 1 again, so `cited` gives the page. */
+  principles: { title: string; url: string; cited: string; accessed: string; sha256: string };
 }
 
 interface ReleaseSet {
@@ -117,7 +122,7 @@ export const RELEASE_SETS: Record<string, ReleaseSet> = {
         },
         publication: "Council Tax levels: April 2027 to March 2028",
         stated: "24 March 2027 (9:30 am)",
-        detail: "The announcement covers average Band D council tax by local authority.",
+        detail: "The release covers average Band D council tax by local authority.",
         file: null,
       },
     ],
@@ -126,6 +131,7 @@ export const RELEASE_SETS: Record<string, ReleaseSet> = {
       page: {
         title: "Provisional Local Government Finance Settlement 2027 to 2028: consultation",
         url: "https://www.gov.uk/government/consultations/provisional-local-government-finance-settlement-2027-to-2028-consultation",
+        cited: "with chapter 3 on council tax",
         accessed: "2026-12-25",
       },
       published: "2026-12-17",
@@ -133,6 +139,7 @@ export const RELEASE_SETS: Record<string, ReleaseSet> = {
       principles: {
         title: "Referendums Relating to Council Tax Increases (Principles) (England) Report 2027 to 2028: draft",
         url: "https://www.gov.uk/government/publications/referendums-relating-to-council-tax-increases-principles-england-report-2027-to-2028-draft",
+        cited: "paragraphs 1 and 2 (page 1)",
         accessed: "2026-12-25",
         sha256: "75c6d23f45d11316abdb9f9547d7bab311f6bd0f7550fd3bd53799891ed1c6da",
       },

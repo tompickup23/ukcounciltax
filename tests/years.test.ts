@@ -170,7 +170,13 @@ describe("the next year page", () => {
       expect(england.page.url).toContain(yearWords(NEXT_YEAR).replace(/ /g, "-"));
     }
     if (RELEASES[1].publication) expect(RELEASES[1].publication).toContain(NEXT_YEAR);
-    for (const set of Object.values(RELEASE_SETS)) expect(set.releases.map((r) => r.nation)).toEqual(["England", "Scotland", "Wales"]);
+    for (const [words, set] of Object.entries(RELEASE_SETS)) {
+      expect(set.releases.map((r) => r.nation)).toEqual(["England", "Scotland", "Wales"]);
+      // The Welsh title names its year in its own words, so it is held to the set it sits in.
+      const [from, to] = words.split(" to ");
+      const wales = set.releases[2];
+      if (wales.page) for (const name of [wales.page.title, wales.publication]) expect(name).toBe(`Council Tax levels: April ${from} to March ${to}`);
+    }
     for (const set of Object.values(RELEASE_SETS)) {
       expect(set.accessed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       for (const release of set.releases.filter((r) => !r.page)) expect(releaseSentence(release)).toContain("not yet announced");
@@ -181,6 +187,7 @@ describe("the next year page", () => {
     }
   });
 
+  // These words move with the records: a reread that finds new ones changes both.
   it("holds what each publisher's 2027 to 2028 page said when the set was read", () => {
     const set = RELEASE_SETS["2027 to 2028"];
     const [england, scotland, wales] = set.releases;
@@ -204,14 +211,20 @@ describe("the next year page", () => {
   it("shows a settlement only on the page for its own year, and calls the principles a draft", () => {
     for (const [words, set] of Object.entries(RELEASE_SETS)) {
       if (!set.settlement) continue;
-      expect(set.settlement.page.title).toContain(words);
-      expect(set.settlement.page.url).toContain(words.replace(/ /g, "-"));
-      expect(set.settlement.principles.title).toContain(`${words}: draft`);
+      const { page, published, closes, principles } = set.settlement;
+      // The year standing alone: "2026-2027 to 2028-2029", a title GOV.UK has used, is not 2027 to 2028.
+      const ownYear = new RegExp(`(?<!\\d{4}-)${words.replace(/ /g, "[ -]")}(?!-\\d)`);
+      for (const text of [page.title, page.url, principles.title, principles.url]) expect(text).toMatch(ownYear);
+      expect(principles.title).toMatch(/: draft$/);
+      expect(principles.sha256).toMatch(/^[0-9a-f]{64}$/);
+      const from = Number(words.slice(0, 4));
+      expect(published >= `${from - 1}-10-01` && published < `${from}-04-01`, published).toBe(true);
+      expect(closes).toContain(String(from));
     }
     expect(SETTLEMENT).toBe(RELEASE_SETS[yearWords(NEXT_YEAR)].settlement ?? null);
     const text = readFileSync(file, "utf-8");
     expect(text).toContain("{SETTLEMENT && (<>");
-    expect(text).toContain("are a draft, and take effect only if the House of Commons approves");
+    expect(text).toContain("the provisional local government finance settlement for {next} and draft principles on");
   });
 });
 

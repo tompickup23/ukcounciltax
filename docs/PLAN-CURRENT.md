@@ -16,7 +16,7 @@ The building is ahead. The bill season is not ready, and that is what this plan 
 | By | Work | Site | Who | Prompt |
 |---|---|---|---|---|
 | Now | Redirect www to the apex in Cloudflare; add both sites to Bing Webmaster Tools; send the test message for PR 74 (R341, R345) | Both | Tom | |
-| 9 January | Refresh the 2027/28 page and release records: the settlement of 17 December, the Welsh date of 24 March 2027 (R881) | UKCT | Claude, Tom's yes | A |
+| Done 25 December | The 2027/28 page and release records: the settlement of 17 December, the Welsh date of 24 March 2027 (R881). PR 130, merge waits on Tom's yes | UKCT | Tom | A |
 | 9 January | First measurement read, with the ten URL canonical sample (R768) | Both | Claude with Tom's Chrome | B |
 | 9 January | Measure the dossier gate again, replace the UK Councils state note, add llms.txt (R882) | UKC | Claude | C |
 | 15 January, day not confirmed | Public coverage page and the one line profile summary (R883) | UKC | Claude, Tom's yes | C4 in UK Councils `docs/CODEX-SESSIONS-2026-12-03.md` |
@@ -26,6 +26,7 @@ The building is ahead. The bill season is not ready, and that is what this plan 
 | 31 January | Estate Kit bump from a final tag (R889); the Shepway slug (R773); band page follow ups | UKCT first | Claude, Tom's yes | `docs/PROMPTS-2026-12-15-SEQUENCE.md` for the last two |
 | Mid to late January | Whole site audits of both sites, overdue since 15 December, after the first read (R334, R339) | Both | Claude | Session A in `docs/PROMPTS-2026-12-15-SEQUENCE.md` |
 | 1 to 5 February | February refresh: council links, then the sister snapshots, UK Places first. **UK Council Tax builds stop on 3 March (snapshots) and 4 March (links) without it** (R880) | Three sites | Claude, Tom's yes | Session 7 in `docs/PROMPTS-2026-12-03-SESSIONS.md` |
+| When published: GOV.UK says early 2027; the last ones came on 9 February 2026 | The final settlement and referendum principles report: the 2027/28 page, the settlement sentence on the Burnley game page, then the referendum figures on the set pages. The files are named in `docs/STATE.md` | UKCT | Claude, Tom's yes | |
 | 28 February | Levels day made ready: the menu file follows the edition, `/increases/` stays inside its allowance with a fourth year, the levels and precept day pages take the current design and are linked (R885) | UKCT | Claude, Tom's yes | F |
 | 28 February | A levels day runbook for UK Councils (R887), and its kit move from 0.6.5 after the dossier (R779) | UKC | Claude, Tom's yes | F covers the first |
 | First half of March | Burnley scenario game refresh after the budget papers; the full levels day rehearsal; composition refresh one on UK Councils (R778) | Both | Claude with Tom | Owed |

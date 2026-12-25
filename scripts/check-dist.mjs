@@ -314,7 +314,7 @@ if (seenUnique.size !== 69) failures.push(`expected 69 listed self canonical pag
 // the three billing types outside London, and either side of each of the 317 ranked councils.
 const TOWN_PARTS = 11;
 const LEAGUE_SCOPES = 335;
-if (pages !== 1749 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES) failures.push(`expected ${1749 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES} HTML pages, found ${pages}`);
+if (pages !== 1750 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES) failures.push(`expected ${1750 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES} HTML pages, found ${pages}`);
 if (parishPagesChecked !== 214) failures.push(`A3 stop: ${parishPagesChecked} parish pages, expected 214`);
 if (networkPopulation !== 294 || networkElection !== 71) failures.push(`A3 stop: network figure counts ${networkPopulation} and ${networkElection}, expected 294 and 71`);
 if (paymentLinks !== 263 || paymentAbsent !== 33) failures.push(`A3 stop: payment coverage ${paymentLinks} linked and ${paymentAbsent} absent, expected 263 and 33`);
@@ -408,7 +408,7 @@ const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 if (locs.length === 0) failures.push("sitemap.xml lists no URL");
 const sitemapEntries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
 const today = new Date().toISOString().slice(0, 10);
-if (sitemapEntries.length !== 1748 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES || locs.length !== 1748 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES) failures.push(`expected all ${1748 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES} sitemap entries, found ${sitemapEntries.length}`);
+if (sitemapEntries.length !== 1749 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES || locs.length !== 1749 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES) failures.push(`expected all ${1749 + LEVELS_EXTRA + TOWN_PARTS + LEAGUE_SCOPES} sitemap entries, found ${sitemapEntries.length}`);
 for (const entry of sitemapEntries) {
   const dates = [...entry.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map(match => match[1]);
   if (dates.length !== 1 || !/^\d{4}-\d{2}-\d{2}$/.test(dates[0]) || Number.isNaN(Date.parse(dates[0])) || dates[0] > today) failures.push(`invalid or future sitemap lastmod: ${entry}`);
@@ -622,6 +622,18 @@ if(gameCounts.available!==287||gameCounts.absent!==9)failures.push(`game coverag
     }
   }
   if (leaguePages !== 340) failures.push(`expected 340 built league pages (5 types and ${LEAGUE_SCOPES} scope pages), found ${leaguePages}`);
+}
+// The Household Energy Payment page (src/pages/help/household-energy-payment.astro): every section
+// dates its sources, no amount beyond the schemes' own, and help and bands A to D alone link to it.
+const PAYMENT_PATH = '/help/household-energy-payment/';
+const mainOf = (path) => /<main\b[^>]*>([\s\S]*?)<\/main>/.exec(readFileSync(join(DIST, path, 'index.html'), 'utf8'))?.[1] ?? '';
+const paymentSections = mainOf(PAYMENT_PATH).split(/<h2\b/).slice(1);
+if (paymentSections.length !== 7) failures.push(`energy payment page has ${paymentSections.length} sections, expected 7`);
+for (const section of paymentSections) if (!/class="source-line"[\s\S]*?Accessed \d{1,2} [A-Z][a-z]+ \d{4}/.test(section)) failures.push(`energy payment section without a dated source line: ${section.slice(0, 60)}`);
+const paymentAmounts = [...new Set(mainOf(PAYMENT_PATH).match(/£\d[\d,]*(?:\.\d+)?(?: (?:million|billion))?/g))].sort();
+if (paymentAmounts.join('|') !== '£100|£100 million|£63') failures.push(`energy payment page prints ${paymentAmounts.join(', ')}`);
+for (const [path, wanted] of [['help', true], ...[...'abcdefgh'].map((band) => [`council-tax/band-${band}`, band < 'e'])]) {
+  if (mainOf(path).includes(`href="${PAYMENT_PATH}"`) !== wanted) failures.push(`energy payment link ${wanted ? 'missing from' : 'not expected on'} /${path}/`);
 }
 failures.push(...gameHeaderProblem(readFileSync(join(process.cwd(),'public/_headers'),'utf8')));
 if (failures.length) {

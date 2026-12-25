@@ -63,6 +63,7 @@ export const STATIC_PATHS = [
   "/increases/",
   "/data/",
   "/help/",
+  "/help/household-energy-payment/",
   "/coverage/",
   "/precepts/",
   "/precepts/parishes/",

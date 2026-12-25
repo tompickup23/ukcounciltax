@@ -40,7 +40,12 @@ import {
   slugify,
   type Region,
 } from "../../lib/paths";
+import { ENERGY_PAYMENT_ACCESSED, ENERGY_PAYMENT_PATH, ENERGY_PAYMENT_SOURCES } from "../../lib/energy-payment";
 import { changeSource, councilTaxSource, longDate, tableName } from "../../lib/sources";
+
+/** The bands the 2027 Household Energy Payment covers (guidance for billing authorities, paragraph 15). */
+const ENERGY_PAYMENT_BANDS: readonly Band[] = ["A", "B", "C", "D"];
+const energyPayment = ENERGY_PAYMENT_SOURCES.guidance;
 
 type PageProps = { kind: "band"; band: Band } | { kind: "region"; region: Region };
 
@@ -132,6 +137,14 @@ if (props.kind === "band") {
           {REGIONS.map((region) => <li><a href={`#${slugify(region)}`}>{region}</a></li>)}
         </ul>
       </nav>
+      {ENERGY_PAYMENT_BANDS.includes(props.band) && (
+        <div data-energy-payment>
+          <p class="band-help">
+            The one-off £100 Household Energy Payment is for main homes in bands A to D in England, paid between 4 January and 31 May 2027: see <a href={ENERGY_PAYMENT_PATH}>who gets it and how it is paid</a>.
+          </p>
+          <p class="source-line">Source: {energyPayment.publisher}, <a href={energyPayment.url}>{energyPayment.title}</a>, paragraphs 10 and 15, updated {longDate(energyPayment.date)}. Accessed {longDate(ENERGY_PAYMENT_ACCESSED)}.</p>
+        </div>
+      )}
       <p class="band-help">
         Not sure which band your home is in? See <a href="/help/#what-council-tax-band-am-i">What council tax band am I?</a> on the help page.
       </p>

@@ -1,0 +1,105 @@
+---
+/**
+ * The £100 Household Energy Payment, from the publishers' own pages. England's
+ * scheme in the order a reader needs it, then what the other three governments
+ * have published. No figure for a single council and no minister named. Dates are
+ * given in full and every sentence is worded to hold after its date has passed.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import {ENERGY_PAYMENT_ACCESSED, ENERGY_PAYMENT_PATH, ENERGY_PAYMENT_SOURCES as S} from '../../lib/energy-payment';
+import {OFFICIAL_BAND_CHECK, OFFICIAL_COUNCIL_LOOKUP} from '../../lib/site';
+import {longDate} from '../../lib/sources';
+const accessed = longDate(ENERGY_PAYMENT_ACCESSED);
+---
+<BaseLayout title="£100 Household Energy Payment 2027: who gets it and how it is paid" description="Who gets the one-off £100 Household Energy Payment in England, how councils pay it, how it shows on a bill, and what bands E to H can ask for." path={ENERGY_PAYMENT_PATH}>
+<Breadcrumbs items={[{label: 'Help', href: '/help/'}, {label: 'Household Energy Payment'}]} />
+<header class="page-head"><p class="eyebrow">Help with your bill, England</p><h1>The £100 Household Energy Payment</h1><p class="lede">A one-off £100 for main homes in council tax bands A to D in England, paid through councils between 4 January and 31 May 2027. It is help with energy costs, not a cut in council tax.</p>
+<p class="source-line">Source: Ministry of Housing, Communities and Local Government (MHCLG), <a href={S.guidance.url}>{S.guidance.title}</a>, paragraphs 1, 10 and 15, updated {longDate(S.guidance.date)}. Accessed {accessed}.</p></header>
+<div class="prose">
+
+<section aria-labelledby="who-gets-it">
+<h2 id="who-gets-it">Who gets it</h2>
+<p>There is one payment of £100 for each household, not for each person. A household qualifies if, at the end of 4 January 2027, its home was:</p>
+<ul>
+<li>in England;</li>
+<li>in council tax band A, B, C or D, or in band E but charged as band D under the disabled band reduction; and</li>
+<li>its only or main home.</li>
+</ul>
+<p>You can <a href={OFFICIAL_BAND_CHECK}>check your band on GOV.UK</a>. A home that meets the rules still counts if Council Tax Support brings its bill down to nothing. So does a home that is exempt because everyone in it is a student, is under 18 or has a severe mental impairment, or because it is an annexe where a dependent relative lives.</p>
+<p>Second homes and unoccupied homes do not count. Where the landlord is liable for the council tax and does not live there, as in many shared houses, nobody is paid for that property, though the council's Discretionary Fund may help the people who do live there. Student halls of residence are left out, and so is a student house that counts as a house in multiple occupation for council tax. Forces accommodation that is exempt from council tax is outside the scheme, and the Ministry of Defence has funding for equivalent support.</p>
+<p>If your band is changed on appeal after 4 January 2027, that does not alter whether you qualify, even if the change is backdated, but the council may use its Discretionary Fund to help. A new home given its first band after that date can still qualify if the band is set by 31 May 2027.</p>
+<p class="source-line">Source: {S.guidance.publisher}, <a href={S.guidance.url}>{S.guidance.title}</a>, paragraphs 15 to 21 and footnote 2, updated {longDate(S.guidance.date)}; {S.factsheet.publisher}, <a href={S.factsheet.url}>{S.factsheet.title}</a>, published {longDate(S.factsheet.date)}; legislation.gov.uk, <a href={S.exemptOrder.url}>{S.exemptOrder.title}</a>, article 3, Class M (halls of residence). Accessed {accessed}.</p>
+</section>
+
+<section aria-labelledby="no-direct-debit">
+<h2 id="no-direct-debit">If you do not pay by Direct Debit</h2>
+<p>Households that pay council tax by Direct Debit are paid automatically, into the account the Direct Debit comes from, once the council has checked the details. For a new Direct Debit, the council may wait until it has collected a council tax payment. If someone else pays your Direct Debit, or the name on the account does not match, the council should ask you for bank details instead.</p>
+<p>Everyone else is asked to give their council bank details by 1 March 2027. If you miss that date you should not lose the money: the government says the council should normally put the £100 on your council tax account as a credit instead. You can leave it there to reduce what you owe, or ask the council to refund it.</p>
+<p>Councils were asked to write by 31 December 2026 to eligible households whose bank details they did not hold. If you think you qualify and have heard nothing, look on your council's website or phone it.</p>
+<p>If you are exempt or not billed for council tax, the council may not have your details, and you may need to give them to be paid. Do that as soon as you can, and before the scheme closes on 31 May 2027.</p>
+<p class="source-line">Source: {S.guidance.publisher}, <a href={S.guidance.url}>{S.guidance.title}</a>, paragraphs 25 to 29, 33 to 35, 43 to 45 and 48, updated {longDate(S.guidance.date)}; {S.questions.publisher}, <a href={S.questions.url}>{S.questions.title}</a>, published {longDate(S.questions.date)}. Accessed {accessed}.</p>
+<div class="editorial-callout"><strong>Give bank details only to the council that sends your council tax bill</strong><p>Use that council's own website, which you can reach from <a href={OFFICIAL_COUNCIL_LOOKUP}>GOV.UK's council finder</a>. If you cannot do it online, ask the council for help by phone. The government has recommended that councils leave links out of the January email about this payment. If a text or email has a link, do not use it: go to the council's website yourself. UK Council Tax asks for nothing, takes no applications and cannot see whether you have been paid.</p>
+<p class="source-line">Source: {S.letter11.publisher}, <a href={S.letter11.url}>{S.letter11.title}</a>, section "Sending letters to households", dated {longDate(S.letter11.date)}; {S.guidance.publisher}, <a href={S.guidance.url}>{S.guidance.title}</a>, paragraph 36, updated {longDate(S.guidance.date)}. Accessed {accessed}.</p></div>
+</section>
+
+<section aria-labelledby="how-it-shows">
+<h2 id="how-it-shows">How it shows on a statement or bill</h2>
+<p>A payment into a bank account should read "GOV ENERGY PAYMENT" on the statement. Some councils' systems may show those words as a second reference. A credit should appear on the council tax bill under the same words.</p>
+<p>A credit can be used in the 2026 to 2027 council tax year, the 2027 to 2028 year or across both, so it may appear on the bill for the new year.</p>
+<p class="source-line">Source: {S.guidance.publisher}, <a href={S.guidance.url}>{S.guidance.title}</a>, paragraphs 43 and 50, updated {longDate(S.guidance.date)}; {S.letter11.publisher}, <a href={S.letter11.url}>{S.letter11.title}</a>, section "Bank statement text", dated {longDate(S.letter11.date)}. Accessed {accessed}.</p>
+</section>
+
+<section aria-labelledby="bands-e-to-h">
+<h2 id="bands-e-to-h">What bands E to H can ask for</h2>
+<p>Homes in bands E to H do not get the main payment, apart from band E homes charged as band D. Councils share a separate £100 million Discretionary Fund for households hit hardest by energy costs, and are asked to put low-income and vulnerable households outside the main scheme first. That can include tenants whose landlord is liable for the council tax. An award can be up to £100.</p>
+<p>Each council that sends council tax bills sets its own rules. It may pay some households from its own records, take applications, or do both. The government expected councils to publish their rules by 12 February 2027. Look on <a href={OFFICIAL_COUNCIL_LOOKUP}>your council's website</a> for "Discretionary Fund" or "Household Energy Payment". Each council's share is limited and no award can be made after 31 May 2027, so look early.</p>
+<p class="source-line">Source: {S.guidance.publisher}, <a href={S.guidance.url}>{S.guidance.title}</a>, paragraphs 14, 24 and 51 to 56, updated {longDate(S.guidance.date)}. Accessed {accessed}.</p>
+</section>
+
+<section aria-labelledby="what-it-does-not-change">
+<h2 id="what-it-does-not-change">What it does not change</h2>
+<ul>
+<li><strong>Your council tax charge.</strong> A credit lowers what is owed on your account. It does not lower the council's charge or move your home to another band, and no figure on this site includes it.</li>
+<li><strong>Benefits and tax.</strong> The payment does not count as income for income-related benefits, and it is not taxable.</li>
+<li><strong>Council Tax Support.</strong> The government says it intends the payment not to affect this support. If the payment does reduce someone's support between 4 January and 31 March 2027, the council is expected to make up the difference with a discount. The government said it would change the regulations in January 2027 so that, from 1 April 2027, councils' schemes leave the payment out when they count a person's savings.</li>
+</ul>
+<p class="source-line">Source: {S.guidance.publisher}, <a href={S.guidance.url}>{S.guidance.title}</a>, paragraphs 43, 44 and 61 to 63, updated {longDate(S.guidance.date)}; {S.letter10.publisher}, <a href={S.letter10.url}>{S.letter10.title}</a>, dated {longDate(S.letter10.date)}. Accessed {accessed}.</p>
+</section>
+
+<section aria-labelledby="dates">
+<h2 id="dates">The dates</h2>
+<ul>
+<li><strong>4 January 2027:</strong> the day that decides who qualifies, and the first day councils can pay.</li>
+<li><strong>12 February 2027:</strong> councils were asked to publish their Discretionary Fund rules by this date.</li>
+<li><strong>1 March 2027:</strong> the date for giving your council bank details. After it, the council can credit your council tax account.</li>
+<li><strong>31 March 2027:</strong> the guidance expects most payments to be made by this date.</li>
+<li><strong>31 May 2027:</strong> the scheme closes. No payment can be made after this date, from the main scheme or the Discretionary Fund.</li>
+</ul>
+<p class="source-line">Source: {S.guidance.publisher}, <a href={S.guidance.url}>{S.guidance.title}</a>, paragraphs 10, 11, 19, 24, 27, 56 and 60, updated {longDate(S.guidance.date)}. Accessed {accessed}.</p>
+<p>Your council decides whether you qualify, and can ask for the money back from a household that did not. If you disagree with its decision, use its complaints process. A dispute about your council tax band goes to the Valuation Office.</p>
+<p class="source-line">Source: {S.guidance.publisher}, <a href={S.guidance.url}>{S.guidance.title}</a>, paragraphs 22, 32 and 69, updated {longDate(S.guidance.date)}. Accessed {accessed}.</p>
+</section>
+
+<section aria-labelledby="other-nations">
+<h2 id="other-nations">Scotland, Wales and Northern Ireland</h2>
+<p>The rules above are for England only. This is what the other governments had published when this site checked on {accessed}.</p>
+<h3 id="scotland">Scotland</h3>
+<p>The Scottish Government announced a one-off £100 credit on council tax accounts. It is for main homes in bands A to D, and for households in any band that get Council Tax Reduction, going by their circumstances on 30 November 2026. Some exempt homes also qualify. Councils add the credit and most people do not need to apply. If you think you qualify and no credit appears, ask your council.</p>
+<p class="source-line">Source: {S.scotlandNews.publisher}, <a href={S.scotlandNews.url}>{S.scotlandNews.title}</a>, published {longDate(S.scotlandNews.date)}; {S.scotlandCircular.publisher}, <a href={S.scotlandCircular.url}>{S.scotlandCircular.title}</a>, published {longDate(S.scotlandCircular.date)}. Accessed {accessed}.</p>
+<h3 id="wales">Wales</h3>
+<p>The Welsh Government has its own £100 Household Energy Payment, paid by councils from January 2027. It is for main homes in bands A to D where the household is liable for council tax and not exempt, and for households in any band that get Council Tax Reduction or a disabled band reduction, going by their circumstances on 28 October 2026. People who pay by Direct Debit do not need to do anything. A council that lacks the details it needs will ask the household to register, and the closing time for that is 5pm on 30 June 2027. Councils also have a discretionary fund, which the Welsh Government expects them to use for some exempt homes.</p>
+<p class="source-line">Source: {S.wales.publisher}, <a href={S.wales.url}>{S.wales.title}</a>, updated {longDate(S.wales.date)}. Accessed {accessed}.</p>
+<h3 id="northern-ireland">Northern Ireland</h3>
+<p>Northern Ireland has domestic rates, not council tax. On {accessed} this site found no matching payment on nidirect or in the news pages of the Department for Communities, the Department of Finance and the Department for the Economy. Two other schemes are separate from this one: a £100 card for heating oil, for eligible households that apply by 31 March 2027, and a £63 electricity discount for 2026, which suppliers apply automatically for eligible customers.</p>
+<p class="source-line">Source: {S.northernIrelandOil.publisher}, <a href={S.northernIrelandOil.url}>{S.northernIrelandOil.title}</a>, undated; {S.northernIrelandElectricity.publisher}, <a href={S.northernIrelandElectricity.url}>{S.northernIrelandElectricity.title}</a>, undated. Accessed {accessed}.</p>
+</section>
+
+<p>For bands, discounts and help with paying, see <a href="/help/">help understanding your bill</a>.</p>
+</div>
+</BaseLayout>
+
+<style>
+  .editorial-callout { margin-top: 1.25rem; }
+  .prose h3 { margin-top: 1.5rem; }
+</style>

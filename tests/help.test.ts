@@ -67,7 +67,9 @@ describe("help page band sections", () => {
 
   it("offers no tool, form or value estimate", () => {
     expect(body).not.toMatch(/<(?:form|input|select|script)\b/i);
-    expect(body).not.toMatch(/£/);
+    // The one amount is the Household Energy Payment's, in the sentence that links to its page.
+    expect(body.match(/£[\d,.]*/g)).toEqual(['£100']);
+    expect(body).toMatch(/one-off £100 Household Energy Payment/);
   });
 
   it("carries no dashes or dash entities", () => {

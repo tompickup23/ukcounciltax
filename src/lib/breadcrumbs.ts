@@ -7,6 +7,7 @@ const PARENTS: Record<string, string> = {
   scotland: 'Scotland',
   wales: 'Wales',
   findings: 'Findings',
+  help: 'Help',
 };
 
 export function breadcrumbList(path: string, title: string) {

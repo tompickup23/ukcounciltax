@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CURRENT_YEAR, NEXT_YEAR_PATH, YEARS, councilTaxPath, loadYear, yearLabel, type Year } from "./council-tax";
 import { NEXT_YEAR_ACCESSED } from "./next-year";
+import { ENERGY_PAYMENT_ACCESSED } from "./energy-payment";
 import { levelsDayRoutes } from "./levels-day";
 import { national, PARISH_YEAR, type Parish } from "./national-data";
 
@@ -521,6 +522,8 @@ export const STATIC_PAGE_DATES: Record<string, string> = {
   '/tools/': '2026-10-05',
   '/tools/future-cost/': '2026-10-05',
   '/help/': '2026-10-05',
+  // The day its official pages were read (ENERGY_PAYMENT_ACCESSED).
+  '/help/household-energy-payment/': ENERGY_PAYMENT_ACCESSED,
   '/coverage/': '2026-10-05',
   // The not yet set page moves with NEXT_YEAR; its date is the day its release records were read.
   [NEXT_YEAR_PATH]: NEXT_YEAR_ACCESSED,

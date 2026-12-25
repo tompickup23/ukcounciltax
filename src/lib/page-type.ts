@@ -29,7 +29,7 @@ export function pageTypeFor(path: string): PageType {
   if (/^\/council-tax\/[^/]+\/$/.test(path)) return "region";
   if (["/scotland/", "/wales/"].includes(path)) return "nation";
   if (["/your-area/", "/compare/", "/tools/future-cost/"].includes(path)) return "tool";
-  if (["/help/", "/methodology/", "/increases/", "/precepts/", "/changes/", "/coverage/"].includes(path) || /^\/council-tax-\d{4}-\d{2}\/$/.test(path)) return "guide";
+  if (["/help/", "/help/household-energy-payment/", "/methodology/", "/increases/", "/precepts/", "/changes/", "/coverage/"].includes(path) || /^\/council-tax-\d{4}-\d{2}\/$/.test(path)) return "guide";
   if (["/", "/councils/", "/council-tax/", "/findings/", "/sources/", "/data/", "/tools/", "/tools/budget/", "/precepts/parishes/"].includes(path)) return "hub";
   return "other";
 }

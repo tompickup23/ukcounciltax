@@ -1,7 +1,7 @@
 # State | UK Council Tax | 25 December 2026
 
 - **Live:** main `a8c2126` (PR 128, Estate Kit 0.10.0 maps), 19 December. Before it PRs 125, 126 and 127 (kit charts, header and footer, league) on 18 December. 2,094 sitemap addresses.
-- **Open:** PR 129 (documents, 24 December) and, stacked on it, the 2027/28 page refresh (prompt A, R881, branch `feat/next-year-2027-28-refresh`). The refresh is done and waits on Tom's yes. Merge 129 first.
+- **Open:** PR 129 (documents, 24 December) and, stacked on it, draft PR 130: the 2027/28 page refresh (prompt A, R881, branch `feat/next-year-2027-28-refresh`, worktree `/Users/tompickup/wt/uct-next-year`) and one word on the Burnley budget game page. It is done and waits on Tom's yes. Merge 129 first.
 - **Next:** `docs/PLAN-CURRENT.md` section 2, from the top. Prompts are in `docs/PROMPTS-2026-12-24.md`. First: the measurement read (prompt B, R768), between 2 and 9 January 2027.
 - **Waiting on Tom:** the www redirect in Cloudflare, Bing Webmaster Tools, and section 3 of the plan. The large one is whether the canonical reversal moves before the bills.
 - **Binding dates:** sister snapshots stop builds from 3 March 2027 and council links from 4 March; freeze 20 March; Welsh release 24 March, 9:30 am (gov.wales announcement page, read 25 December; the `-html` address in prompt A does not carry the date); Surrey's new councils 1 April; elections 6 May; reversal May to June unless brought forward.

@@ -2,7 +2,9 @@
 
 Written 2 January 2027. Every source was read that day unless the note says otherwise. This note changes no data, page or registry entry. Everything in sections 4 to 6 is a proposal.
 
-## Decisions needed by 31 January 2027
+## Decisions, taken on 2 January 2027
+
+Tom accepted all seven recommendations on 2 January 2027. Nothing has been built yet, and the checks in section 6 still come before any wording or data is published.
 
 | # | Decision | Recommendation |
 |---|---|---|

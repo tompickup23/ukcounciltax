@@ -17,13 +17,13 @@ The building is ahead. The bill season is not ready, and that is what this plan 
 |---|---|---|---|---|
 | Now | Redirect www.ukcounciltax.co.uk to the apex in Cloudflare (UK Councils already does this); add both sites to Bing Webmaster Tools; send the test message for PR 74 (R341, R345) | Both | Tom | |
 | Done 25 December | The 2027/28 page and release records: the settlement of 17 December, the Welsh date of 24 March 2027 (R881). PR 130, merge waits on Tom's yes | UKCT | Tom | A |
-| Done 2 January | First measurement read, with the ten URL canonical sample (R768). Figures and the recommendation on R886 are in `docs/MEASUREMENT.md` sections 4 and 5 | Both | Tom, for R886 | B |
+| Done 2 January | First measurement read, with the ten URL canonical sample (R768). Figures and the recommendation on R886 are in `docs/MEASUREMENT.md` sections 4 and 5 | Both | Claude | B |
 | Done 25 December | The dossier gate measured again, the UK Councils state note replaced, `/llms.txt` added (R882). UK Councils PR 89, merge waits on Tom's yes | UKC | Tom | C |
 | Before 12 January | Two parts of UK Councils that MHCLG has overtaken. Reorganisation stages on 57 council pages: Essex and Hampshire have had minded to decisions since 10 December, with representations until 12 January 2027, and the window for five other areas ran from 23 November to 14 December. Pin the Oxfordshire letter again, because MHCLG replaced it on 23 November. Then the audit lists on 80 pages: MHCLG updated them on 30 November, and the answers differ on 14 of those pages | UKC | Claude, Tom's yes on the words and the data | Owed |
 | 16 January | Refresh the sister snapshots on UK Places, last read on 2 December, and the UK Elections ward evidence beside them, read on 3 December: every command under Refresh in its `docs/SISTER-SNAPSHOTS.md`. The limit is 45 days, so from 17 January its deploys and pull request checks fail | UK Places | Claude, Tom's yes | Owed |
 | 15 January, day not confirmed | Public coverage page and the one line profile summary (R883), after PR 89 merges and Tom has answered the five absence wordings in its description, which that page repeats | UKC | Claude, Tom's yes | C4 in UK Councils `docs/CODEX-PROMPTS-2026-12-03.md` |
 | 31 January | Settle which billing authorities exist on 1 April 2027. SI 2026/264 replaces Surrey's county and 11 districts with East Surrey and West Surrey (R884). UK Councils already prints that on its 11 district pages | Both | Claude, Tom's yes before anything is published | D |
-| 31 January | Canonical decision, on the January read (R886, section 3) | Both | Tom | |
+| Decided 2 January; live by 19 February | The canonical reversal, brought forward by Tom (R886, `docs/DECISIONS-2027-01-02.md`). Plan first, then one release across both sites. The www redirect comes before it | Both | Claude, Tom's yes to the plan and the release | G |
 | 31 January | Parish precept pages: 128 of 214 are not indexed (138 on 24 December), although the council, towns county and constituency pages already link all of them. Find why and propose the smallest fix (R888) | UKCT | Claude | E |
 | 31 January | Estate Kit bump from a final tag (R889); band page follow ups | UKCT | Claude, Tom's yes | Session B in `docs/PROMPTS-2026-12-15-SEQUENCE.md` for the second |
 | 31 January | The Shepway slug (R773): UK Places first, then UK Councils, then this site | Three sites | Claude, Tom's yes | Sessions 4b and 4c in `docs/PROMPTS-2026-12-03-SESSIONS.md` |
@@ -39,7 +39,7 @@ The building is ahead. The bill season is not ready, and that is what this plan 
 | 24 March, 9:30 am | Welsh Government levels release; the MHCLG release is "March 2027 (provisional)". Runbook: `docs/D5-BUDGET-SEASON-2027.md` | UKCT | Claude with Tom | |
 | Last week of April | Second links and snapshot refresh: a refresh checked on 1 to 5 February runs out on 3 to 7 May. On UK Places, at 45 days, it runs out on 19 to 23 March, so that site needs one more before the freeze | Three sites | Claude | Session 7 again, with the new month in the branch and worktree names |
 | After 6 May | Composition refresh two and an election schedule repin (172 printed schedules name 2027) | UKC | Claude, Tom's yes | |
-| May to June | The reversal, unless section 3 brings it forward | Both | Tom | |
+| May to June | The reversal, only if it could not be live by 19 February | Both | Tom | |
 
 One page session at a time on each site.
 
@@ -47,7 +47,7 @@ One page session at a time on each site.
 
 | Ref | Decision | Recommendation | By |
 |---|---|---|---|
-| R886 | Bring the canonical reversal forward, so this site owns the bill pages before bills land, or keep May to June | Forward, live by 19 February, or else keep May to June. The January read did not show the same pattern: council pages here recovered from 750 impressions on 17 December to 8,050 on 29 December. The case is now that Google follows the canonical on 95 of the 296 council pages and has not followed it on 201, and on those 201 this site had 22,064 impressions and 57 clicks on 28 to 30 December against 8,297 and 15 for UK Councils (Google Search Console, read 2 January 2027; `docs/MEASUREMENT.md` section 5, with what would change this). If it stays, UK Councils needs R887 | 31 January |
+| R886 | **Taken 2 January 2027:** bring the canonical reversal forward (`docs/DECISIONS-2027-01-02.md`) | Live by 19 February, or else May to June. The evidence and what would change it are in `docs/MEASUREMENT.md` section 5 | Taken |
 | R884 | What the sites say about the Surrey districts from 1 April | None on substance. UK Councils already prints the sourced line on its 11 district pages (decision 3, 9 November). Open: this site, the wording from 1 April, and whether the 11 pages stay or redirect (D2 in UK Councils `docs/REORGANISATION-PANEL-BRIEF.md`) | 31 January |
 | A1 | When this site moves from 90 days to the 60 that the Estate Kit records as confirmed by Tom on 13 December 2026. UK Places uses 45 | After levels day. At 60, a February refresh would stop builds in early April | Before the kit link generator |
 | T1, D7 | The Estate Kit records a ruling by Tom on 13 December 2026, for Tom to confirm: the family block in the footer lists every family site, AI DOGE and Asylum Stats included, and no other link on a page may go to those two. To settle here: whether Asylum Stats joins the footer (left out on decision N2, and `scripts/check-dist.mjs` refuses it); the AI DOGE links outside the footer on 234 council pages; and whether council pages may link UK Food Hygiene, which D7 keeps to the footer (none does) | Take the three together | Before the kit link generator |
@@ -56,7 +56,7 @@ One page session at a time on each site.
 | R1 | Fast track after a reviewer's data finding is fixed | Allow it once the same reviewer confirms the fix | When it next arises |
 | M1 | Whether the UK Councils ring and dot reads too close to a roundel | Judge `docs/design/marks/pair-2-ukc.svg` at favicon size | Before the freeze, or drop to summer |
 | Kit | Kit 0.10.1 removes the foot line, with All councils, from the desktop More panel | Accept, or put "Every council" back in the menu | With the kit bump |
-| R775 | Whether 318 addresses that declare a UK Councils canonical stay in this sitemap | Decide with R886 | 31 January |
+| R775 | Whether 318 addresses that declare a UK Councils canonical stay in this sitemap | Settle in the reversal plan (prompt G) | With that plan |
 
 ## 4. Set aside
 

@@ -289,7 +289,7 @@ Council page loads here stayed near 300 a week while Google impressions fell and
 
 ## 5. Recommendation on R886, 2 January 2027
 
-For Tom to decide by 31 January. Nothing has been changed.
+Decided: Tom took this recommendation on 2 January 2027 (`docs/DECISIONS-2027-01-02.md`). Nothing has been changed on either site yet.
 
 **Bring the reversal forward, live by 19 February 2027. If it cannot be ready by then, keep May to June.** Do not do it between 20 February and the end of the bill season.
 
